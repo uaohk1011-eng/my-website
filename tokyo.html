@@ -171,11 +171,41 @@
 
         .accounting-zone { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #E2E8F0; margin-bottom: 20px; }
         .accounting-title { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 15px; border-left: 4px solid var(--primary); padding-left: 10px; }
-        .table-responsive { max-height: 480px; overflow-y: auto; }
+        .expense-list-container { max-height: 560px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
         
-        .inline-input { width: 100%; border: 1px solid #CBD5E1; border-radius: 6px; padding: 3px 6px; font-size: 0.78rem; background-color: #FFFFFF; color: #1E293B; }
+        .expense-item-card {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 12px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .expense-item-card:focus-within {
+            border-color: var(--primary);
+            background-color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+        }
+        .inline-input { width: 100%; border: 1px solid #CBD5E1; border-radius: 8px; padding: 6px 9px; font-size: 0.85rem; background-color: #FFFFFF; color: #1E293B; }
         .inline-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
-        .inline-select { border: 1px solid #CBD5E1; border-radius: 6px; padding: 2px 4px; font-size: 0.75rem; background-color: #FFFFFF; color: #1E293B; }
+        .inline-select { border: 1px solid #CBD5E1; border-radius: 8px; padding: 5px 6px; font-size: 0.8rem; background-color: #FFFFFF; color: #1E293B; }
+        .inline-select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+
+        .member-stat-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 10px 7px;
+            text-align: center;
+        }
+        .member-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            padding: 2px 2px;
+            border-bottom: 1px dashed #E2E8F0;
+        }
+        .member-stat-row:last-child { border-bottom: none; }
 
         .quick-tag { display: inline-block; background-color: #F1F5F9; color: #475569; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; margin-right: 6px; margin-bottom: 6px; cursor: pointer; user-select: none; transition: all 0.15s ease; border: 1px solid #E2E8F0; }
         .quick-tag:hover { background-color: #E2E8F0; color: #1E293B; }
@@ -791,8 +821,8 @@
 
             <!-- 3. 歷史消費流水帳 -->
             <div class="accounting-zone">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="accounting-title mb-0"><i class="fas fa-edit me-2"></i>開支明細流水帳 (直接在表格修改)</div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="accounting-title mb-0"><i class="fas fa-edit me-2"></i>開支明細流水帳 (點擊直接修改)</div>
                     <select id="filterDaySelect" class="form-select form-select-sm w-auto fw-bold text-primary" onchange="updateCalculations()">
                         <option value="ALL">顯示全部天數</option>
                         <option value="Day 1">Day 1</option>
@@ -803,20 +833,7 @@
                         <option value="Day 6">Day 6</option>
                     </select>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-sm align-middle m-0" style="font-size:0.78rem;">
-                        <thead class="table-dark text-center">
-                            <tr>
-                                <th style="width: 15%;">天數</th>
-                                <th style="width: 22%;">付款人 / 性質</th>
-                                <th style="width: 33%;">項目名稱</th>
-                                <th style="width: 22%;">金額與幣別</th>
-                                <th style="width: 8%;">刪除</th>
-                            </tr>
-                        </thead>
-                        <tbody id="historyTableBody"></tbody>
-                    </table>
-                </div>
+                <div id="historyCardList" class="expense-list-container"></div>
             </div>
 
         </div>
@@ -1210,6 +1227,14 @@
             updateCalculations();
         }
 
+        function escapeHtmlAttr(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
         function updateCalculations() {
             const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
             localStorage.setItem('tokyo_rate_jpy100', rateJPY100);
@@ -1220,10 +1245,12 @@
             let totalHKD = 0, totalJPY = 0;
             const members = ['Kaho', 'Dicken', 'Jason'];
             let paidMap = { Kaho: 0, Dicken: 0, Jason: 0 };
+            let personalTotalMap = { Kaho: 0, Dicken: 0, Jason: 0 };
+            let groupShareMap = { Kaho: 0, Dicken: 0, Jason: 0 };
             let actualShareMap = { Kaho: 0, Dicken: 0, Jason: 0 };
 
-            const historyBody = document.getElementById('historyTableBody');
-            historyBody.innerHTML = '';
+            const historyList = document.getElementById('historyCardList');
+            historyList.innerHTML = '';
             let filteredCount = 0;
 
             records.forEach(item => {
@@ -1245,12 +1272,14 @@
                 }
 
                 if (expType === 'personal') {
-                    if (actualShareMap[payer] !== undefined) {
+                    if (personalTotalMap[payer] !== undefined) {
+                        personalTotalMap[payer] += amountInHKD;
                         actualShareMap[payer] += amountInHKD;
                     }
                 } else {
                     let share = amountInHKD / 3;
                     members.forEach(m => {
+                        groupShareMap[m] += share;
                         actualShareMap[m] += share;
                     });
                 }
@@ -1261,45 +1290,57 @@
 
                 filteredCount++;
 
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="text-center align-middle">
-                        <span class="badge bg-secondary mb-1">${itemDay}</span><br>
-                        <small class="text-muted">${item.date}</small>
-                    </td>
-                    <td class="align-middle">
-                        <select class="inline-select mb-1 w-100 fw-bold text-primary" onchange="updateExpenseField('${item.id}', 'payer', this.value)">
-                            <option value="Kaho" ${payer==='Kaho'?'selected':''}>Kaho</option>
-                            <option value="Dicken" ${payer==='Dicken'?'selected':''}>Dicken</option>
-                            <option value="Jason" ${payer==='Jason'?'selected':''}>Jason</option>
-                        </select>
-                        <select class="inline-select w-100" onchange="updateExpenseField('${item.id}', 'expType', this.value)">
-                            <option value="group" ${expType==='group'?'selected':''}>團體 (3人均分)</option>
-                            <option value="personal" ${expType==='personal'?'selected':''}>個人 (僅算付款人)</option>
-                        </select>
-                    </td>
-                    <td class="align-middle">
-                        <input type="text" class="inline-input fw-bold mb-1" value="${item.name}" oninput="updateExpenseField('${item.id}', 'name', this.value)">
-                        <span class="text-muted" style="font-size:0.7rem;">#${item.category}</span>
-                    </td>
-                    <td class="align-middle text-end">
-                        <div class="d-flex align-items-center gap-1 justify-content-end">
-                            <select class="inline-select" style="width: 70px;" onchange="updateExpenseField('${item.id}', 'currency', this.value)">
-                                <option value="JPY" ${item.currency==='JPY'?'selected':''}>JPY</option>
-                                <option value="HKD" ${item.currency==='HKD'?'selected':''}>HKD</option>
-                            </select>
-                            <input type="number" class="inline-input fw-bold text-end" style="width: 85px;" value="${item.amount}" step="any" oninput="updateExpenseField('${item.id}', 'amount', this.value)">
+                const card = document.createElement('div');
+                card.className = 'expense-item-card';
+                const hkdSubHint = item.currency === 'JPY'
+                    ? `<div class="text-end text-muted mt-1" style="font-size:0.72rem;">折合約 HKD $${amountInHKD.toFixed(2)}</div>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary">${itemDay}</span>
+                            <small class="text-muted fw-semibold">${item.date}</small>
+                            <span class="badge bg-light text-secondary border" style="font-size:0.7rem;">#${item.category}</span>
                         </div>
-                    </td>
-                    <td class="text-center align-middle">
-                        <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteExpense('${item.id}')" title="刪除"><i class="fas fa-trash-alt" style="font-size:0.75rem;"></i></button>
-                    </td>
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteExpense('${item.id}')" title="刪除此筆">
+                            <i class="fas fa-trash-alt" style="font-size:0.75rem;"></i>
+                        </button>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" class="inline-input fw-bold" value="${escapeHtmlAttr(item.name)}" placeholder="項目名稱" oninput="updateExpenseField('${item.id}', 'name', this.value)">
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-6">
+                            <div class="d-flex gap-1">
+                                <select class="inline-select fw-bold text-primary" style="width: 46%;" onchange="updateExpenseField('${item.id}', 'payer', this.value)">
+                                    <option value="Kaho" ${payer==='Kaho'?'selected':''}>Kaho</option>
+                                    <option value="Dicken" ${payer==='Dicken'?'selected':''}>Dicken</option>
+                                    <option value="Jason" ${payer==='Jason'?'selected':''}>Jason</option>
+                                </select>
+                                <select class="inline-select" style="width: 54%;" onchange="updateExpenseField('${item.id}', 'expType', this.value)">
+                                    <option value="group" ${expType==='group'?'selected':''}>團體均分</option>
+                                    <option value="personal" ${expType==='personal'?'selected':''}>個人消費</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <select class="inline-select fw-semibold" style="width: 38%;" onchange="updateExpenseField('${item.id}', 'currency', this.value)">
+                                    <option value="JPY" ${item.currency==='JPY'?'selected':''}>JPY</option>
+                                    <option value="HKD" ${item.currency==='HKD'?'selected':''}>HKD</option>
+                                </select>
+                                <input type="number" inputmode="decimal" class="inline-input fw-bold text-end" style="width: 62%;" value="${item.amount}" step="any" oninput="updateExpenseField('${item.id}', 'amount', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                    ${hkdSubHint}
                 `;
-                historyBody.appendChild(tr);
+                historyList.appendChild(card);
             });
 
             if (filteredCount === 0) {
-                historyBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">此天數目前尚無任何消費紀錄！</td></tr>`;
+                historyList.innerHTML = `<div class="text-center text-muted py-4 bg-light rounded-3 border">此天數目前尚無任何消費紀錄！</div>`;
             }
 
             const grandTotal = totalHKD + (totalJPY * (rateJPY100 / 100));
@@ -1313,10 +1354,26 @@
             let summaryHTML = `<div class="row g-2 mb-2">`;
             members.forEach(m => {
                 summaryHTML += `
-                    <div class="col-4 text-center border-end">
-                        <div class="fw-bold text-dark">${m}</div>
-                        <div class="small text-muted">實付: $${paidMap[m].toFixed(0)}</div>
-                        <div class="small text-muted">應付: $${actualShareMap[m].toFixed(0)}</div>
+                    <div class="col-4">
+                        <div class="member-stat-card">
+                            <div class="fw-bold text-primary mb-1" style="font-size:0.88rem;">${m}</div>
+                            <div class="member-stat-row">
+                                <span class="text-muted">個人消費</span>
+                                <span class="fw-semibold text-dark">$${personalTotalMap[m].toFixed(0)}</span>
+                            </div>
+                            <div class="member-stat-row">
+                                <span class="text-muted">團體均分</span>
+                                <span class="fw-semibold text-dark">$${groupShareMap[m].toFixed(0)}</span>
+                            </div>
+                            <div class="member-stat-row bg-white rounded px-1 my-1 border">
+                                <span class="fw-bold text-dark">總消費</span>
+                                <span class="fw-bold text-danger">$${actualShareMap[m].toFixed(0)}</span>
+                            </div>
+                            <div class="member-stat-row">
+                                <span class="text-muted">已實付</span>
+                                <span class="fw-semibold text-success">$${paidMap[m].toFixed(0)}</span>
+                            </div>
+                        </div>
                     </div>
                 `;
             });
