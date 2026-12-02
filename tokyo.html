@@ -429,24 +429,71 @@
         }
 
         .alert-block {
-            background-color: var(--accent-amber-bg);
-            border: 1px solid var(--accent-amber-border);
-            border-left: 4px solid var(--accent-amber);
+            background-color: #FFFBEB;
+            border: 1px solid #F59E0B;
+            border-left: 5px solid #D97706;
             border-radius: var(--radius-md);
-            padding: 13px 14px;
-            margin-top: 12px;
-            font-size: 0.875rem;
-            color: var(--accent-amber-ink);
-            line-height: 1.58;
+            padding: 11px 13px;
+            margin-top: 11px;
+            font-size: 0.86rem;
+            color: #78350F;
+            line-height: 1.5;
+            box-shadow: 0 3px 10px -4px rgba(217, 119, 6, 0.22);
         }
 
         .alert-block-title {
-            font-weight: 700;
-            margin-bottom: 5px;
+            font-weight: 800;
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
             gap: 6px;
-            color: #B45309;
+            color: #92400E;
+            font-size: 0.88rem;
+            letter-spacing: 0.2px;
+        }
+
+        .alert-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .alert-list li {
+            position: relative;
+            padding-left: 13px;
+        }
+
+        .alert-list li::before {
+            content: "•";
+            position: absolute;
+            left: 2px;
+            top: 0;
+            font-weight: 800;
+            color: #D97706;
+        }
+
+        .kw-hi {
+            display: inline-block;
+            background-color: #FEF08A;
+            color: #78350F;
+            font-weight: 800;
+            padding: 0 5px;
+            border-radius: 5px;
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .alert-address-box {
+            margin-top: 6px;
+            padding: 6px 9px;
+            background-color: #FFFFFF;
+            border: 1px dashed #F59E0B;
+            border-radius: 8px;
+            color: #0F172A;
+            font-weight: 700;
             font-size: 0.9rem;
         }
 
@@ -1392,13 +1439,31 @@
         }
 
         :root[data-theme="dark"] .alert-block {
-            background-color: var(--accent-amber-bg);
-            border-color: var(--accent-amber-border);
-            color: var(--accent-amber-ink);
+            background-color: rgba(245, 158, 11, 0.15);
+            border-color: rgba(251, 191, 36, 0.45);
+            border-left: 5px solid #FBBF24;
+            color: #FEF3C7;
+            box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
         }
 
         :root[data-theme="dark"] .alert-block-title {
+            color: #FDE047;
+        }
+
+        :root[data-theme="dark"] .alert-list li::before {
             color: #FBBF24;
+        }
+
+        :root[data-theme="dark"] .kw-hi {
+            background-color: rgba(250, 204, 21, 0.24);
+            color: #FEF08A;
+            border-color: rgba(250, 204, 21, 0.45);
+        }
+
+        :root[data-theme="dark"] .alert-address-box {
+            background-color: #0F172A;
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #F8FAFC;
         }
 
         :root[data-theme="dark"] .btn-check {
@@ -1602,7 +1667,7 @@
             <div class="day-section active" id="daySection-1" data-date="2026-12-03" data-weather-loc="tokyo">
                 <div class="day-title-box">
                     <div class="day-title-header">
-                        <h2>DAY 1 | 12/3 (四)</h2>
+                        <h2>DAY 1 | 3/12 (四)</h2>
                         <div class="weather-box">
                             <div class="weather-badge-row">
                                 <span class="weather-cond-tag" id="weather-cond-2026-12-03">晴</span>
@@ -1622,11 +1687,12 @@
                             <p class="card-desc">搭乘<b>大灣區航空 HB2326 班機</b>（表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）：10:00 香港起飛（於香港國際機場 <b>T2</b> 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（<b>第二航廈 T2</b>）。抵達後辦理入境審查、海關申報與領取行李。</p>
                             
                             <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-exclamation-triangle"></i> 入境、劃位與回程 Skyliner 建議</div>
-                                <b>Visit Japan Web：</b> 建議出發前填妥入境審查與海關申報 QR Code。<br>
-                                <b>Suica / PASMO：</b> 可於 iPhone Apple Wallet 加入電子版 Suica / PASMO。<br>
-                                <b>Day 1 日暮里提前劃位：</b> 今日抵達日暮里轉車時，可順便完成 <b>12/8（Day 6）回程京成 Skyliner 劃位</b>，確保 3 人連座。<br>
-                                <b>Day 6 回程搭乘時間建議：</b> HB2327 班機 <b>16:05 成田 T2 起飛</b>，建議搭乘 <b>12:30–13:00 左右由日暮里出發的 Skyliner</b>（約 13:10–13:40 抵達成田機場），預留約 2.5 小時辦理報到、托運與安檢出境最穩妥。
+                                <div class="alert-block-title"><i class="fas fa-exclamation-triangle"></i> 重點提醒</div>
+                                <ul class="alert-list">
+                                    <li><b>入境與交通卡：</b>備妥 <span class="kw-hi">Visit Japan Web</span> QR Code；iPhone 加入 <span class="kw-hi">Suica / PASMO</span>。</li>
+                                    <li><b>提前劃位：</b>今日於日暮里順便劃好 <span class="kw-hi">8/12 回程 Skyliner</span>（3 人連座）。</li>
+                                    <li><b>Day 6 回程建議：</b>HB2327 <span class="kw-hi">16:05 起飛</span>，建議搭 <span class="kw-hi">12:30–13:00</span> 日暮里發車的 Skyliner。</li>
+                                </ul>
                             </div>
 
                             <div class="card-actions">
@@ -1676,7 +1742,7 @@
             <div class="day-section" id="daySection-2" data-date="2026-12-04" data-weather-loc="fujiq">
                 <div class="day-title-box">
                     <div class="day-title-header">
-                        <h2>DAY 2 | 12/4 (五)</h2>
+                        <h2>DAY 2 | 4/12 (五)</h2>
                         <div class="weather-box">
                             <div class="weather-badge-row">
                                 <span class="weather-cond-tag" id="weather-cond-2026-12-04">晴</span>
@@ -1733,9 +1799,11 @@
                             </div>
                             <p class="card-desc">挑戰四大過山車與富士山美景打卡。</p>
                             <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-snowflake"></i> 富士急樂園遊玩與回程提醒</div>
-                                <b>山區氣溫與日落：</b> 12 月初富士急一帶氣溫較市區低且風大，約 <b>16:30 左右天色漸暗</b>，建議把握白天光線拍富士山並注意保暖防風。<br>
-                                <b>回程巴士時間：</b> 17:25 回程高速巴士建議提前 <b>10–15 分鐘</b>至乘車處排隊候車，避免錯過班次。
+                                <div class="alert-block-title"><i class="fas fa-snowflake"></i> 重點提醒</div>
+                                <ul class="alert-list">
+                                    <li><b>氣溫與日落：</b>山區風大偏冷，<span class="kw-hi">約 16:30 天黑</span>，白天先拍富士山並做好保暖。</li>
+                                    <li><b>回程巴士：</b><span class="kw-hi">17:25</span> 開車，建議 <span class="kw-hi">提前 10–15 分鐘</span> 到站排隊。</li>
+                                </ul>
                             </div>
                             <div class="card-actions">
                                 <a href="https://maps.google.com/?q=Fuji-Q+Highland" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 樂園園區地圖</a>
@@ -1765,7 +1833,7 @@
             <div class="day-section" id="daySection-3" data-date="2026-12-05" data-weather-loc="tokyo">
                 <div class="day-title-box">
                     <div class="day-title-header">
-                        <h2>DAY 3 | 12/5 (六)</h2>
+                        <h2>DAY 3 | 5/12 (六)</h2>
                         <div class="weather-box">
                             <div class="weather-badge-row">
                                 <span class="weather-cond-tag" id="weather-cond-2026-12-05">晴</span>
@@ -1810,10 +1878,12 @@
                             <p class="card-desc">抵達六本木 Angel 63 欣賞表演（<b>請隨身攜帶護照正本</b>）。</p>
 
                             <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-taxi"></i> 晚間回程 TAXI 展示資訊（住宿日文名稱與地址）</div>
-                                <b>住宿名稱：</b> Eisei Stay Ikebukuro Nishi<br>
-                                <b>日文地址：</b> <span style="font-size: 0.92rem; font-weight: 700;">東京都豊島区池袋2-12-10</span><br>
-                                <span class="text-muted" style="font-size: 0.78rem;">夜間搭計程車返程可直接出示上方地址給司機看。</span>
+                                <div class="alert-block-title"><i class="fas fa-taxi"></i> 重點提醒：必帶護照正本 & 搭車地址</div>
+                                <ul class="alert-list">
+                                    <li><b>入場必備：</b><span class="kw-hi">護照正本</span>（入場查驗）。</li>
+                                    <li><b>晚間回程 Taxi 出示司機：</b></li>
+                                </ul>
+                                <div class="alert-address-box">Eisei Stay Ikebukuro Nishi<br>東京都豊島区池袋2-12-10</div>
                             </div>
 
                             <div class="card-actions">
@@ -1829,7 +1899,7 @@
             <div class="day-section" id="daySection-4" data-date="2026-12-06" data-weather-loc="tokyo">
                 <div class="day-title-box">
                     <div class="day-title-header">
-                        <h2>DAY 4 | 12/6 (日)</h2>
+                        <h2>DAY 4 | 6/12 (日)</h2>
                         <div class="weather-box">
                             <div class="weather-badge-row">
                                 <span class="weather-cond-tag" id="weather-cond-2026-12-06">晴</span>
@@ -1894,7 +1964,7 @@
             <div class="day-section" id="daySection-5" data-date="2026-12-07" data-weather-loc="tokyo">
                 <div class="day-title-box">
                     <div class="day-title-header">
-                        <h2>DAY 5 | 12/7 (一)</h2>
+                        <h2>DAY 5 | 7/12 (一)</h2>
                         <div class="weather-box">
                             <div class="weather-badge-row">
                                 <span class="weather-cond-tag" id="weather-cond-2026-12-07">晴</span>
@@ -1915,8 +1985,10 @@
                             
                             <!-- 新增醒目 Check-in 提醒 -->
                             <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-bell"></i> 💡 航班 Check-in 重要提醒</div>
-                                <b>大灣區航空 (HB2327) 網上預辦登機：</b> 航班將於明日（12/8）下午 16:05 起飛，網上預辦登機將於<b>今日（12/7）下午 16:05 起（起飛前 24 小時內）開放</b>。<b>請於今日 16:05 後／晚上</b>透過大灣區航空官網或 GBA App 完成網上 Check-in，選好座位並備妥登機證截圖！
+                                <div class="alert-block-title"><i class="fas fa-bell"></i> 航班 Check-in 提醒</div>
+                                <ul class="alert-list">
+                                    <li><b>HB2327 網上登機：</b><span class="kw-hi">今日 16:05 開放</span>，建議今晚完成選位並<span class="kw-hi">截圖登機證</span>。</li>
+                                </ul>
                             </div>
 
                             <div class="card-actions mt-3">
@@ -1973,9 +2045,11 @@
                             <p class="card-desc">頂級全包廂和牛燒肉盛宴。<br>地址：東京都新宿区新宿3-17-10 HULIC & New SHINJUKU 11F。</p>
 
                             <div class="alert-block mt-3">
-                                <div class="alert-block-title"><i class="fas fa-subway"></i> 晚餐後返回池袋飯店 (Eisei Stay) 交通指南：</div>
-                                <b>方案 A（地鐵直達，推薦）：</b> 步行 2 分鐘至 <a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank"><i class="fas fa-subway"></i> 新宿三丁目站</a>，搭乘 <b>東京 Metro 副都心線（往和光市方向）</b> 直達 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a>（車程約 5 分鐘），出站後步行 5 分鐘返抵 Eisei Stay。<br>
-                                <b>方案 B（JR 山手線）：</b> 步行 6 分鐘至 <a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿站</a>，搭乘 <b>JR 山手線（內回：往池袋・上野方向）</b> 返回 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a>（車程約 6 分鐘）。
+                                <div class="alert-block-title"><i class="fas fa-subway"></i> 回池袋路線重點</div>
+                                <ul class="alert-list">
+                                    <li><b>最快（約 5 分）：</b><a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank"><i class="fas fa-subway"></i> 新宿三丁目</a> 搭 <span class="kw-hi">副都心線</span> 直達 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋</a>。</li>
+                                    <li><b>備案（約 6 分）：</b>步行至 <a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿</a> 搭 <span class="kw-hi">JR 山手線（內回）</span> 回池袋。</li>
+                                </ul>
                             </div>
 
                             <div class="card-actions">
@@ -1991,7 +2065,7 @@
             <div class="day-section" id="daySection-6" data-date="2026-12-08" data-weather-loc="tokyo">
                 <div class="day-title-box">
                     <div class="day-title-header">
-                        <h2>DAY 6 | 12/8 (二)</h2>
+                        <h2>DAY 6 | 8/12 (二)</h2>
                         <div class="weather-box">
                             <div class="weather-badge-row">
                                 <span class="weather-cond-tag" id="weather-cond-2026-12-08">晴</span>
@@ -2014,8 +2088,11 @@
                             </p>
 
                             <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-ticket-alt"></i> 🚄 京成 Skyliner 搭乘提醒</div>
-                                Skyliner 為全車指定席，建議提前購票劃位確保 3 人連座；於日暮里轉乘時依閘門指示刷卡／持票通過京成轉乘閘門。
+                                <div class="alert-block-title"><i class="fas fa-ticket-alt"></i> Skyliner 搭乘重點</div>
+                                <ul class="alert-list">
+                                    <li><b>建議班次（預 13:00 到機場）：</b>搭乘 <span class="kw-hi">11:40–12:05</span> 左右由日暮里發車的 Skyliner（車程約 36–39 分鐘），可於 <span class="kw-hi">13:00 左右</span> 抵達成田機場。</li>
+                                    <li><b>全車指定席：</b>確認 <span class="kw-hi">3 人連座</span>，日暮里走 <span class="kw-hi">京成轉乘閘門</span>。</li>
+                                </ul>
                             </div>
 
                             <div class="card-actions mt-3">
@@ -2099,12 +2176,12 @@
                         <div class="col-6">
                             <label class="form-label small text-muted mb-1">日期天數</label>
                             <select id="expDate" class="form-select form-select-sm" required>
-                                <option value="2026-12-03|Day 1">DAY 1 (12/3)</option>
-                                <option value="2026-12-04|Day 2">DAY 2 (12/4)</option>
-                                <option value="2026-12-05|Day 3">DAY 3 (12/5)</option>
-                                <option value="2026-12-06|Day 4">DAY 4 (12/6)</option>
-                                <option value="2026-12-07|Day 5">DAY 5 (12/7)</option>
-                                <option value="2026-12-08|Day 6">DAY 6 (12/8)</option>
+                                <option value="2026-12-03|Day 1">DAY 1 (3/12)</option>
+                                <option value="2026-12-04|Day 2">DAY 2 (4/12)</option>
+                                <option value="2026-12-05|Day 3">DAY 3 (5/12)</option>
+                                <option value="2026-12-06|Day 4">DAY 4 (6/12)</option>
+                                <option value="2026-12-07|Day 5">DAY 5 (7/12)</option>
+                                <option value="2026-12-08|Day 6">DAY 6 (8/12)</option>
                             </select>
                         </div>
                         <div class="col-6">
@@ -2208,8 +2285,8 @@
             <div class="tip-card flight">
                 <div class="tip-card-title text-primary"><i class="fas fa-plane-departure"></i> 航班與住宿資訊</div>
                 <ul class="small text-muted ps-3 mb-0" style="line-height: 1.7;">
-                    <li><b>去程 (HB2326)：</b> 12/03 (四) 10:00 香港（於 T2 辦理登機手續）起飛 ➔ 預計 15:25 抵達東京成田機場 (NRT T2)</li>
-                    <li><b>回程 (HB2327)：</b> 12/08 (二) 16:05 東京成田 (NRT T2) 起飛 ➔ 預計 20:10 抵達香港國際機場 (HKG T1)</li>
+                    <li><b>去程 (HB2326)：</b> 3/12 (四) 10:00 香港（於 T2 辦理登機手續）起飛 ➔ 預計 15:25 抵達東京成田機場 (NRT T2)</li>
+                    <li><b>回程 (HB2327)：</b> 8/12 (二) 16:05 東京成田 (NRT T2) 起飛 ➔ 預計 20:10 抵達香港國際機場 (HKG T1)</li>
                     <li><b>住宿地點：</b> Eisei Stay Ikebukuro Nishi (池袋西口)</li>
                 </ul>
             </div>
@@ -2221,7 +2298,7 @@
                 
                 <div class="ticket-row">
                     <div>
-                        <div class="fw-bold text-dark small">🚌 富士急高速巴士 (12/4)</div>
+                        <div class="fw-bold text-dark small">🚌 富士急高速巴士 (4/12)</div>
                         <div class="text-muted" style="font-size: 0.75rem;">Busta 新宿 09:55 開車</div>
                     </div>
                     <span class="booking-pill mb-0" onclick="copyBooking('3374345')"><code>3374345</code> <i class="far fa-copy"></i></span>
@@ -2229,7 +2306,7 @@
 
                 <div class="ticket-row">
                     <div>
-                        <div class="fw-bold text-dark small">🎢 富士急樂園門票 (12/4)</div>
+                        <div class="fw-bold text-dark small">🎢 富士急樂園門票 (4/12)</div>
                         <div class="text-muted" style="font-size: 0.75rem;">全日通票</div>
                     </div>
                     <span class="booking-pill mb-0" onclick="copyBooking('3374409')"><code>3374409</code> <i class="far fa-copy"></i></span>
@@ -2237,7 +2314,7 @@
 
                 <div class="ticket-row">
                     <div>
-                        <div class="fw-bold text-dark small">💃 六本木 Angel 63 秀 (12/5)</div>
+                        <div class="fw-bold text-dark small">💃 六本木 Angel 63 秀 (5/12)</div>
                         <div class="text-muted" style="font-size: 0.75rem;">21:30 入場 / 22:00 開演</div>
                     </div>
                     <span class="booking-pill mb-0" onclick="copyBooking('376420')"><code>376420</code> <i class="far fa-copy"></i></span>
@@ -2245,7 +2322,7 @@
 
                 <div class="ticket-row">
                     <div>
-                        <div class="fw-bold text-dark small">🧟 生化危機 30 週年展 (12/7)</div>
+                        <div class="fw-bold text-dark small">🧟 生化危機 30 週年展 (7/12)</div>
                         <div class="text-muted" style="font-size: 0.75rem;">16:00 入場，澀谷 BEAM 4F</div>
                     </div>
                     <span class="booking-pill mb-0" onclick="copyBooking('855809675')"><code>855809675</code> <i class="far fa-copy"></i></span>
@@ -2253,7 +2330,7 @@
 
                 <div class="ticket-row mb-0">
                     <div>
-                        <div class="fw-bold text-dark small">🥩 Ushigoro S. 燒肉 (12/7)</div>
+                        <div class="fw-bold text-dark small">🥩 Ushigoro S. 燒肉 (7/12)</div>
                         <div class="text-muted" style="font-size: 0.75rem;">20:00 預訂，新宿三丁目</div>
                     </div>
                     <span class="booking-pill mb-0" onclick="copyBooking('JZMGZD')"><code>JZMGZD</code> <i class="far fa-copy"></i></span>
@@ -2637,7 +2714,7 @@
                         const currency = row.currency === 'HKD' ? 'HKD' : 'JPY';
                         const dayLabel = validDays.has(row.dayLabel) ? row.dayLabel : 'Day 1';
                         const meta = dayMetaList.find(d => d.dayLabel === dayLabel);
-                        const dateStr = (typeof row.date === 'string' && /^\d{2}-\d{2}$/.test(row.date))
+                        const dateStr = (typeof row.date === 'string' && /^\d{1,2}\/\d{1,2}$/.test(row.date))
                             ? row.date
                             : (meta ? meta.date : '12-03');
                         const payer = validPayers.has(row.payer) ? row.payer : 'Kaho';
@@ -2794,12 +2871,12 @@
         }
 
         const dayMetaList = [
-            { dayLabel: 'Day 1', date: '12-03', dateVal: '2026-12-03|Day 1' },
-            { dayLabel: 'Day 2', date: '12-04', dateVal: '2026-12-04|Day 2' },
-            { dayLabel: 'Day 3', date: '12-05', dateVal: '2026-12-05|Day 3' },
-            { dayLabel: 'Day 4', date: '12-06', dateVal: '2026-12-06|Day 4' },
-            { dayLabel: 'Day 5', date: '12-07', dateVal: '2026-12-07|Day 5' },
-            { dayLabel: 'Day 6', date: '12-08', dateVal: '2026-12-08|Day 6' }
+            { dayLabel: 'Day 1', date: '3/12', dateVal: '2026-12-03|Day 1' },
+            { dayLabel: 'Day 2', date: '4/12', dateVal: '2026-12-04|Day 2' },
+            { dayLabel: 'Day 3', date: '5/12', dateVal: '2026-12-05|Day 3' },
+            { dayLabel: 'Day 4', date: '6/12', dateVal: '2026-12-06|Day 4' },
+            { dayLabel: 'Day 5', date: '7/12', dateVal: '2026-12-07|Day 5' },
+            { dayLabel: 'Day 6', date: '8/12', dateVal: '2026-12-08|Day 6' }
         ];
 
         const DEFAULT_CATEGORIES = ['交通', '門票', '用餐', '其他'];
@@ -3090,13 +3167,13 @@
             }
 
             const presets = [
-                { id: 't_p_kd_air',   date: '12-03', dayLabel: 'Day 1', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken'], name: '大灣區航空機票', currency: 'HKD', amount: 4516.00 },
-                { id: 't_p_jas_air',  date: '12-03', dayLabel: 'Day 1', payer: 'Jason',  category: '交通', expType: 'personal', splitWith: ['Jason'],          name: '大灣區航空機票 (Jason各自已付)', currency: 'HKD', amount: 2258.00 },
-                { id: 't_p2',         date: '12-03', dayLabel: 'Day 1', payer: 'Kaho',   category: '其他', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Eisei Stay Ikebukuro Nishi 住宿', currency: 'HKD', amount: 8005.00 },
-                { id: 't_p3',         date: '12-07', dayLabel: 'Day 5', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '生化危機30周年展 (編號 855809675)', currency: 'HKD', amount: 558.00 },
-                { id: 't_p4',         date: '12-04', dayLabel: 'Day 2', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急高速巴士 (編號 3374345)', currency: 'HKD', amount: 605.00 },
-                { id: 't_p5',         date: '12-04', dayLabel: 'Day 2', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急樂園門票 (編號 3374409)', currency: 'HKD', amount: 1450.00 },
-                { id: 't_p6_skyliner',date: '12-08', dayLabel: 'Day 6', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Skyliner', currency: 'HKD', amount: 612.00 }
+                { id: 't_p_kd_air',   date: '3/12', dayLabel: 'Day 1', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken'], name: '大灣區航空機票', currency: 'HKD', amount: 4516.00 },
+                { id: 't_p_jas_air',  date: '3/12', dayLabel: 'Day 1', payer: 'Jason',  category: '交通', expType: 'personal', splitWith: ['Jason'],          name: '大灣區航空機票 (Jason各自已付)', currency: 'HKD', amount: 2258.00 },
+                { id: 't_p2',         date: '3/12', dayLabel: 'Day 1', payer: 'Kaho',   category: '其他', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Eisei Stay Ikebukuro Nishi 住宿', currency: 'HKD', amount: 8005.00 },
+                { id: 't_p3',         date: '7/12', dayLabel: 'Day 5', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '生化危機30周年展 (編號 855809675)', currency: 'HKD', amount: 558.00 },
+                { id: 't_p4',         date: '4/12', dayLabel: 'Day 2', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急高速巴士 (編號 3374345)', currency: 'HKD', amount: 605.00 },
+                { id: 't_p5',         date: '4/12', dayLabel: 'Day 2', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急樂園門票 (編號 3374409)', currency: 'HKD', amount: 1450.00 },
+                { id: 't_p6_skyliner',date: '8/12', dayLabel: 'Day 6', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Skyliner', currency: 'HKD', amount: 612.00 }
             ];
 
             let current = getExpenses().filter(x => x.id !== 't_p_kaho_air' && x.id !== 't_p_dick_air');
@@ -3560,13 +3637,21 @@
             if (!rawExpenses || rawExpenses.length === 0 || hasLegacyFlights) {
                 loadPresetExpenses(true);
             } else {
+                const legacyToDdmmy = {
+                    '12-03': '3/12', '12-04': '4/12', '12-05': '5/12',
+                    '12-06': '6/12', '12-07': '7/12', '12-08': '8/12'
+                };
                 let mutated = false;
                 rawExpenses = rawExpenses.map(item => {
-                    if (item.id === 't_p3' && item.dayLabel === 'Day 2') {
+                    let nextItem = item;
+                    if (nextItem.id === 't_p3' && nextItem.dayLabel === 'Day 2') {
                         mutated = true;
-                        return { ...item, date: '12-07', dayLabel: 'Day 5' };
+                        nextItem = { ...nextItem, date: '7/12', dayLabel: 'Day 5' };
+                    } else if (legacyToDdmmy[nextItem.date]) {
+                        mutated = true;
+                        nextItem = { ...nextItem, date: legacyToDdmmy[nextItem.date] };
                     }
-                    return item;
+                    return nextItem;
                 });
                 if (mutated) saveExpenses(rawExpenses);
                 updateCalculations();
