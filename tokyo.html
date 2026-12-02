@@ -35,6 +35,7 @@
             font-size: 15px;
             line-height: 1.6;
             padding-bottom: 92px;
+            overflow-x: hidden;
         }
         .num-tabular {
             font-variant-numeric: tabular-nums;
@@ -278,19 +279,44 @@
             align-items: flex-start;
             gap: 10px;
         }
+        .expense-row-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            min-width: 0;
+        }
+        .expense-left-col {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+        }
         .expense-summary-title {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 700;
             color: #0F172A;
             line-height: 1.25;
-            word-break: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .expense-summary-payer {
-            font-size: 0.74rem;
+            font-size: 0.73rem;
             font-weight: 500;
             color: #64748B;
             line-height: 1.2;
             margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .expense-right-col {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex: 0 0 auto;
+            white-space: nowrap;
         }
         .expense-summary-sub {
             font-size: 0.75rem;
@@ -314,10 +340,11 @@
             font-variant-numeric: tabular-nums;
         }
         .expense-amount-main {
-            font-size: 0.86rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: #1D4ED8;
             white-space: nowrap;
+            margin-right: 2px;
         }
         .expense-amount-sub {
             font-size: 0.82rem;
@@ -2183,8 +2210,8 @@
 
         function formatCompactTitle(rawName) {
             const chars = Array.from(String(rawName || '').trim());
-            if (chars.length <= 18) return chars.join('');
-            return chars.slice(0, 18).join('') + '…';
+            if (chars.length <= 16) return chars.join('');
+            return chars.slice(0, 16).join('') + '…';
         }
 
         function buildExpenseCardElement(item) {
@@ -2282,17 +2309,17 @@
             }
 
             card.innerHTML = `
-                <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="min-w-0 flex-grow-1">
-                        <div class="expense-summary-title text-truncate" title="${escapeHtmlAttr(rawName)}">${escapeHtmlAttr(titleText)}</div>
-                        <div class="expense-summary-payer text-truncate">${escapeHtmlAttr(payer)}</div>
+                <div class="expense-row-main">
+                    <div class="expense-left-col">
+                        <div class="expense-summary-title" title="${escapeHtmlAttr(rawName)}">${escapeHtmlAttr(titleText)}</div>
+                        <div class="expense-summary-payer">${escapeHtmlAttr(payer)}</div>
                     </div>
-                    <div class="d-flex align-items-center gap-1 flex-shrink-0 num-tabular">
+                    <div class="expense-right-col num-tabular">
                         <span class="expense-amount-main">${formattedAmt}</span>
-                        <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-secondary'} btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="toggleExpenseEdit('${item.id}')" title="${isEditing ? '完成修改' : '修改'}">
+                        <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-secondary'} btn-sm py-0 px-1" style="font-size:0.72rem; line-height:1.35;" onclick="toggleExpenseEdit('${item.id}')" title="${isEditing ? '完成修改' : '修改'}">
                             <i class="fas ${isEditing ? 'fa-check' : 'fa-pen'}"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="deleteExpense('${item.id}')" title="刪除此筆">
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size:0.72rem; line-height:1.35;" onclick="deleteExpense('${item.id}')" title="刪除此筆">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
