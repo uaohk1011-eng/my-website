@@ -62,36 +62,54 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* 現代日系雜誌感 Header */
+        /* 現代日系雜誌感 Header（精簡單列左右對齊，減少垂直高度） */
         header {
             background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #2563EB 100%);
             color: #FFFFFF;
-            padding: 15px 18px 16px;
-            text-align: center;
-            border-bottom-left-radius: 24px;
-            border-bottom-right-radius: 24px;
-            box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.28);
+            padding: 10px 14px;
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.28);
             position: sticky;
             top: 0;
             z-index: 1020;
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
         }
 
+        .header-inner {
+            max-width: 620px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .header-text {
+            text-align: left;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
         header h1 {
-            font-size: 1.24rem;
+            font-size: 1.06rem;
             font-weight: 700;
-            margin-bottom: 4px;
-            letter-spacing: 0.4px;
-            line-height: 1.25;
+            margin-bottom: 2px;
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         header p {
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.88);
             margin-bottom: 0;
-            line-height: 1.38;
-            white-space: normal;
-            overflow-wrap: anywhere;
+            line-height: 1.28;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             font-weight: 500;
         }
 
@@ -1171,16 +1189,16 @@
                 line-height: 1.65;
             }
             header {
-                padding: 13px 15px 14px;
-                border-bottom-left-radius: 20px;
-                border-bottom-right-radius: 20px;
+                padding: 9px 12px;
+                border-bottom-left-radius: 16px;
+                border-bottom-right-radius: 16px;
             }
             header h1 {
-                font-size: 1.16rem;
+                font-size: 1.0rem;
             }
             header p {
-                font-size: 0.84rem;
-                line-height: 1.38;
+                font-size: 0.72rem;
+                line-height: 1.25;
                 display: block;
             }
             .day-nav {
@@ -1289,18 +1307,19 @@
         }
 
         .theme-toggle-chip {
+            flex: 0 0 auto;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            margin-top: 8px;
-            padding: 6px 14px;
-            min-height: 36px;
+            gap: 5px;
+            margin-top: 0;
+            padding: 5px 10px;
+            min-height: 30px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.28);
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.15);
             color: #FFFFFF;
-            font-size: 0.8rem;
+            font-size: 0.74rem;
             font-weight: 600;
             cursor: pointer;
             backdrop-filter: blur(8px);
@@ -1534,12 +1553,9 @@
 
         @media (max-width: 600px) {
             .theme-toggle-chip {
-                padding: 7px 14px;
-                min-height: 38px;
-                font-size: 0.8rem;
-            }
-            :root[data-theme="dark"] .day-nav {
-                top: 108px;
+                padding: 5px 9px;
+                min-height: 28px;
+                font-size: 0.72rem;
             }
         }
 
@@ -1559,12 +1575,15 @@
     <div id="copyToast"><i class="fas fa-check-circle text-success me-1"></i> 已更新！</div>
 
     <header>
-        <h1>東京6日遊</h1>
-        <p>2026年12月3日 — 12月8日 (6天5夜) ｜ 3人同行 (Kaho, Dicken, Jason)</p>
-        <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" onclick="toggleDarkMode()">
-            <i class="fas fa-moon" id="themeToggleIcon"></i>
-            <span id="themeToggleLabel">深夜模式</span>
-        </button>
+        <div class="header-inner">
+            <div class="header-text">
+                <h1>東京6日遊</h1>
+            </div>
+            <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" onclick="toggleDarkMode()">
+                <i class="fas fa-moon" id="themeToggleIcon"></i>
+                <span id="themeToggleLabel">深夜模式</span>
+            </button>
+        </div>
     </header>
 
     <!-- 主行程頁面 Tab 區塊 -->
@@ -2139,7 +2158,7 @@
                             </div>
                         </div>
                         <div class="col-12 mt-3">
-                            <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold" style="background-color: var(--primary); border: none;">新增開支紀錄</button>
+                            <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;">新增開支紀錄</button>
                         </div>
                     </div>
                 </form>
@@ -2662,6 +2681,7 @@
                     let finalList = sanitized;
                     let modeMsg = `已取代並匯入 ${sanitized.length} 筆紀錄`;
 
+                    if (!mergeMode) { editingExpenseIds.clear(); }
                     if (existing.length > 0) {
                         const mergeMode = confirm(
                             `偵測到目前已有 ${existing.length} 筆開支紀錄，以及 ${sanitized.length} 筆可匯入項目。\n\n按「確定」＝ 合併（依 ID 去重，保留原有紀錄並加入新項目）\n按「取消」＝ 取代（以匯入檔案完全覆蓋現有紀錄）`
@@ -3023,6 +3043,7 @@
         }
 
         function deleteExpense(id) {
+            editingExpenseIds.delete(id);
             let records = getExpenses();
             records = records.filter(item => item.id !== id);
             saveExpenses(records);
@@ -3498,7 +3519,20 @@
             }
         })();
 
+        
+        function syncDayNavTop() {
+            const headerEl = document.querySelector('header');
+            const navEl = document.querySelector('.day-nav');
+            if (!headerEl || !navEl) return;
+            const h = Math.round(headerEl.getBoundingClientRect().height);
+            if (h > 0) {
+                navEl.style.top = `${h}px`;
+            }
+        }
+
+        window.addEventListener('resize', syncDayNavTop);
         window.addEventListener('DOMContentLoaded', () => {
+            syncDayNavTop();
             document.querySelectorAll('.timeline-item').forEach(item => {
                 const id = item.id.replace('item-', '');
                 if (localStorage.getItem(`tokyo_status-${id}`) === 'true') {
