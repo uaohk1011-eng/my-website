@@ -2163,28 +2163,31 @@
         }
 
         function buildExpenseCardElement(item, amountInHKD, rateJPY100) {
-            const itemDay = item.dayLabel || 'Day 1';
             const payer = item.payer || 'Kaho';
             const expType = item.expType || 'group';
             const category = item.category || '其他支出';
             const isEditing = editingExpenseIds.has(item.id);
 
             const typeLabel = expType === 'personal' ? '個人' : '團體';
+            const rawName = String(item.name || '').trim();
+            const shortName = Array.from(rawName).slice(0, 7).join('');
+            const singleLineLabel = `${shortName} (${payer} ${typeLabel})`;
+
             const formattedAmt = item.currency === 'JPY'
                 ? `¥${Number(item.amount || 0).toLocaleString('en-US', {maximumFractionDigits: 0})}`
                 : `HKD $${Number(item.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
             const hkdSubHint = item.currency === 'JPY'
-                ? `<div class="expense-amount-sub">約 HKD $${amountInHKD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>`
+                ? ` <span class="text-muted" style="font-size:0.78rem;">(≈$${amountInHKD.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})})</span>`
                 : '';
 
             const card = document.createElement('div');
-            card.className = 'expense-item-card';
+            card.className = 'expense-item-card py-2 px-3';
 
             let editPanelHtml = '';
             if (isEditing) {
                 const dayOptionsHtml = dayMetaList.map(d =>
-                    `<option value="${d.dayLabel}" ${itemDay === d.dayLabel ? 'selected' : ''}>${d.dayLabel}</option>`
+                    `<option value="${d.dayLabel}" ${(item.dayLabel || 'Day 1')===d.dayLabel?'selected':''}>${d.dayLabel}</option>`
                 ).join('');
 
                 const availableCats = [...getCategories()];
@@ -2193,12 +2196,12 @@
                 }
                 const catOptionsHtml = availableCats.length > 0
                     ? availableCats.map(cat =>
-                        `<option value="${escapeHtmlAttr(cat)}" ${category === cat ? 'selected' : ''}>${escapeHtmlAttr(cat)}</option>`
+                        `<option value="${escapeHtmlAttr(cat)}" ${category===cat?'selected':''}>${escapeHtmlAttr(cat)}</option>`
                       ).join('')
                     : `<option value="">未分類</option>`;
 
                 editPanelHtml = `
-                    <div class="expense-edit-panel">
+                    <div class="expense-edit-panel mt-2">
                         <div class="row g-2 mb-2">
                             <div class="col-6">
                                 <label class="form-label small text-muted mb-1">天數</label>
@@ -2260,28 +2263,17 @@
             }
 
             card.innerHTML = `
-                <div class="expense-summary-top">
-                    <div>
-                        <div class="expense-summary-title">${escapeHtmlAttr(item.name)}</div>
-                        <div class="expense-summary-meta">
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">${itemDay} (${item.date})</span>
-                            <span class="badge bg-light text-dark border">${escapeHtmlAttr(category)}</span>
-                            <span>付款：<b>${escapeHtmlAttr(payer)}</b></span>
-                            <span>· ${typeLabel}</span>
-                        </div>
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div class="expense-summary-title text-truncate" title="${escapeHtmlAttr(rawName)}">${escapeHtmlAttr(singleLineLabel)}</div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0 num-tabular">
+                        <span class="expense-amount-main">${formattedAmt}${hkdSubHint}</span>
+                        <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-secondary'} btn-sm py-0 px-2" style="font-size:0.75rem;" onclick="toggleExpenseEdit('${item.id}')" title="${isEditing ? '完成修改' : '修改'}">
+                            <i class="fas ${isEditing ? 'fa-check' : 'fa-pen'}"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.75rem;" onclick="deleteExpense('${item.id}')" title="刪除此筆">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
                     </div>
-                    <div class="expense-amount-box">
-                        <div class="expense-amount-main">${formattedAmt}</div>
-                        ${hkdSubHint}
-                    </div>
-                </div>
-                <div class="expense-action-bar">
-                    <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-primary'} btn-sm py-1 px-2" style="font-size:0.8rem;" onclick="toggleExpenseEdit('${item.id}')">
-                        <i class="fas ${isEditing ? 'fa-check' : 'fa-pen'} me-1"></i>${isEditing ? '完成修改' : '修改'}
-                    </button>
-                    <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size:0.8rem;" onclick="deleteExpense('${item.id}')" title="刪除此筆">
-                        <i class="fas fa-trash-alt me-1"></i>刪除
-                    </button>
                 </div>
                 ${editPanelHtml}
             `;
