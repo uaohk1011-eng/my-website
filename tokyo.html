@@ -360,6 +360,40 @@
         }
         .inline-select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
 
+        .type-toggle-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .type-toggle-btn {
+            border: 1px solid #CBD5E1;
+            background-color: #FFFFFF;
+            color: #475569;
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .type-toggle-btn:hover {
+            background-color: #F8FAFC;
+            border-color: #94A3B8;
+            color: #1E293B;
+        }
+        .type-toggle-btn.active {
+            background-color: #EFF6FF;
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+        }
+
+
         /* 3人分帳總結卡片樣式 */
         .member-cards-stack {
             display: flex;
@@ -1282,10 +1316,15 @@
                         </div>
                         <div class="col-6">
                             <label class="form-label small text-muted mb-1">消費性質</label>
-                            <select id="expType" class="form-select form-select-sm fw-bold">
-                                <option value="group" selected>團體</option>
-                                <option value="personal">個人</option>
-                            </select>
+                            <input type="hidden" id="expType" value="group">
+                            <div class="type-toggle-group" id="expTypeToggle" role="group" aria-label="消費性質切換">
+                                <button type="button" class="type-toggle-btn active" data-type="group" aria-pressed="true" onclick="selectFormExpType('group')">
+                                    <i class="fas fa-users"></i> 團體
+                                </button>
+                                <button type="button" class="type-toggle-btn" data-type="personal" aria-pressed="false" onclick="selectFormExpType('personal')">
+                                    <i class="fas fa-user"></i> 個人
+                                </button>
+                            </div>
                         </div>
                         <div class="col-12">
                             <label class="form-label small text-muted mb-1">消費項目名稱</label>
@@ -1294,12 +1333,21 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label small text-muted mb-1">幣別與金額</label>
-                            <div class="input-group input-group-sm">
-                                <select id="expCurrency" class="form-select" style="max-width: 90px;">
-                                    <option value="JPY" selected>JPY (日元)</option>
-                                    <option value="HKD">HKD (港元)</option>
-                                </select>
-                                <input type="number" id="expAmount" class="form-control" placeholder="0" step="0.01" required>
+                            <div class="row g-2 align-items-center">
+                                <div class="col-5">
+                                    <input type="hidden" id="expCurrency" value="JPY">
+                                    <div class="type-toggle-group" id="expCurrencyToggle" role="group" aria-label="幣別切換">
+                                        <button type="button" class="type-toggle-btn active" data-currency="JPY" aria-pressed="true" onclick="selectFormCurrency('JPY')">
+                                            JPY
+                                        </button>
+                                        <button type="button" class="type-toggle-btn" data-currency="HKD" aria-pressed="false" onclick="selectFormCurrency('HKD')">
+                                            HKD
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-7">
+                                    <input type="number" id="expAmount" class="form-control form-control-sm fw-bold" placeholder="0" step="0.01" required>
+                                </div>
                             </div>
                         </div>
                         <div class="col-12 mt-3">
@@ -1975,6 +2023,30 @@
             localStorage.setItem('tokyo_expenses_list', JSON.stringify(data));
         }
 
+        function selectFormCurrency(currency) {
+            const normalized = currency === 'HKD' ? 'HKD' : 'JPY';
+            const hiddenInput = document.getElementById('expCurrency');
+            if (hiddenInput) hiddenInput.value = normalized;
+            const buttons = document.querySelectorAll('#expCurrencyToggle .type-toggle-btn');
+            buttons.forEach(btn => {
+                const isSelected = btn.getAttribute('data-currency') === normalized;
+                btn.classList.toggle('active', isSelected);
+                btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
+        }
+
+        function selectFormExpType(type) {
+            const normalized = type === 'personal' ? 'personal' : 'group';
+            const hiddenInput = document.getElementById('expType');
+            if (hiddenInput) hiddenInput.value = normalized;
+            const buttons = document.querySelectorAll('#expTypeToggle .type-toggle-btn');
+            buttons.forEach(btn => {
+                const isSelected = btn.getAttribute('data-type') === normalized;
+                btn.classList.toggle('active', isSelected);
+                btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
+        }
+
         function addExpense(e) {
             e.preventDefault();
             const rawVal = document.getElementById('expDate').value; 
@@ -2005,6 +2077,8 @@
             saveExpenses(records);
             document.getElementById('expName').value = '';
             document.getElementById('expAmount').value = '';
+            selectFormExpType('group');
+            selectFormCurrency(currency);
             updateCalculations();
         }
 
@@ -2154,19 +2228,27 @@
                             </div>
                             <div class="col-6">
                                 <label class="form-label small text-muted mb-1">性質</label>
-                                <select class="inline-select w-100" onchange="updateExpenseField('${item.id}', 'expType', this.value)">
-                                    <option value="group" ${expType==='group'?'selected':''}>團體</option>
-                                    <option value="personal" ${expType==='personal'?'selected':''}>個人</option>
-                                </select>
+                                <div class="type-toggle-group" role="group" aria-label="單筆消費性質切換">
+                                    <button type="button" class="type-toggle-btn ${expType==='group'?'active':''}" aria-pressed="${expType==='group'?'true':'false'}" onclick="updateExpenseField('${item.id}', 'expType', 'group')">
+                                        <i class="fas fa-users"></i> 團體
+                                    </button>
+                                    <button type="button" class="type-toggle-btn ${expType==='personal'?'active':''}" aria-pressed="${expType==='personal'?'true':'false'}" onclick="updateExpenseField('${item.id}', 'expType', 'personal')">
+                                        <i class="fas fa-user"></i> 個人
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="row g-2">
                             <div class="col-5">
                                 <label class="form-label small text-muted mb-1">幣別</label>
-                                <select class="inline-select fw-semibold w-100" onchange="updateExpenseField('${item.id}', 'currency', this.value)">
-                                    <option value="JPY" ${item.currency==='JPY'?'selected':''}>JPY</option>
-                                    <option value="HKD" ${item.currency==='HKD'?'selected':''}>HKD</option>
-                                </select>
+                                <div class="type-toggle-group" role="group" aria-label="單筆幣別切換">
+                                    <button type="button" class="type-toggle-btn ${item.currency==='JPY'?'active':''}" aria-pressed="${item.currency==='JPY'?'true':'false'}" onclick="updateExpenseField('${item.id}', 'currency', 'JPY')">
+                                        JPY
+                                    </button>
+                                    <button type="button" class="type-toggle-btn ${item.currency==='HKD'?'active':''}" aria-pressed="${item.currency==='HKD'?'true':'false'}" onclick="updateExpenseField('${item.id}', 'currency', 'HKD')">
+                                        HKD
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-7">
                                 <label class="form-label small text-muted mb-1">金額</label>
