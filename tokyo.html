@@ -266,12 +266,9 @@
             padding-left: 10px;
         }
         .expense-list-container {
-            max-height: 560px;
-            overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 14px;
-            padding-right: 2px;
         }
 
         .expense-item-card {
@@ -636,6 +633,29 @@
             position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
             background-color: #1E293B; color: white; padding: 10px 16px; border-radius: 20px;
             font-size: 0.875rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 2000; display: none;
+        }
+
+
+        @media (max-width: 600px) {
+            .day-group-header {
+                padding: 10px 12px;
+                font-size: 0.92rem;
+            }
+            .day-group-meta {
+                gap: 6px;
+                font-size: 0.85rem;
+            }
+            .expense-item-card {
+                padding: 12px;
+            }
+            .inline-select {
+                font-size: 0.85rem;
+                padding: 6px 6px;
+            }
+            .inline-input {
+                font-size: 0.88rem;
+                padding: 6px 8px;
+            }
         }
 
         /* 手機版（寬度 375px-430px 及 <= 600px）專屬強化 */
@@ -1781,26 +1801,26 @@
                     <input type="text" class="inline-input fw-bold" value="${escapeHtmlAttr(item.name)}" placeholder="項目名稱" oninput="updateExpenseField('${item.id}', 'name', this.value)">
                 </div>
                 <div class="row g-2 align-items-center">
-                    <div class="col-6">
-                        <div class="d-flex gap-1">
-                            <select class="inline-select fw-bold text-primary" style="width: 46%;" onchange="updateExpenseField('${item.id}', 'payer', this.value)">
+                    <div class="col-12 col-sm-6">
+                        <div class="d-flex gap-2">
+                            <select class="inline-select fw-bold text-primary flex-fill" onchange="updateExpenseField('${item.id}', 'payer', this.value)">
                                 <option value="Kaho" ${payer==='Kaho'?'selected':''}>Kaho</option>
                                 <option value="Dicken" ${payer==='Dicken'?'selected':''}>Dicken</option>
                                 <option value="Jason" ${payer==='Jason'?'selected':''}>Jason</option>
                             </select>
-                            <select class="inline-select" style="width: 54%;" onchange="updateExpenseField('${item.id}', 'expType', this.value)">
+                            <select class="inline-select flex-fill" onchange="updateExpenseField('${item.id}', 'expType', this.value)">
                                 <option value="group" ${expType==='group'?'selected':''}>團體</option>
                                 <option value="personal" ${expType==='personal'?'selected':''}>個人</option>
                             </select>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="d-flex gap-1 justify-content-end">
-                            <select class="inline-select fw-semibold" style="width: 38%;" onchange="updateExpenseField('${item.id}', 'currency', this.value)">
+                    <div class="col-12 col-sm-6">
+                        <div class="d-flex gap-2">
+                            <select class="inline-select fw-semibold" style="width: 96px; flex-shrink: 0;" onchange="updateExpenseField('${item.id}', 'currency', this.value)">
                                 <option value="JPY" ${item.currency==='JPY'?'selected':''}>JPY</option>
                                 <option value="HKD" ${item.currency==='HKD'?'selected':''}>HKD</option>
                             </select>
-                            <input type="number" inputmode="decimal" class="inline-input fw-bold text-end" style="width: 62%;" value="${item.amount}" step="any" oninput="updateExpenseField('${item.id}', 'amount', this.value)">
+                            <input type="number" inputmode="decimal" class="inline-input fw-bold text-end flex-fill" value="${item.amount}" step="any" oninput="updateExpenseField('${item.id}', 'amount', this.value)">
                         </div>
                     </div>
                 </div>
