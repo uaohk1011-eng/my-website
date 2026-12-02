@@ -279,11 +279,25 @@
             gap: 10px;
         }
         .expense-summary-title {
-            font-size: 0.98rem;
+            font-size: 0.85rem;
             font-weight: 700;
             color: #0F172A;
-            line-height: 1.4;
+            line-height: 1.25;
             word-break: break-word;
+        }
+        .expense-summary-payer {
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: #64748B;
+            line-height: 1.2;
+            margin-top: 2px;
+        }
+        .expense-summary-sub {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #64748B;
+            line-height: 1.25;
+            margin-top: 2px;
         }
         .expense-summary-meta {
             display: flex;
@@ -300,7 +314,7 @@
             font-variant-numeric: tabular-nums;
         }
         .expense-amount-main {
-            font-size: 1rem;
+            font-size: 0.86rem;
             font-weight: 700;
             color: #1D4ED8;
             white-space: nowrap;
@@ -319,19 +333,18 @@
             border-top: 1px dashed #E2E8F0;
         }
         .expense-edit-panel {
-            margin-top: 12px;
-            padding-top: 12px;
+            margin-top: 10px;
             border-top: 1px solid #CBD5E1;
             background-color: #FFFFFF;
             border-radius: 10px;
-            padding: 12px;
+            padding: 10px;
         }
 
         .expense-item-card {
             background-color: #F8FAFC;
             border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 14px;
+            border-radius: 11px;
+            padding: 8px 11px;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .expense-item-card:focus-within {
@@ -702,14 +715,14 @@
         }
         .day-group-body {
             display: none;
-            padding: 12px;
+            padding: 10px;
             background-color: #F8FAFC;
             border-top: 1px solid #E2E8F0;
         }
         .day-group-body.open {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 8px;
         }
         .collapse-chevron {
             transition: transform 0.2s ease;
@@ -736,7 +749,7 @@
                 font-size: 0.85rem;
             }
             .expense-item-card {
-                padding: 12px;
+                padding: 7px 10px;
             }
             .inline-select {
                 font-size: 0.85rem;
@@ -2162,27 +2175,33 @@
                 .replace(/>/g, '&gt;');
         }
 
-        function buildExpenseCardElement(item, amountInHKD, rateJPY100) {
+        function formatTwoLineTitle(rawName) {
+            const chars = Array.from(String(rawName || '').trim());
+            if (chars.length <= 18) return chars.join('');
+            return chars.slice(0, 18).join('') + '…';
+        }
+
+        function formatCompactTitle(rawName) {
+            const chars = Array.from(String(rawName || '').trim());
+            if (chars.length <= 18) return chars.join('');
+            return chars.slice(0, 18).join('') + '…';
+        }
+
+        function buildExpenseCardElement(item) {
             const payer = item.payer || 'Kaho';
             const expType = item.expType || 'group';
             const category = item.category || '其他支出';
             const isEditing = editingExpenseIds.has(item.id);
 
-            const typeLabel = expType === 'personal' ? '個人' : '團體';
             const rawName = String(item.name || '').trim();
-            const shortName = Array.from(rawName).slice(0, 7).join('');
-            const singleLineLabel = `${shortName} (${payer} ${typeLabel})`;
+            const titleText = formatCompactTitle(rawName);
 
             const formattedAmt = item.currency === 'JPY'
                 ? `¥${Number(item.amount || 0).toLocaleString('en-US', {maximumFractionDigits: 0})}`
                 : `HKD $${Number(item.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
-            const hkdSubHint = item.currency === 'JPY'
-                ? ` <span class="text-muted" style="font-size:0.78rem;">(≈$${amountInHKD.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})})</span>`
-                : '';
-
             const card = document.createElement('div');
-            card.className = 'expense-item-card py-2 px-3';
+            card.className = 'expense-item-card';
 
             let editPanelHtml = '';
             if (isEditing) {
@@ -2264,13 +2283,16 @@
 
             card.innerHTML = `
                 <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="expense-summary-title text-truncate" title="${escapeHtmlAttr(rawName)}">${escapeHtmlAttr(singleLineLabel)}</div>
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="expense-summary-title text-truncate" title="${escapeHtmlAttr(rawName)}">${escapeHtmlAttr(titleText)}</div>
+                        <div class="expense-summary-payer text-truncate">${escapeHtmlAttr(payer)}</div>
+                    </div>
                     <div class="d-flex align-items-center gap-1 flex-shrink-0 num-tabular">
-                        <span class="expense-amount-main">${formattedAmt}${hkdSubHint}</span>
-                        <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-secondary'} btn-sm py-0 px-2" style="font-size:0.75rem;" onclick="toggleExpenseEdit('${item.id}')" title="${isEditing ? '完成修改' : '修改'}">
+                        <span class="expense-amount-main">${formattedAmt}</span>
+                        <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-secondary'} btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="toggleExpenseEdit('${item.id}')" title="${isEditing ? '完成修改' : '修改'}">
                             <i class="fas ${isEditing ? 'fa-check' : 'fa-pen'}"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.75rem;" onclick="deleteExpense('${item.id}')" title="刪除此筆">
+                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="deleteExpense('${item.id}')" title="刪除此筆">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
@@ -2383,7 +2405,7 @@
                         bodyDiv.innerHTML = `<div class="text-center text-muted py-2 small">此天數目前尚無符合篩選的消費紀錄</div>`;
                     } else {
                         listForDay.forEach(({ item, amountInHKD }) => {
-                            bodyDiv.appendChild(buildExpenseCardElement(item, amountInHKD, rateJPY100));
+                            bodyDiv.appendChild(buildExpenseCardElement(item));
                         });
                     }
 
