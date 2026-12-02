@@ -426,6 +426,43 @@
             border-color: #94A3B8;
             color: #1E293B;
         }
+
+        .split-members-group {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .split-member-btn {
+            border: 1px solid #CBD5E1;
+            background-color: #FFFFFF;
+            color: #475569;
+            border-radius: 8px;
+            padding: 6px 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+        .split-member-btn:hover {
+            background-color: #F8FAFC;
+            border-color: #94A3B8;
+            color: #1E293B;
+        }
+        .split-member-btn.active {
+            background-color: #EFF6FF;
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+        }
+
         .type-toggle-btn.active {
             background-color: #EFF6FF;
             border-color: var(--primary);
@@ -1354,16 +1391,12 @@
                             <label class="form-label small text-muted mb-1">類別</label>
                             <select id="expCategory" class="form-select form-select-sm"></select>
                         </div>
-                        <div class="col-6">
-                            <label class="form-label small text-muted mb-1">消費性質</label>
-                            <input type="hidden" id="expType" value="group">
-                            <div class="type-toggle-group" id="expTypeToggle" role="group" aria-label="消費性質切換">
-                                <button type="button" class="type-toggle-btn active" data-type="group" aria-pressed="true" onclick="selectFormExpType('group')">
-                                    <i class="fas fa-users"></i> 團體
-                                </button>
-                                <button type="button" class="type-toggle-btn" data-type="personal" aria-pressed="false" onclick="selectFormExpType('personal')">
-                                    <i class="fas fa-user"></i> 個人
-                                </button>
+                        <div class="col-12">
+                            <label class="form-label small text-muted mb-1">分攤成員（可選 1～3 人）</label>
+                            <div class="split-members-group" id="expSplitToggle" role="group" aria-label="分攤成員選擇">
+                                <button type="button" class="split-member-btn active" data-member="Kaho" aria-pressed="true" onclick="toggleFormSplitMember('Kaho')">Kaho</button>
+                                <button type="button" class="split-member-btn active" data-member="Dicken" aria-pressed="true" onclick="toggleFormSplitMember('Dicken')">Dicken</button>
+                                <button type="button" class="split-member-btn active" data-member="Jason" aria-pressed="true" onclick="toggleFormSplitMember('Jason')">Jason</button>
                             </div>
                         </div>
                         <div class="col-12">
@@ -1669,8 +1702,11 @@
                     });
                 }
 
+                const splitWith = normalizeSplitWith(item);
                 return {
                     ...item,
+                    expType: splitWith.length === 1 ? 'personal' : 'group',
+                    splitWith,
                     amount: amt,
                     amountInHKD: Number(amountInHKD.toFixed(2))
                 };
@@ -2075,16 +2111,76 @@
             });
         }
 
-        function selectFormExpType(type) {
-            const normalized = type === 'personal' ? 'personal' : 'group';
-            const hiddenInput = document.getElementById('expType');
-            if (hiddenInput) hiddenInput.value = normalized;
-            const buttons = document.querySelectorAll('#expTypeToggle .type-toggle-btn');
+        const ALL_MEMBERS = ['Kaho', 'Dicken', 'Jason'];
+        let formSplitMembers = [...ALL_MEMBERS];
+
+        function normalizeSplitWith(item) {
+            if (Array.isArray(item.splitWith)) {
+                const filtered = ALL_MEMBERS.filter(m => item.splitWith.includes(m));
+                if (filtered.length > 0) return filtered;
+            }
+            const payer = ALL_MEMBERS.includes(item.payer) ? item.payer : 'Kaho';
+            return item.expType === 'personal' ? [payer] : [...ALL_MEMBERS];
+        }
+
+        function formatSplitSummary(splitList) {
+            if (splitList.length === 3) return '3人分';
+            if (splitList.length === 1) return `個人(${splitList[0]})`;
+            return `2人分(${splitList.join(', ')})`;
+        }
+
+        function renderFormSplitButtons() {
+            const buttons = document.querySelectorAll('#expSplitToggle .split-member-btn');
             buttons.forEach(btn => {
-                const isSelected = btn.getAttribute('data-type') === normalized;
-                btn.classList.toggle('active', isSelected);
-                btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+                const member = btn.getAttribute('data-member');
+                const active = formSplitMembers.includes(member);
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
             });
+        }
+
+        function toggleFormSplitMember(member) {
+            if (!ALL_MEMBERS.includes(member)) return;
+            const exists = formSplitMembers.includes(member);
+            if (exists) {
+                if (formSplitMembers.length <= 1) {
+                    const toast = document.getElementById('copyToast');
+                    toast.innerHTML = `<i class="fas fa-info-circle text-warning me-1"></i> 至少需保留 1 位分攤成員`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 1600);
+                    return;
+                }
+                formSplitMembers = formSplitMembers.filter(m => m !== member);
+            } else {
+                formSplitMembers = ALL_MEMBERS.filter(m => formSplitMembers.includes(m) || m === member);
+            }
+            renderFormSplitButtons();
+        }
+
+        function toggleItemSplitMember(id, member) {
+            if (!ALL_MEMBERS.includes(member)) return;
+            let records = getExpenses();
+            let item = records.find(x => x.id === id);
+            if (!item) return;
+
+            let current = normalizeSplitWith(item);
+            if (current.includes(member)) {
+                if (current.length <= 1) {
+                    const toast = document.getElementById('copyToast');
+                    toast.innerHTML = `<i class="fas fa-info-circle text-warning me-1"></i> 至少需保留 1 位分攤成員`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 1600);
+                    return;
+                }
+                current = current.filter(m => m !== member);
+            } else {
+                current = ALL_MEMBERS.filter(m => current.includes(m) || m === member);
+            }
+
+            item.splitWith = current;
+            item.expType = current.length === 1 ? 'personal' : 'group';
+            saveExpenses(records);
+            updateCalculations(true);
         }
 
         function addExpense(e) {
@@ -2093,7 +2189,8 @@
             const [fullDate, dayLabel] = rawVal.split('|');
             const payer = document.getElementById('expPayer').value;
             const category = document.getElementById('expCategory').value || '未分類';
-            const expType = document.getElementById('expType').value;
+            const splitWith = formSplitMembers.length > 0 ? ALL_MEMBERS.filter(m => formSplitMembers.includes(m)) : [...ALL_MEMBERS];
+            const expType = splitWith.length === 1 ? 'personal' : 'group';
             let name = document.getElementById('expName').value.trim();
             const currency = document.getElementById('expCurrency').value;
             const amount = parseFloat(document.getElementById('expAmount').value);
@@ -2109,6 +2206,7 @@
                 payer: payer,
                 category: category,
                 expType: expType,
+                splitWith: splitWith,
                 name: name,
                 currency: currency,
                 amount: amount
@@ -2117,7 +2215,8 @@
             saveExpenses(records);
             document.getElementById('expName').value = '';
             document.getElementById('expAmount').value = '';
-            selectFormExpType('group');
+            formSplitMembers = [...ALL_MEMBERS];
+            renderFormSplitButtons();
             selectFormCurrency(currency);
             updateCalculations();
         }
@@ -2143,8 +2242,6 @@
                 item.name = value.trim() || item.category;
             } else if (field === 'payer') {
                 item.payer = value;
-            } else if (field === 'expType') {
-                item.expType = value;
             } else if (field === 'currency') {
                 item.currency = value;
                 needsRebuildList = true;
@@ -2216,7 +2313,8 @@
 
         function buildExpenseCardElement(item) {
             const payer = item.payer || 'Kaho';
-            const expType = item.expType || 'group';
+            const splitWith = normalizeSplitWith(item);
+            const splitLabel = formatSplitSummary(splitWith);
             const category = item.category || '其他支出';
             const isEditing = editingExpenseIds.has(item.id);
 
@@ -2276,16 +2374,19 @@
                                 </select>
                             </div>
                             <div class="col-6">
-                                <label class="form-label small text-muted mb-1">性質</label>
-                                <div class="type-toggle-group" role="group" aria-label="單筆消費性質切換">
-                                    <button type="button" class="type-toggle-btn ${expType==='group'?'active':''}" aria-pressed="${expType==='group'?'true':'false'}" onclick="updateExpenseField('${item.id}', 'expType', 'group')">
-                                        <i class="fas fa-users"></i> 團體
-                                    </button>
-                                    <button type="button" class="type-toggle-btn ${expType==='personal'?'active':''}" aria-pressed="${expType==='personal'?'true':'false'}" onclick="updateExpenseField('${item.id}', 'expType', 'personal')">
-                                        <i class="fas fa-user"></i> 個人
-                                    </button>
-                                </div>
+                                <label class="form-label small text-muted mb-1">分攤模式</label>
+                                <div class="small fw-semibold text-secondary pt-1">${escapeHtmlAttr(splitLabel)}</div>
                             </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-muted mb-1">分攤成員（可選 1～3 人）</label>
+                            <div class="split-members-group" role="group" aria-label="單筆分攤成員切換">
+                                <button type="button" class="split-member-btn ${splitWith.includes('Kaho')?'active':''}" aria-pressed="${splitWith.includes('Kaho')?'true':'false'}" onclick="toggleItemSplitMember('${item.id}', 'Kaho')">Kaho</button>
+                                <button type="button" class="split-member-btn ${splitWith.includes('Dicken')?'active':''}" aria-pressed="${splitWith.includes('Dicken')?'true':'false'}" onclick="toggleItemSplitMember('${item.id}', 'Dicken')">Dicken</button>
+                                <button type="button" class="split-member-btn ${splitWith.includes('Jason')?'active':''}" aria-pressed="${splitWith.includes('Jason')?'true':'false'}" onclick="toggleItemSplitMember('${item.id}', 'Jason')">Jason</button>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2" style="display:none;">
                         </div>
                         <div class="row g-2">
                             <div class="col-5">
@@ -2312,7 +2413,7 @@
                 <div class="expense-row-main">
                     <div class="expense-left-col">
                         <div class="expense-summary-title" title="${escapeHtmlAttr(rawName)}">${escapeHtmlAttr(titleText)}</div>
-                        <div class="expense-summary-payer">${escapeHtmlAttr(payer)}</div>
+                        <div class="expense-summary-payer">${escapeHtmlAttr(payer)} · ${escapeHtmlAttr(splitLabel)}</div>
                     </div>
                     <div class="expense-right-col num-tabular">
                         <span class="expense-amount-main">${formattedAmt}</span>
@@ -2369,16 +2470,20 @@
                     paidMap[payer] += amountInHKD;
                 }
 
-                if (expType === 'personal') {
-                    if (personalTotalMap[payer] !== undefined) {
-                        personalTotalMap[payer] += amountInHKD;
-                        actualShareMap[payer] += amountInHKD;
+                const splitList = normalizeSplitWith(item);
+                const share = amountInHKD / splitList.length;
+                if (splitList.length === 1) {
+                    const soloMember = splitList[0];
+                    if (personalTotalMap[soloMember] !== undefined) {
+                        personalTotalMap[soloMember] += amountInHKD;
+                        actualShareMap[soloMember] += amountInHKD;
                     }
                 } else {
-                    let share = amountInHKD / 3;
-                    members.forEach(m => {
-                        groupShareMap[m] += share;
-                        actualShareMap[m] += share;
+                    splitList.forEach(m => {
+                        if (groupShareMap[m] !== undefined) {
+                            groupShareMap[m] += share;
+                            actualShareMap[m] += share;
+                        }
                     });
                 }
 
