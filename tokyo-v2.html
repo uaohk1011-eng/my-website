@@ -2278,15 +2278,48 @@
                     <button type="button" class="btn-subtle-sync" onclick="exportExpensesJson()">
                         <i class="fas fa-code me-1"></i> 一鍵輸出 JSON
                     </button>
-                    <button type="button" class="btn-subtle-sync" onclick="triggerImportExpensesJson()">
+<button type="button" class="btn-subtle-sync" onclick="triggerImportExpensesJson()">
                         <i class="fas fa-file-import me-1"></i> 匯入 JSON
                     </button>
                     <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportExpensesFile(event)">
+                    <button type="button" class="btn-subtle-sync" onclick="restoreResetBackup()">
+                        <i class="fas fa-history me-1"></i> 還原清空前備份
+                    </button>
                     <button type="button" class="btn-subtle-sync" onclick="loadPresetExpenses(false)">
                         <i class="fas fa-sync-alt me-1"></i> 重新載入／同步預設已付費用（含各人機票）
                     </button>
                 </div>
             </div>
+
+                <!-- Google Sheets + GAS 雲端同步設定 -->
+                <div class="mt-3 pt-3 border-top text-start" id="cloudSyncPanel">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <span class="fw-bold small text-dark"><i class="fas fa-cloud text-primary me-1"></i>Google 雲端同步（Sheets + GAS）</span>
+                        <span class="badge bg-secondary-subtle text-dark border" id="cloudSyncStatusBadge">未設定網址</span>
+                    </div>
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text">GAS 網址</span>
+                        <input type="url" id="gasSyncUrlInput" class="form-control" placeholder="貼上 Google Apps Script Web App 網址 (https://script.google.com/macros/s/.../exec)" onchange="saveGasSyncUrl(this.value)">
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="cloudAutoSyncSwitch" checked onchange="toggleCloudAutoSync(this.checked)">
+                            <label class="form-check-label small" for="cloudAutoSyncSwitch">增刪改時自動同步至 Google Sheet</label>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn-subtle-sync" onclick="syncFromGoogleSheet(false)">
+                                <i class="fas fa-cloud-download-alt me-1"></i>立即從雲端拉取
+                            </button>
+                            <button type="button" class="btn-subtle-sync" onclick="pushAllToGoogleSheet(false)">
+                                <i class="fas fa-cloud-upload-alt me-1"></i>整批覆蓋上傳
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-muted mt-1" id="cloudSyncHintText" style="font-size: 0.75rem;">
+                        填寫 GAS Web App 網址後，開啟「開支紀錄」或按「立即從雲端拉取」即可同步多人資料。
+                    </div>
+                </div>
+
 
             <!-- 2. 新增消費表單 -->
             <div class="accounting-zone">
@@ -2551,8 +2584,7 @@
             <span>重置狀態</span>
         </button>
     </div>
-
-    <!-- Bootstrap 5 JS Bundle -->
+<!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -2817,6 +2849,221 @@
             setTimeout(() => { toast.style.display = 'none'; }, 2400);
         }
 
+
+        
+        const GAS_URL_STORAGE_KEY = 'tokyo_v8_gas_webapp_url';
+        const GAS_AUTO_SYNC_KEY = 'tokyo_v8_gas_auto_sync';
+        let isApplyingCloudData = false;
+
+        function getGasSyncUrl() {
+            const input = document.getElementById('gasSyncUrlInput');
+            const val = (input ? input.value : (localStorage.getItem(GAS_URL_STORAGE_KEY) || '')).trim();
+            return val;
+        }
+
+        function updateCloudSyncBadge(text, type = 'secondary') {
+            const badge = document.getElementById('cloudSyncStatusBadge');
+            if (!badge) return;
+            badge.textContent = text;
+            badge.className = 'badge border';
+            if (type === 'success') {
+                badge.classList.add('bg-success-subtle', 'text-success-emphasis');
+            } else if (type === 'syncing') {
+                badge.classList.add('bg-primary-subtle', 'text-primary-emphasis');
+            } else if (type === 'error') {
+                badge.classList.add('bg-danger-subtle', 'text-danger-emphasis');
+            } else {
+                badge.classList.add('bg-secondary-subtle', 'text-dark');
+            }
+        }
+
+        function saveGasSyncUrl(val) {
+            const clean = String(val || '').trim();
+            localStorage.setItem(GAS_URL_STORAGE_KEY, clean);
+            if (!clean) {
+                updateCloudSyncBadge('未設定網址', 'secondary');
+            } else if (!clean.startsWith('https://script.google.com/macros/s/')) {
+                updateCloudSyncBadge('網址格式請確認', 'error');
+            } else {
+                updateCloudSyncBadge('已設定網址', 'secondary');
+                syncFromGoogleSheet(true);
+            }
+        }
+
+        function isCloudAutoSyncEnabled() {
+            const sw = document.getElementById('cloudAutoSyncSwitch');
+            if (sw) return Boolean(sw.checked);
+            const saved = localStorage.getItem(GAS_AUTO_SYNC_KEY);
+            return saved === null ? true : saved === 'true';
+        }
+
+        function toggleCloudAutoSync(enabled) {
+            localStorage.setItem(GAS_AUTO_SYNC_KEY, enabled ? 'true' : 'false');
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-cloud text-primary me-1"></i> 已${enabled ? '開啟' : '關閉'}自動同步至 Google Sheet`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 1800);
+            }
+        }
+
+        function normalizeImportedExpenseList(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            const validDays = new Set(dayMetaList.map(d => d.dayLabel));
+            const validPayers = new Set(['Kaho', 'Dicken', 'Jason']);
+            const sanitized = [];
+
+            rawList.forEach((row, idx) => {
+                if (!row || typeof row !== 'object') return;
+                const amt = parseFloat(row.amount);
+                if (isNaN(amt) || amt < 0) return;
+
+                const currency = row.currency === 'HKD' ? 'HKD' : 'JPY';
+                const dayLabel = validDays.has(row.dayLabel) ? row.dayLabel : 'Day 1';
+                const meta = dayMetaList.find(d => d.dayLabel === dayLabel);
+                const dateStr = (typeof row.date === 'string' && row.date.trim())
+                    ? row.date.trim()
+                    : (meta ? meta.date : '3/12');
+                const payer = validPayers.has(row.payer) ? row.payer : 'Kaho';
+                const expType = row.expType === 'personal' ? 'personal' : 'group';
+                const category = (typeof row.category === 'string' && row.category.trim())
+                    ? row.category.trim()
+                    : (DEFAULT_CATEGORIES[0] || '其他');
+                const name = (typeof row.name === 'string' && row.name.trim())
+                    ? row.name.trim()
+                    : category;
+                const id = (row.id !== undefined && row.id !== null && String(row.id).trim() !== '')
+                    ? String(row.id).trim()
+                    : `gas_${Date.now()}_${idx}`;
+
+                let splitList = null;
+                if (Array.isArray(row.splitWith)) {
+                    splitList = ALL_MEMBERS.filter(m => row.splitWith.includes(m));
+                } else if (typeof row.splitWith === 'string' && row.splitWith.trim()) {
+                    const parts = row.splitWith.split(/[,、/]+/).map(s => s.trim());
+                    splitList = ALL_MEMBERS.filter(m => parts.includes(m));
+                }
+                const finalSplit = (splitList && splitList.length > 0)
+                    ? splitList
+                    : (expType === 'personal' ? [payer] : [...ALL_MEMBERS]);
+
+                sanitized.push({
+                    id,
+                    date: dateStr,
+                    dayLabel,
+                    payer,
+                    category,
+                    expType: finalSplit.length === 1 ? 'personal' : 'group',
+                    splitWith: finalSplit,
+                    name,
+                    currency,
+                    amount: amt
+                });
+            });
+
+            return sanitized;
+        }
+
+        async function syncFromGoogleSheet(silent = false) {
+            const url = getGasSyncUrl();
+            if (!url) {
+                if (!silent) alert('請先貼上 Google Apps Script Web App 網址。');
+                return;
+            }
+            updateCloudSyncBadge('雲端讀取中...', 'syncing');
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${sep}action=read&_t=${Date.now()}`, { method: 'GET' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data || data.ok === false) {
+                    throw new Error((data && data.error) || 'GAS 回傳失敗');
+                }
+
+                const parsedList = normalizeImportedExpenseList(data.expenses || []);
+                isApplyingCloudData = true;
+                try {
+                    if (data.rateJPY100 && parseFloat(data.rateJPY100) > 0) {
+                        const r = parseFloat(data.rateJPY100);
+                        document.getElementById('rateJPY100').value = r.toFixed(2);
+                        localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
+                    }
+                    saveExpenses(parsedList);
+                    updateCalculations(true);
+                } finally {
+                    isApplyingCloudData = false;
+                }
+
+                const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateCloudSyncBadge(`已同步 ${nowTime}`, 'success');
+                const hintEl = document.getElementById('cloudSyncHintText');
+                if (hintEl) hintEl.textContent = `已從 Google Sheet 載入 ${parsedList.length} 筆開支紀錄（最後同步：${nowTime}）。`;
+
+                if (!silent) {
+                    const toast = document.getElementById('copyToast');
+                    if (toast) {
+                        toast.innerHTML = `<i class="fas fa-cloud-download-alt text-success me-1"></i> 已從 Google Sheet 同步 ${parsedList.length} 筆資料！`;
+                        toast.style.display = 'block';
+                        setTimeout(() => { toast.style.display = 'none'; }, 2200);
+                    }
+                }
+            } catch (err) {
+                console.error('從 Google Sheet 同步失敗:', err);
+                updateCloudSyncBadge('同步失敗', 'error');
+                if (!silent) {
+                    alert(`無法從 Google Sheet 讀取資料：${err.message || err}`);
+                }
+            }
+        }
+
+        async function pushAllToGoogleSheet(silent = true) {
+            if (isApplyingCloudData) return;
+            const url = getGasSyncUrl();
+            if (!url) {
+                if (!silent) alert('請先貼上 Google Apps Script Web App 網址。');
+                return;
+            }
+            updateCloudSyncBadge('寫入雲端中...', 'syncing');
+            try {
+                const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
+                const expenses = getExpenses();
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'syncAll',
+                        rateJPY100,
+                        expenses,
+                        updatedAt: new Date().toISOString()
+                    })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data || data.ok === false) {
+                    throw new Error((data && data.error) || 'GAS 寫入失敗');
+                }
+                const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateCloudSyncBadge(`已寫入 ${nowTime}`, 'success');
+                const hintEl = document.getElementById('cloudSyncHintText');
+                if (hintEl) hintEl.textContent = `已將 ${expenses.length} 筆開支紀錄寫入 Google Sheet（最後更新：${nowTime}）。`;
+
+                if (!silent) {
+                    const toast = document.getElementById('copyToast');
+                    if (toast) {
+                        toast.innerHTML = `<i class="fas fa-cloud-upload-alt text-success me-1"></i> 已將 ${expenses.length} 筆資料同步至 Google Sheet！`;
+                        toast.style.display = 'block';
+                        setTimeout(() => { toast.style.display = 'none'; }, 2200);
+                    }
+                }
+            } catch (err) {
+                console.error('寫入 Google Sheet 失敗:', err);
+                updateCloudSyncBadge('寫入失敗', 'error');
+                if (!silent) {
+                    alert(`寫入 Google Sheet 失敗：${err.message || err}`);
+                }
+            }
+        }
+
         function triggerImportExpensesJson() {
             const input = document.getElementById('importJsonFileInput');
             if (!input) return;
@@ -2970,6 +3217,9 @@
                 document.getElementById('navBtn-accounting').classList.add('active');
                 syncDayToAccounting();
                 updateCalculations();
+                if (getGasSyncUrl()) {
+                    syncFromGoogleSheet(true);
+                }
             } else if (tabName === 'preparation') {
                 document.getElementById('tab-preparation').classList.add('active');
                 document.getElementById('navBtn-preparation').classList.add('active');
@@ -3133,6 +3383,9 @@
 
         function saveExpenses(data) {
             localStorage.setItem('tokyo_expenses_list', JSON.stringify(data));
+            if (!isApplyingCloudData && isCloudAutoSyncEnabled() && getGasSyncUrl()) {
+                pushAllToGoogleSheet(true);
+            }
         }
 
         function selectFormCurrency(currency) {
@@ -3719,11 +3972,96 @@
             document.getElementById('settlementSummary').innerHTML = summaryHTML;
         }
 
+        const EXPENSES_BACKUP_KEY = 'tokyo_expenses_reset_backup_v1';
+
+        function saveResetBackupSnapshot(records) {
+            try {
+                const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
+                const snapshot = {
+                    savedAt: new Date().toISOString(),
+                    rateJPY100,
+                    count: Array.isArray(records) ? records.length : 0,
+                    expenses: Array.isArray(records) ? records : []
+                };
+                localStorage.setItem(EXPENSES_BACKUP_KEY, JSON.stringify(snapshot));
+                return snapshot;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function restoreResetBackup() {
+            try {
+                const raw = localStorage.getItem(EXPENSES_BACKUP_KEY);
+                if (!raw) {
+                    alert('目前沒有可用的清空前本機備份。');
+                    return;
+                }
+                const snap = JSON.parse(raw);
+                const list = normalizeImportedExpenseList(snap && snap.expenses ? snap.expenses : []);
+                if (!list.length) {
+                    alert('備份內容為空，無法還原。');
+                    return;
+                }
+                const timeStr = snap.savedAt ? new Date(snap.savedAt).toLocaleString('zh-TW', { hour12: false }) : '未知時間';
+                if (!confirm(`確定要還原 ${timeStr} 清空前的 ${list.length} 筆本機備份嗎？\n\n還原後僅更新本機紀錄，不會自動覆蓋 Google Sheets（如需同步至雲端，請手動按「整批覆蓋上傳」）。`)) {
+                    return;
+                }
+                editingExpenseIds.clear();
+                isApplyingCloudData = true;
+                try {
+                    if (snap.rateJPY100 && parseFloat(snap.rateJPY100) > 0) {
+                        const r = parseFloat(snap.rateJPY100);
+                        document.getElementById('rateJPY100').value = r.toFixed(2);
+                        localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
+                    }
+                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(list));
+                    updateCalculations(true);
+                } finally {
+                    isApplyingCloudData = false;
+                }
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端）`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                }
+            } catch (err) {
+                alert('還原備份失敗：備份資料格式異常。');
+            }
+        }
+
         function handleResetAction() {
             if (document.getElementById('tab-accounting').classList.contains('active')) {
-                if (confirm('⚠️ 危險操作確認：確定要清空「所有開支紀錄」嗎？此動作無法復原。')) {
+                const currentRecords = getExpenses();
+                const typed = prompt(
+                    `⚠️ 高風險防呆確認（多人共用保護）\n\n` +
+                    `此操作只會清空「本機」的 ${currentRecords.length} 筆開支紀錄，且「不會」自動清空 Google Sheets 雲端資料。\n` +
+                    `系統也會自動留存一份「清空前本機備份」供還原。\n\n` +
+                    `若確定要清空本機開支紀錄，請輸入大寫：RESET`
+                );
+                if (typed !== 'RESET') {
+                    if (typed !== null) {
+                        alert('輸入不是 RESET，已取消清空本機開支紀錄。');
+                    }
+                    return;
+                }
+
+                saveResetBackupSnapshot(currentRecords);
+                editingExpenseIds.clear();
+                isApplyingCloudData = true;
+                try {
                     localStorage.removeItem('tokyo_expenses_list');
-                    updateCalculations();
+                    updateCalculations(true);
+                } finally {
+                    isApplyingCloudData = false;
+                }
+
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-shield-alt text-warning me-1"></i> 已清空本機紀錄並留存備份；Google Sheets 未受影響`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2800);
                 }
             } else {
                 if (confirm('⚠️ 危險操作確認：確定要重置「每日行程」的所有完成勾選狀態嗎？')) {
@@ -3826,6 +4164,21 @@
             renderCategorySelect(DEFAULT_CATEGORIES[0]);
             const savedRate = localStorage.getItem('tokyo_rate_jpy100');
             if (savedRate) document.getElementById('rateJPY100').value = savedRate;
+
+            const DEFAULT_GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyDdsg1zdJOUc1tp6Cvmmpg0QD5saRE_9FR3x0BDBjlXMHxJZjH8XdnRMFBItVnpJ4bZQ/exec';
+            let savedGasUrl = (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+            if (!savedGasUrl && DEFAULT_GAS_WEBAPP_URL.trim()) {
+                savedGasUrl = DEFAULT_GAS_WEBAPP_URL.trim();
+                localStorage.setItem(GAS_URL_STORAGE_KEY, savedGasUrl);
+            }
+            const gasInputEl = document.getElementById('gasSyncUrlInput');
+            if (gasInputEl && savedGasUrl) gasInputEl.value = savedGasUrl;
+            const savedAutoSync = localStorage.getItem(GAS_AUTO_SYNC_KEY);
+            const autoSwitchEl = document.getElementById('cloudAutoSyncSwitch');
+            if (autoSwitchEl && savedAutoSync !== null) autoSwitchEl.checked = (savedAutoSync === 'true');
+            if (savedGasUrl) {
+                updateCloudSyncBadge('已設定網址', 'secondary');
+            }
 
             fetchRealtimeWeather();
 
