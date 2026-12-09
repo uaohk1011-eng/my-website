@@ -705,6 +705,21 @@
             white-space: nowrap;
             margin-right: 2px;
         }
+        .expense-amount-stack {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.18;
+            margin-right: 2px;
+        }
+        .expense-amount-hkd {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            white-space: nowrap;
+            margin-top: 1px;
+        }
+
 
         .expense-edit-panel {
             margin-top: 10px;
@@ -1658,6 +1673,9 @@
 
         :root[data-theme="dark"] .expense-amount-main {
             color: #93C5FD;
+        }
+        :root[data-theme="dark"] .expense-amount-hkd {
+            color: var(--ink-muted);
         }
 
         :root[data-theme="dark"] .transfer-callout {
@@ -3329,7 +3347,7 @@
             return chars.slice(0, 16).join('') + '…';
         }
 
-        function buildExpenseCardElement(item) {
+        function buildExpenseCardElement(item, rateJPY100 = 5.10) {
             const payer = item.payer || 'Kaho';
             const splitWith = normalizeSplitWith(item);
             const splitLabel = formatSplitSummary(splitWith);
@@ -3339,9 +3357,15 @@
             const rawName = String(item.name || '').trim();
             const titleText = formatCompactTitle(rawName);
 
-            const formattedAmt = item.currency === 'JPY'
-                ? `¥${Number(item.amount || 0).toLocaleString('en-US', {maximumFractionDigits: 0})}`
-                : `HKD $${Number(item.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            const isJPY = item.currency === 'JPY';
+            const numAmt = Number(item.amount || 0);
+            const hkdConverted = numAmt * (rateJPY100 / 100);
+            const formattedAmt = isJPY
+                ? `¥${numAmt.toLocaleString('en-US', {maximumFractionDigits: 0})}`
+                : `HKD $${numAmt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            const amountHtml = isJPY
+                ? `<span class="expense-amount-stack"><span class="expense-amount-main">${formattedAmt}</span><span class="expense-amount-hkd">≈ HK$${hkdConverted.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></span>`
+                : `<span class="expense-amount-main">${formattedAmt}</span>`;
 
             const card = document.createElement('div');
             card.className = 'expense-item-card';
@@ -3429,7 +3453,7 @@
                         <div class="expense-summary-payer">${escapeHtmlAttr(payer)} · ${escapeHtmlAttr(splitLabel)}</div>
                     </div>
                     <div class="expense-right-col num-tabular">
-                        <span class="expense-amount-main">${formattedAmt}</span>
+                        ${amountHtml}
                         <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-secondary'} btn-sm py-0 px-1" style="font-size:0.72rem; line-height:1.35;" onclick="toggleExpenseEdit('${item.id}')" title="${isEditing ? '完成修改' : '修改'}">
                             <i class="fas ${isEditing ? 'fa-check' : 'fa-pen'}"></i>
                         </button>
@@ -3593,7 +3617,7 @@
                         bodyDiv.innerHTML = `<div class="text-center text-muted py-2 small">此天數目前尚無符合篩選的消費紀錄</div>`;
                     } else {
                         listForDay.forEach(({ item, amountInHKD }) => {
-                            bodyDiv.appendChild(buildExpenseCardElement(item));
+                            bodyDiv.appendChild(buildExpenseCardElement(item, rateJPY100));
                         });
                     }
 
