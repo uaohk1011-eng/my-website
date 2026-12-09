@@ -157,38 +157,48 @@
             flex: 0 0 auto;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
-            padding: 7px 12px;
+            padding: 5px 10px;
+            min-height: 30px;
             border-radius: 999px;
-            border: 1px solid rgba(37, 99, 235, 0.28);
-            background-color: var(--surface-card);
-            color: var(--accent-blue-deep);
-            font-size: 0.8rem;
-            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            font-size: 0.74rem;
+            font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             transition: all 0.18s ease;
             white-space: nowrap;
-            margin-left: auto;
         }
-        .map-pref-chip:hover {
-            background-color: var(--surface-tint);
+        .map-pref-chip:hover,
+        .map-pref-chip:active {
+            background: rgba(255, 255, 255, 0.24);
             transform: translateY(-1px);
         }
         .map-pref-chip.is-apple {
-            background: linear-gradient(135deg, #0F172A, #334155);
-            color: #FFFFFF;
-            border-color: transparent;
+            background: rgba(255, 255, 255, 0.92);
+            color: #0F172A;
+            border-color: rgba(255, 255, 255, 0.92);
         }
         :root[data-theme="dark"] .map-pref-chip {
-            background-color: var(--surface-elevated);
-            color: #93C5FD;
-            border-color: rgba(96, 165, 250, 0.35);
+            background: rgba(255, 255, 255, 0.14);
+            color: #F8FAFC;
+            border-color: rgba(148, 163, 184, 0.32);
         }
         :root[data-theme="dark"] .map-pref-chip.is-apple {
-            background: linear-gradient(135deg, #E2E8F0, #CBD5E1);
+            background: #E2E8F0;
             color: #0F172A;
-            border-color: transparent;
+            border-color: #E2E8F0;
+        }
+        @media (max-width: 600px) {
+            .map-pref-chip {
+                padding: 5px 9px;
+                min-height: 28px;
+                font-size: 0.72rem;
+            }
         }
 
         .day-btn.active {
@@ -1789,10 +1799,16 @@
             <div class="header-text">
                 <h1>東京6日遊</h1>
             </div>
-            <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" onclick="toggleDarkMode()">
-                <i class="fas fa-moon" id="themeToggleIcon"></i>
-                <span id="themeToggleLabel">深夜模式</span>
-            </button>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" id="mapPrefBtn" class="map-pref-chip" onclick="toggleMapProvider()" title="切換預設導航地圖（Android 自動使用 Google 地圖）">
+                    <i class="fas fa-map-marked-alt" id="mapPrefIcon"></i>
+                    <span id="mapPrefLabel">地圖：Google</span>
+                </button>
+                <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon" id="themeToggleIcon"></i>
+                    <span id="themeToggleLabel">深夜模式</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -1805,10 +1821,6 @@
             <button class="day-btn" onclick="switchDay(4)">Day 4</button>
             <button class="day-btn" onclick="switchDay(5)">Day 5</button>
             <button class="day-btn" onclick="switchDay(6)">Day 6</button>
-            <button type="button" id="mapPrefBtn" class="map-pref-chip" onclick="toggleMapProvider()" title="切換預設導航地圖（Android 自動使用 Google 地圖）">
-                <i class="fas fa-map-marked-alt" id="mapPrefIcon"></i>
-                <span id="mapPrefLabel">地圖：Google</span>
-            </button>
         </div>
         
         <div class="container-custom">
