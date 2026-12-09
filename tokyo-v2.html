@@ -2877,11 +2877,12 @@
                     let finalList = sanitized;
                     let modeMsg = `已取代並匯入 ${sanitized.length} 筆紀錄`;
 
-                    if (!mergeMode) { editingExpenseIds.clear(); }
+                    let mergeMode = false;
                     if (existing.length > 0) {
-                        const mergeMode = confirm(
+                        mergeMode = confirm(
                             `偵測到目前已有 ${existing.length} 筆開支紀錄，以及 ${sanitized.length} 筆可匯入項目。\n\n按「確定」＝ 合併（依 ID 去重，保留原有紀錄並加入新項目）\n按「取消」＝ 取代（以匯入檔案完全覆蓋現有紀錄）`
                         );
+                        if (!mergeMode) { editingExpenseIds.clear(); }
                         if (mergeMode) {
                             const mapById = new Map();
                             existing.forEach(item => mapById.set(item.id, item));
