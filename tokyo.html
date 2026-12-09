@@ -4316,14 +4316,35 @@
             return saved === 'apple' ? 'apple' : 'google';
         }
 
-        function buildProviderMapUrl(query, provider) {
+        function buildProviderMapUrl(query, provider, options = {}) {
             const cleanQ = String(query || '').trim();
-            if (!cleanQ) return 'https://maps.google.com/';
+            const isDirections = Boolean(options && options.directions);
+            const travelMode = (options && options.travelMode) || 'transit';
+            const useApple = (provider === 'apple' && isAppleMapDevice());
+
+            if (!cleanQ) {
+                return useApple ? 'https://maps.apple.com/' : 'https://www.google.com/maps/';
+            }
             if (/^https?:\/\//i.test(cleanQ)) {
                 return cleanQ;
             }
             const encoded = encodeURIComponent(cleanQ);
-            if (provider === 'apple' && isAppleMapDevice()) {
+
+            if (isDirections) {
+                if (useApple) {
+                    const dirFlagMap = {
+                        transit: 'r',
+                        walking: 'w',
+                        driving: 'd'
+                    };
+                    const dirflg = dirFlagMap[travelMode] || 'r';
+                    return `https://maps.apple.com/?saddr=&daddr=${encoded}&dirflg=${dirflg}`;
+                }
+                const modeParam = encodeURIComponent(travelMode);
+                return `https://www.google.com/maps/dir/?api=1&destination=${encoded}&travelmode=${modeParam}`;
+            }
+
+            if (useApple) {
                 return `https://maps.apple.com/?q=${encoded}`;
             }
             return `https://maps.google.com/?q=${encoded}`;
@@ -4777,7 +4798,10 @@
                 directions: true,
                 travelMode: 'transit'
             });
-            window.location.href = mapUrl;
+            const opened = window.open(mapUrl, '_blank', 'noopener,noreferrer');
+            if (!opened) {
+                window.location.href = mapUrl;
+            }
         }
 
 
