@@ -2760,6 +2760,9 @@
                     ? splitList
                     : (expType === 'personal' ? [payer] : [...ALL_MEMBERS]);
 
+                const rawUpdatedAt = (typeof row.updatedAt === 'string' && row.updatedAt.trim())
+                    ? row.updatedAt.trim()
+                    : ((typeof row.updated_at === 'string' && row.updated_at.trim()) ? row.updated_at.trim() : '');
                 sanitized.push({
                     id,
                     date: dateStr,
@@ -2770,7 +2773,8 @@
                     splitWith: finalSplit,
                     name,
                     currency,
-                    amount: amt
+                    amount: amt,
+                    updatedAt: rawUpdatedAt || undefined
                 });
             });
 
@@ -2815,13 +2819,27 @@
                     return { ok: true, count: 0, empty: true, localCleared: true };
                 }
 
-                const deletedSet = getDeletedExpenseIds();
+                const isManualPull = Boolean(options && options.forcePull);
+                const localTombMap = getTombstoneMap();
+                const cloudTombMap = normalizeTombstonesFromCloud(data.deletedTombstones || data.tombstones || []);
+                const combinedTombMap = combineTombstoneMaps(localTombMap, cloudTombMap);
+                persistTombstoneMap(combinedTombMap);
+
+                const deletedSet = new Set(combinedTombMap.keys());
                 const pendingSet = getPendingEditedIds();
-                const rawCloudList = normalizeImportedExpenseList(data.expenses || []).filter(item => !deletedSet.has(String(item.id)));
-                const localList = getExpenses().filter(item => !deletedSet.has(String(item.id)));
-                const parsedList = pendingSet.size > 0
-                    ? mergeExpensesLists(localList, rawCloudList, pendingSet, deletedSet)
-                    : rawCloudList;
+                const rawCloudList = normalizeImportedExpenseList(data.expenses || []).filter(item => !isItemDeletedByTombstone(item, combinedTombMap));
+                const localList = getExpenses().filter(item => !isItemDeletedByTombstone(item, combinedTombMap));
+                const parsedList = isManualPull
+                    ? mergeExpensesLists(
+                        localList.filter(item => pendingSet.has(String(item.id))),
+                        rawCloudList,
+                        pendingSet,
+                        deletedSet,
+                        combinedTombMap
+                      )
+                    : ((pendingSet.size > 0 || cloudTombMap.size > 0)
+                        ? mergeExpensesLists(localList, rawCloudList, pendingSet, deletedSet, combinedTombMap)
+                        : rawCloudList);
 
                 isApplyingCloudData = true;
                 try {
@@ -2868,14 +2886,28 @@
         }
 
         async function pushAllToGoogleSheet(silent = true) {
-            if (!silent && isLocalClearedState()) {
+            if (!getGasSyncUrl()) {
+                alert('請先貼上 Google Apps Script Web App 網址。');
+                return;
+            }
+            const localRecords = getExpenses();
+            const count = localRecords.length;
+            if (isLocalClearedState() || count === 0) {
                 const ok = confirm(
-                    '目前處於「本機已清空」狀態（本機 0 筆紀錄）。\n確定要用目前本機的空白狀態整批覆蓋 Google Sheet 嗎？'
+                    `⚠️ 警告：目前本機有 ${count} 筆開支紀錄（處於空白／已清空狀態）。\n` +
+                    `確定要用「空白狀態」整批覆蓋 Google Sheet 嗎？此動作會清空雲端目前資料！`
+                );
+                if (!ok) return;
+            } else {
+                const ok = confirm(
+                    `⚠️ 確定要執行「整批覆蓋上傳」嗎？\n\n` +
+                    `• 將以目前本機的 ${count} 筆紀錄直接覆蓋 Google Sheet\n` +
+                    `• 若其他裝置剛剛新增或修改了尚未同步到本機的項目，可能會被覆蓋`
                 );
                 if (!ok) return;
             }
             setLocalClearedState(false);
-            const allIds = new Set(getExpenses().map(item => String(item.id)));
+            const allIds = new Set(localRecords.map(item => String(item.id)));
             return enqueueCloudSync({ silent: silent, mergeBeforePush: false, touchedIds: allIds });
         }
 
@@ -3151,6 +3183,7 @@
             let item = records.find(x => x.id === id);
             if (!item) return;
             item.category = target;
+            item.updatedAt = new Date().toISOString();
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(true);
         }
@@ -3218,7 +3251,88 @@
 
         let cloudSyncQueue = Promise.resolve();
         const DELETED_IDS_STORAGE_KEY = 'tokyo_deleted_expense_ids';
+        const TOMBSTONES_STORAGE_KEY = 'tokyo_deleted_tombstones_v1';
+        const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 天墓碑保留期
         const PENDING_EDITED_IDS_KEY = 'tokyo_pending_edited_ids';
+
+        function parseIsoTs(isoStr) {
+            if (!isoStr || typeof isoStr !== 'string') return NaN;
+            const t = Date.parse(isoStr.trim());
+            return Number.isNaN(t) ? NaN : t;
+        }
+
+        function getTombstoneMap() {
+            const map = new Map();
+            const now = Date.now();
+            try {
+                const raw = localStorage.getItem(TOMBSTONES_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed)) {
+                    parsed.forEach(entry => {
+                        if (!entry || entry.id === undefined || entry.id === null) return;
+                        const id = String(entry.id).trim();
+                        if (!id) return;
+                        const ts = typeof entry.deletedAtTs === 'number'
+                            ? entry.deletedAtTs
+                            : parseIsoTs(entry.deletedAt);
+                        if (!Number.isNaN(ts) && (now - ts <= TOMBSTONE_TTL_MS)) {
+                            const prev = map.get(id);
+                            if (!prev || ts >= prev.deletedAtTs) {
+                                map.set(id, {
+                                    id,
+                                    deletedAt: entry.deletedAt || new Date(ts).toISOString(),
+                                    deletedAtTs: ts
+                                });
+                            }
+                        }
+                    });
+                }
+            } catch (e) {}
+
+            // 相容既有 tokyo_deleted_expense_ids 陣列
+            try {
+                const rawLegacy = localStorage.getItem(DELETED_IDS_STORAGE_KEY);
+                const arrLegacy = rawLegacy ? JSON.parse(rawLegacy) : [];
+                if (Array.isArray(arrLegacy)) {
+                    arrLegacy.forEach(idRaw => {
+                        const id = String(idRaw || '').trim();
+                        if (id && !map.has(id)) {
+                            map.set(id, {
+                                id,
+                                deletedAt: new Date(now).toISOString(),
+                                deletedAtTs: now
+                            });
+                        }
+                    });
+                }
+            } catch (e) {}
+
+            return map;
+        }
+
+        function persistTombstoneMap(map) {
+            const arr = Array.from(map.values());
+            try {
+                localStorage.setItem(TOMBSTONES_STORAGE_KEY, JSON.stringify(arr));
+                localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(arr.map(x => x.id)));
+            } catch (e) {}
+        }
+
+        function pruneTombstoneMap(map, currentExpenseIdsSet) {
+            const now = Date.now();
+            let changed = false;
+            for (const [id, entry] of map.entries()) {
+                const expired = !entry || !entry.deletedAtTs || (now - entry.deletedAtTs > TOMBSTONE_TTL_MS);
+                if (expired) {
+                    map.delete(id);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                persistTombstoneMap(map);
+            }
+            return map;
+        }
 
         function getPendingEditedIds() {
             try {
@@ -3257,43 +3371,110 @@
         }
 
         function getDeletedExpenseIds() {
-            try {
-                const raw = localStorage.getItem(DELETED_IDS_STORAGE_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
-                return new Set(Array.isArray(arr) ? arr.map(String) : []);
-            } catch (e) {
-                return new Set();
-            }
+            return new Set(getTombstoneMap().keys());
         }
 
-        function markExpensesDeleted(ids) {
-            const set = getDeletedExpenseIds();
+        function markExpensesDeleted(ids, deletedAtIso = null) {
+            const map = getTombstoneMap();
+            const iso = deletedAtIso || new Date().toISOString();
+            const ts = parseIsoTs(iso) || Date.now();
             (Array.isArray(ids) ? ids : [ids]).forEach(id => {
                 if (id !== undefined && id !== null && String(id).trim() !== '') {
-                    set.add(String(id).trim());
+                    const cleanId = String(id).trim();
+                    const prev = map.get(cleanId);
+                    if (!prev || ts >= prev.deletedAtTs) {
+                        map.set(cleanId, {
+                            id: cleanId,
+                            deletedAt: iso,
+                            deletedAtTs: ts
+                        });
+                    }
                 }
             });
-            try {
-                localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(Array.from(set)));
-            } catch (e) {}
-            return set;
+            persistTombstoneMap(map);
+            return new Set(map.keys());
         }
 
         function unmarkExpensesDeleted(ids) {
-            const set = getDeletedExpenseIds();
+            const map = getTombstoneMap();
             (Array.isArray(ids) ? ids : [ids]).forEach(id => {
                 if (id !== undefined && id !== null) {
-                    set.delete(String(id).trim());
+                    map.delete(String(id).trim());
                 }
             });
-            try {
-                localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(Array.from(set)));
-            } catch (e) {}
-            return set;
+            persistTombstoneMap(map);
+            return new Set(map.keys());
         }
 
-        function mergeExpensesLists(localList, cloudList, preferredIds = null, deletedIds = null) {
-            const deletedSet = deletedIds instanceof Set ? deletedIds : getDeletedExpenseIds();
+        function normalizeTombstonesFromCloud(rawTombstones) {
+            const map = new Map();
+            const now = Date.now();
+            if (!Array.isArray(rawTombstones)) return map;
+            rawTombstones.forEach(entry => {
+                if (!entry || entry.id === undefined || entry.id === null) return;
+                const id = String(entry.id).trim();
+                if (!id) return;
+                const ts = typeof entry.deletedAtTs === 'number'
+                    ? entry.deletedAtTs
+                    : parseIsoTs(entry.deletedAt);
+                if (!Number.isNaN(ts) && (now - ts <= TOMBSTONE_TTL_MS)) {
+                    const prev = map.get(id);
+                    if (!prev || ts >= prev.deletedAtTs) {
+                        map.set(id, {
+                            id,
+                            deletedAt: entry.deletedAt || new Date(ts).toISOString(),
+                            deletedAtTs: ts
+                        });
+                    }
+                }
+            });
+            return map;
+        }
+
+        function combineTombstoneMaps(localMap, cloudMap) {
+            const merged = new Map();
+            const addFrom = (m) => {
+                if (!m) return;
+                for (const [id, entry] of m.entries()) {
+                    const prev = merged.get(id);
+                    if (!prev || (entry.deletedAtTs || 0) >= (prev.deletedAtTs || 0)) {
+                        merged.set(id, { ...entry });
+                    }
+                }
+            };
+            addFrom(localMap);
+            addFrom(cloudMap);
+            return merged;
+        }
+
+        function isItemDeletedByTombstone(item, tombstoneMap) {
+            if (!item || item.id === undefined || item.id === null || !tombstoneMap) return false;
+            const tomb = tombstoneMap.get(String(item.id).trim());
+            if (!tomb) return false;
+            const itemTs = parseIsoTs(item.updatedAt);
+            if (!Number.isNaN(itemTs)) {
+                // 若項目在刪除時間戳之後被明確重新修改，則以較新的修改為準；否則視為已刪除
+                return itemTs <= tomb.deletedAtTs;
+            }
+            return true;
+        }
+
+        function mergeExpensesLists(localList, cloudList, preferredIds = null, deletedIds = null, tombstoneMapArg = null) {
+            const tombstoneMap = tombstoneMapArg instanceof Map
+                ? tombstoneMapArg
+                : (() => {
+                    const m = getTombstoneMap();
+                    if (deletedIds instanceof Set) {
+                        const now = Date.now();
+                        deletedIds.forEach(id => {
+                            if (!m.has(String(id))) {
+                                m.set(String(id), { id: String(id), deletedAt: new Date(now).toISOString(), deletedAtTs: now });
+                            }
+                        });
+                    }
+                    return m;
+                })();
+
             const preferredSet = new Set([
                 ...(preferredIds ? Array.from(preferredIds).map(String) : []),
                 ...Array.from(getPendingEditedIds())
@@ -3312,7 +3493,6 @@
                 }
             });
 
-            // Preserve ordering starting with localList, then append cloud-only items
             const orderedIds = [];
             const seen = new Set();
             (Array.isArray(localList) ? localList : []).forEach(item => {
@@ -3332,22 +3512,47 @@
 
             const merged = [];
             orderedIds.forEach(id => {
-                if (deletedSet.has(id) && !preferredSet.has(id)) {
-                    return;
-                }
                 const inLocal = localMap.has(id);
                 const inCloud = cloudMap.has(id);
+                const locItem = inLocal ? localMap.get(id) : null;
+                const cldItem = inCloud ? cloudMap.get(id) : null;
+
+                const locDeleted = locItem ? isItemDeletedByTombstone(locItem, tombstoneMap) : tombstoneMap.has(id);
+                const cldDeleted = cldItem ? isItemDeletedByTombstone(cldItem, tombstoneMap) : tombstoneMap.has(id);
+
                 if (inLocal && inCloud) {
+                    if (locDeleted && cldDeleted) return;
+                    const locTs = parseIsoTs(locItem.updatedAt);
+                    const cldTs = parseIsoTs(cldItem.updatedAt);
+                    const tomb = tombstoneMap.get(id);
+                    if (tomb) {
+                        const locAfterTomb = !Number.isNaN(locTs) && locTs > tomb.deletedAtTs;
+                        const cldAfterTomb = !Number.isNaN(cldTs) && cldTs > tomb.deletedAtTs;
+                        if (!locAfterTomb && !cldAfterTomb) return;
+                        if (locAfterTomb && cldAfterTomb) {
+                            merged.push(locTs >= cldTs ? locItem : cldItem);
+                        } else if (locAfterTomb) {
+                            merged.push(locItem);
+                        } else {
+                            merged.push(cldItem);
+                        }
+                        return;
+                    }
                     if (preferredSet.has(id)) {
-                        merged.push(localMap.get(id));
+                        merged.push(locItem);
+                    } else if (!Number.isNaN(locTs) && !Number.isNaN(cldTs)) {
+                        merged.push(locTs >= cldTs ? locItem : cldItem);
+                    } else if (!Number.isNaN(locTs) && Number.isNaN(cldTs)) {
+                        merged.push(locItem);
                     } else {
-                        // Prefer cloud version when both exist and not explicitly touched locally in this batch
-                        merged.push(cloudMap.get(id));
+                        merged.push(cldItem);
                     }
                 } else if (inLocal) {
-                    merged.push(localMap.get(id));
+                    if (locDeleted) return;
+                    merged.push(locItem);
                 } else if (inCloud) {
-                    merged.push(cloudMap.get(id));
+                    if (cldDeleted) return;
+                    merged.push(cldItem);
                 }
             });
             return merged;
@@ -3377,27 +3582,37 @@
                 updateCloudSyncBadge('同步比對中...', 'syncing');
                 try {
                     let listToPush = getExpenses();
+                    let activeTombMap = getTombstoneMap();
                     if (mergeBeforePush) {
                         const sep = url.includes('?') ? '&' : '?';
                         const pullRes = await fetch(`${url}${sep}action=read&tripId=${encodeURIComponent(TRIP_CONFIG.tripId)}&_t=${Date.now()}`, { method: 'GET' });
                         if (pullRes.ok) {
                             const pullData = await pullRes.json();
-                            if (pullData && pullData.ok !== false && Array.isArray(pullData.expenses)) {
-                                const cloudNormalized = normalizeImportedExpenseList(pullData.expenses);
-                                const deletedSet = getDeletedExpenseIds();
-                                listToPush = mergeExpensesLists(listToPush, cloudNormalized, touchedIds, deletedSet);
-                                isApplyingCloudData = true;
-                                try {
-                                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(listToPush));
-                                    if (document.getElementById('tab-accounting') && document.getElementById('tab-accounting').classList.contains('active')) {
-                                        updateCalculations(false);
+                            if (pullData && pullData.ok !== false) {
+                                const cloudTombs = normalizeTombstonesFromCloud(pullData.deletedTombstones || pullData.tombstones || []);
+                                activeTombMap = combineTombstoneMaps(activeTombMap, cloudTombs);
+                                persistTombstoneMap(activeTombMap);
+                                if (Array.isArray(pullData.expenses)) {
+                                    const cloudNormalized = normalizeImportedExpenseList(pullData.expenses);
+                                    const deletedSet = new Set(activeTombMap.keys());
+                                    listToPush = mergeExpensesLists(listToPush, cloudNormalized, touchedIds, deletedSet, activeTombMap);
+                                    isApplyingCloudData = true;
+                                    try {
+                                        localStorage.setItem('tokyo_expenses_list', JSON.stringify(listToPush));
+                                        if (document.getElementById('tab-accounting') && document.getElementById('tab-accounting').classList.contains('active')) {
+                                            updateCalculations(false);
+                                        }
+                                    } finally {
+                                        isApplyingCloudData = false;
                                     }
-                                } finally {
-                                    isApplyingCloudData = false;
                                 }
                             }
                         }
                     }
+
+                    const currentIdsSet = new Set(listToPush.map(x => String(x.id)));
+                    pruneTombstoneMap(activeTombMap, currentIdsSet);
+                    const tombstonesArray = Array.from(activeTombMap.values());
 
                     updateCloudSyncBadge('寫入雲端中...', 'syncing');
                     const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
@@ -3413,6 +3628,7 @@
                             rate100ToBase: rateJPY100,
                             rateJPY100,
                             expenses: listToPush,
+                            deletedTombstones: tombstonesArray,
                             updatedAt: new Date().toISOString()
                         })
                     });
@@ -3421,11 +3637,7 @@
                     if (!data || data.ok === false) {
                         throw new Error((data && data.error) || 'GAS 寫入失敗');
                     }
-                    const currentIdsSet = new Set(listToPush.map(x => String(x.id)));
-                    const remainingDeleted = Array.from(getDeletedExpenseIds()).filter(id => !currentIdsSet.has(id) || (touchedIds && touchedIds.has(id)));
-                    try {
-                        localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(remainingDeleted));
-                    } catch (e) {}
+                    persistTombstoneMap(activeTombMap);
                     setOfflinePendingSync(false);
                     const pushedIds = touchedIds ? Array.from(touchedIds).map(String) : Array.from(getPendingEditedIds());
                     clearPendingEditedIds(pushedIds);
@@ -3600,6 +3812,7 @@
 
             item.splitWith = current;
             item.expType = current.length === 1 ? 'personal' : 'group';
+            item.updatedAt = new Date().toISOString();
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(true);
         }
@@ -3620,6 +3833,7 @@
             if (!name) name = category;
 
             const newId = Date.now().toString();
+            const nowIso = new Date().toISOString();
             unmarkExpensesDeleted([newId]);
             const records = getExpenses();
             records.push({
@@ -3632,7 +3846,8 @@
                 splitWith: splitWith,
                 name: name,
                 currency: currency,
-                amount: amount
+                amount: amount,
+                updatedAt: nowIso
             });
 
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([newId]) });
@@ -3684,6 +3899,7 @@
                 expandedDayGroups.add(value);
                 needsRebuildList = true;
             }
+            item.updatedAt = new Date().toISOString();
 
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(needsRebuildList);
@@ -3705,12 +3921,24 @@
         }
 
         async function manualPullFromGoogleSheet() {
+            if (!getGasSyncUrl()) {
+                alert('請先貼上 Google Apps Script Web App 網址。');
+                return;
+            }
             if (isLocalClearedState()) {
                 const proceed = confirm(
                     '目前處於「本機已清空」保護狀態。\n確定要從 Google Sheet 拉取雲端資料並解除本機清空保護嗎？'
                 );
                 if (!proceed) return;
                 setLocalClearedState(false);
+            } else {
+                const localCount = getExpenses().length;
+                const proceed = confirm(
+                    `確定要「立即從雲端拉取」Google Sheet 的最新開支紀錄嗎？\n\n` +
+                    `• 系統會合併雲端最新資料與墓碑紀錄\n` +
+                    `• 目前本機共有 ${localCount} 筆紀錄（若有未同步修改會一併保留比對）`
+                );
+                if (!proceed) return;
             }
             return syncFromGoogleSheet(false, { forcePull: true });
         }
@@ -4935,6 +5163,48 @@
                 toast.style.display = 'block';
                 setTimeout(() => { toast.style.display = 'none'; }, 2200);
             }
+        });
+
+        function flushPendingCloudSyncImmediately() {
+            if (isApplyingCloudData) return;
+            if (!getGasSyncUrl() || !isCloudAutoSyncEnabled()) return;
+            if (isBrowserOffline()) return;
+
+            const hasTimer = Boolean(pendingSyncDebounceTimer);
+            const hasPendingFlag = hasOfflinePendingSync();
+            const hasPendingEdits = getPendingEditedIds().size > 0;
+            if (!hasTimer && !hasPendingFlag && !hasPendingEdits) return;
+
+            const batchToFlush = {
+                silent: true,
+                mergeBeforePush: hasTimer ? pendingSyncBatch.mergeBeforePush : true,
+                touchedIds: new Set([
+                    ...(pendingSyncBatch.touchedIds ? Array.from(pendingSyncBatch.touchedIds) : []),
+                    ...Array.from(getPendingEditedIds())
+                ])
+            };
+
+            if (pendingSyncDebounceTimer) {
+                clearTimeout(pendingSyncDebounceTimer);
+                pendingSyncDebounceTimer = null;
+            }
+            pendingSyncBatch = {
+                silent: true,
+                mergeBeforePush: false,
+                touchedIds: new Set()
+            };
+
+            runQueuedCloudSyncTask(batchToFlush);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                flushPendingCloudSyncImmediately();
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            flushPendingCloudSyncImmediately();
         });
 
         window.addEventListener('online', () => {
