@@ -1662,7 +1662,15 @@
         :root[data-theme="dark"] .inline-select,
         :root[data-theme="dark"] .overview-segmented {
             background-color: #0F172A !important;
-            border-color: var(--line-soft) !important;
+            color: var(--ink-primary) !important;
+            border-color: #475569 !important;
+        }
+
+        :root[data-theme="dark"] .form-select option,
+        :root[data-theme="dark"] .inline-select option,
+        :root[data-theme="dark"] .overview-member-select option {
+            background-color: #0F172A;
+            color: #F8FAFC;
         }
 
         :root[data-theme="dark"] .overview-seg-btn {
@@ -1695,7 +1703,8 @@
 
         :root[data-theme="dark"] .form-control::placeholder,
         :root[data-theme="dark"] .inline-input::placeholder {
-            color: var(--ink-muted);
+            color: #94A3B8;
+            opacity: 1;
         }
 
         :root[data-theme="dark"] .category-toggle-btn.active,
@@ -3216,7 +3225,10 @@
                     let mergeMode = false;
                     if (existing.length > 0) {
                         mergeMode = confirm(
-                            `偵測到目前已有 ${existing.length} 筆開支紀錄，以及 ${sanitized.length} 筆可匯入項目。\n\n按「確定」＝ 合併（依 ID 去重，保留原有紀錄並加入新項目）\n按「取消」＝ 取代（以匯入檔案完全覆蓋現有紀錄）`
+                            `偵測到目前已有 ${existing.length} 筆開支紀錄，以及 ${sanitized.length} 筆可匯入項目。
+
+按「確定」＝ 合併（依 ID 去重，保留原有紀錄並加入新項目）
+按「取消」＝ 取代（以匯入檔案完全覆蓋現有紀錄）`
                         );
                         if (!mergeMode) { editingExpenseIds.clear(); }
                         if (mergeMode) {
@@ -4075,7 +4087,9 @@
                     return;
                 }
                 const timeStr = snap.savedAt ? new Date(snap.savedAt).toLocaleString('zh-TW', { hour12: false }) : '未知時間';
-                if (!confirm(`確定要還原 ${timeStr} 清空前的 ${list.length} 筆本機備份嗎？\n\n還原後僅更新本機紀錄，不會自動覆蓋 Google Sheets（如需同步至雲端，請手動按「整批覆蓋上傳」）。`)) {
+                if (!confirm(`確定要還原 ${timeStr} 清空前的 ${list.length} 筆本機備份嗎？
+
+還原後僅更新本機紀錄，不會自動覆蓋 Google Sheets（如需同步至雲端，請手動按「整批覆蓋上傳」）。`)) {
                     return;
                 }
                 editingExpenseIds.clear();
@@ -4106,9 +4120,14 @@
             if (document.getElementById('tab-accounting').classList.contains('active')) {
                 const currentRecords = getExpenses();
                 const typed = prompt(
-                    `⚠️ 高風險防呆確認（多人共用保護）\n\n` +
-                    `此操作只會清空「本機」的 ${currentRecords.length} 筆開支紀錄，且「不會」自動清空 Google Sheets 雲端資料。\n` +
-                    `系統也會自動留存一份「清空前本機備份」供還原。\n\n` +
+                    `⚠️ 高風險防呆確認（多人共用保護）
+
+` +
+                    `此操作只會清空「本機」的 ${currentRecords.length} 筆開支紀錄，且「不會」自動清空 Google Sheets 雲端資料。
+` +
+                    `系統也會自動留存一份「清空前本機備份」供還原。
+
+` +
                     `若確定要清空本機開支紀錄，請輸入大寫：RESET`
                 );
                 if (typed !== 'RESET') {
