@@ -16,8 +16,8 @@
             --surface-elevated: #F8FAFC;
             --surface-tint: #EEF4FF;
             --ink-primary: #0F172A;
-            --ink-secondary: #475569;
-            --ink-muted: #64748B;
+            --ink-secondary: #334155;
+            --ink-muted: #475569;
             --accent-blue: #2563EB;
             --accent-blue-deep: #1E40AF;
             --accent-blue-soft: rgba(37, 99, 235, 0.12);
@@ -47,13 +47,14 @@
 
         body {
             font-family: 'Plus Jakarta Sans', 'Poppins', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--surface-canvas);
+            background-color: #EEF2F7;
             background-image:
-                radial-gradient(at 12% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 45%),
-                radial-gradient(at 92% 8%, rgba(14, 165, 233, 0.07) 0px, transparent 42%);
+                radial-gradient(at 12% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 45%),
+                radial-gradient(at 92% 8%, rgba(14, 165, 233, 0.05) 0px, transparent 42%);
             color: var(--ink-secondary);
-            font-size: 15px;
-            line-height: 1.62;
+            font-size: 15.5px;
+            line-height: 1.72;
+            letter-spacing: 0.01em;
             padding-bottom: 98px;
             overflow-x: hidden;
         }
@@ -575,43 +576,6 @@
             color: #FFFFFF;
             filter: brightness(1.05);
             transform: translateY(-1px);
-        }
-
-        .btn-check {
-            background-color: var(--surface-elevated);
-            color: var(--ink-muted);
-            border: 1px solid var(--line-soft);
-            width: 44px;
-            min-height: 42px;
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.16s ease;
-        }
-
-        .btn-check:hover {
-            border-color: #94A3B8;
-            color: var(--ink-primary);
-        }
-
-        .btn-check.done {
-            background-color: #DCFCE7;
-            border-color: #86EFAC;
-            color: #166534;
-        }
-
-        .timeline-item.completed .card-custom {
-            opacity: 0.62;
-            background-color: #F8FAFC;
-            box-shadow: none;
-        }
-
-        .timeline-item.completed .timeline-badge {
-            background-color: #10B981;
-            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
         }
 
         /* 底部導覽列 */
@@ -1442,6 +1406,22 @@
             }
         }
         
+        
+        :root:not([data-theme="dark"]) .card-custom,
+        :root:not([data-theme="dark"]) .accounting-zone,
+        :root:not([data-theme="dark"]) .tip-card {
+            background-color: #FCFDFF;
+        }
+        :root:not([data-theme="dark"]) .text-muted {
+            color: #475569 !important;
+        }
+        :root:not([data-theme="dark"]) .text-secondary {
+            color: #334155 !important;
+        }
+        :root:not([data-theme="dark"]) .card-desc {
+            color: #1E293B;
+        }
+
         /* 深夜模式 (Dark Mode) 主題變數與手機友善適配 */
         :root[data-theme="dark"] {
             --surface-canvas: #090D16;
@@ -1594,22 +1574,7 @@
             color: #F8FAFC;
         }
 
-        :root[data-theme="dark"] .btn-check {
-            background-color: var(--surface-elevated);
-            color: var(--ink-muted);
-            border-color: var(--line-soft);
-        }
 
-        :root[data-theme="dark"] .btn-check.done {
-            background-color: rgba(16, 185, 129, 0.2);
-            border-color: rgba(52, 211, 153, 0.45);
-            color: #6EE7B7;
-        }
-
-        :root[data-theme="dark"] .timeline-item.completed .card-custom {
-            opacity: 0.65;
-            background-color: #0D1320;
-        }
 
         :root[data-theme="dark"] .bottom-bar {
             background-color: rgba(13, 19, 34, 0.94);
@@ -1959,6 +1924,57 @@
                 padding: 15px 15px;
                 line-height: 1.75;
             }
+        }
+
+
+        /* 底部導覽列色彩一致性修正 */
+        .bottom-bar {
+            background-color: rgba(255, 255, 255, 0.94);
+            border-top: 1px solid var(--line-hairline);
+            box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+        }
+        .bottom-bar .bar-item {
+            color: var(--ink-muted);
+            background-color: transparent;
+        }
+        .bottom-bar .bar-item.active {
+            color: var(--accent-blue);
+            font-weight: 700;
+            background-color: rgba(37, 99, 235, 0.08);
+        }
+        .bottom-bar .bar-item.reset-danger {
+            color: #B91C1C;
+            background-color: #FEF2F2;
+            border: 1px solid #FECACA;
+            font-weight: 600;
+        }
+        .bottom-bar .bar-item.reset-danger:hover {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
+        :root[data-theme="dark"] .bottom-bar {
+            background-color: rgba(13, 19, 34, 0.94);
+            border-top: 1px solid var(--line-hairline);
+            box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
+        }
+        :root[data-theme="dark"] .bottom-bar .bar-item {
+            color: var(--ink-muted);
+            background-color: transparent;
+        }
+        :root[data-theme="dark"] .bottom-bar .bar-item.active {
+            color: #93C5FD;
+            font-weight: 700;
+            background-color: rgba(59, 130, 246, 0.16);
+        }
+        :root[data-theme="dark"] .bottom-bar .bar-item.reset-danger {
+            color: #FCA5A5;
+            background-color: rgba(185, 28, 28, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            font-weight: 600;
+        }
+        :root[data-theme="dark"] .bottom-bar .bar-item.reset-danger:hover {
+            background-color: rgba(185, 28, 28, 0.3);
+            color: #FEE2E2;
         }
 
         </style>
@@ -3177,7 +3193,8 @@
         }
 
         function switchDay(dayNum) {
-            if (!document.getElementById('tab-itinerary').classList.contains('active')) return;
+            const itTab = document.getElementById('tab-itinerary');
+            if (!itTab || !itTab.classList.contains('active')) return;
             const buttons = document.querySelectorAll('.day-nav .day-btn');
             const dayMap = [1, 2, 3, 4, 5, 6];
             buttons.forEach((btn, idx) => {
@@ -3193,18 +3210,6 @@
             if (targetSection) targetSection.classList.add('active');
             localStorage.setItem('tokyo_selectedDay', dayNum);
             syncHotelHomeButton(dayNum);
-        }
-
-        function toggleComplete(itemId) {
-            const element = document.getElementById(`item-${itemId}`);
-            if (!element) return;
-            element.classList.toggle('completed');
-            const isCompleted = element.classList.contains('completed');
-            localStorage.setItem(`tokyo_status-${itemId}`, isCompleted ? 'true' : 'false');
-            const checkBtn = element.querySelector('.btn-check');
-            if (checkBtn) {
-                if (isCompleted) { checkBtn.classList.add('done'); } else { checkBtn.classList.remove('done'); }
-            }
         }
 
         function getExpenses() {
@@ -3644,6 +3649,7 @@
             editingExpenseIds.delete(id);
             editingExpenseIds.delete(targetId);
             markExpensesDeleted([targetId]);
+            clearPendingEditedIds([targetId]);
             let records = getExpenses();
             records = records.filter(item => String(item.id) !== targetId);
             saveExpenses(records, { mergeBeforePush: true });
@@ -3834,7 +3840,7 @@
                         </div>
                         <div class="mb-2">
                             <label class="form-label small text-muted mb-1">項目名稱</label>
-                            <input type="text" class="inline-input fw-bold" value="${escapeHtmlAttr(item.name)}" placeholder="項目名稱" oninput="updateExpenseField('${item.id}', 'name', this.value)">
+                            <input type="text" class="inline-input fw-bold" value="${escapeHtmlAttr(item.name)}" placeholder="項目名稱" onchange="updateExpenseField('${item.id}', 'name', this.value)">
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-6">
@@ -3874,7 +3880,7 @@
                             </div>
                             <div class="col-7">
                                 <label class="form-label small text-muted mb-1">金額</label>
-                                <input type="number" inputmode="decimal" class="inline-input fw-bold text-end" value="${item.amount}" step="any" oninput="updateExpenseField('${item.id}', 'amount', this.value)">
+                                <input type="number" inputmode="decimal" class="inline-input fw-bold text-end" value="${item.amount}" step="any" onchange="updateExpenseField('${item.id}', 'amount', this.value)">
                             </div>
                         </div>
                     </div>
@@ -4074,9 +4080,12 @@
                 }
             }
 
-            document.getElementById('grandTotalHKD').innerText = `HKD $${grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('subTotalHKD').innerText = `$${displayHKD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('subTotalJPY').innerText = `¥${displayJPY.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+            const grandTotalEl = document.getElementById('grandTotalHKD');
+            const subHkdEl = document.getElementById('subTotalHKD');
+            const subJpyEl = document.getElementById('subTotalJPY');
+            if (grandTotalEl) grandTotalEl.innerText = `HKD $${grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            if (subHkdEl) subHkdEl.innerText = `$${displayHKD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            if (subJpyEl) subJpyEl.innerText = `¥${displayJPY.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
 
             let netBalance = { Kaho: paidMap.Kaho - actualShareMap.Kaho, Dicken: paidMap.Dicken - actualShareMap.Dicken, Jason: paidMap.Jason - actualShareMap.Jason };
             
@@ -4254,31 +4263,7 @@
                     setTimeout(() => { toast.style.display = 'none'; }, 3000);
                 }
             } else {
-                const typed = prompt(
-                    `🔐 重設密碼驗證（前端防誤觸機制，非後端權限驗證）\n\n` +
-                    `確定要重置「每日行程」的所有完成勾選狀態嗎？\n` +
-                    `請輸入 4 位數重設密碼：`
-                );
-                if (typed === null) {
-                    return;
-                }
-                if (String(typed).trim() !== RESET_PASSCODE) {
-                    alert('重設密碼錯誤，已取消重置行程勾選狀態。');
-                    return;
-                }
-                document.querySelectorAll('.timeline-item').forEach(item => {
-                    item.classList.remove('completed');
-                    const cb = item.querySelector('.btn-check');
-                    if (cb) cb.classList.remove('done');
-                    const id = item.id.replace('item-', '');
-                    localStorage.removeItem(`tokyo_status-${id}`);
-                });
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已重置每日行程勾選狀態`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2000);
-                }
+                alert('每日行程已移除完成勾選功能；若需重設開支紀錄，請先切換至「開支紀錄」分頁。');
             }
         }
 
@@ -4318,32 +4303,20 @@
 
         function buildProviderMapUrl(query, provider, options = {}) {
             const cleanQ = String(query || '').trim();
-            const isDirections = Boolean(options && options.directions);
-            const travelMode = (options && options.travelMode) || 'transit';
-            const useApple = (provider === 'apple' && isAppleMapDevice());
-
-            if (!cleanQ) {
-                return useApple ? 'https://maps.apple.com/' : 'https://www.google.com/maps/';
-            }
+            if (!cleanQ) return 'https://maps.google.com/';
             if (/^https?:\/\//i.test(cleanQ)) {
                 return cleanQ;
             }
             const encoded = encodeURIComponent(cleanQ);
-
-            if (isDirections) {
+            const useApple = (provider === 'apple' && isAppleMapDevice());
+            if (options && options.directions) {
+                const mode = options.travelMode === 'transit' ? 'r' : 'd';
                 if (useApple) {
-                    const dirFlagMap = {
-                        transit: 'r',
-                        walking: 'w',
-                        driving: 'd'
-                    };
-                    const dirflg = dirFlagMap[travelMode] || 'r';
-                    return `https://maps.apple.com/?saddr=&daddr=${encoded}&dirflg=${dirflg}`;
+                    return `https://maps.apple.com/?daddr=${encoded}&dirflg=${mode}`;
                 }
-                const modeParam = encodeURIComponent(travelMode);
-                return `https://www.google.com/maps/dir/?api=1&destination=${encoded}&travelmode=${modeParam}`;
+                const gMode = options.travelMode === 'transit' ? 'transit' : 'driving';
+                return `https://www.google.com/maps/dir/?api=1&destination=${encoded}&travelmode=${gMode}`;
             }
-
             if (useApple) {
                 return `https://maps.apple.com/?q=${encoded}`;
             }
@@ -4798,10 +4771,7 @@
                 directions: true,
                 travelMode: 'transit'
             });
-            const opened = window.open(mapUrl, '_blank', 'noopener,noreferrer');
-            if (!opened) {
-                window.location.href = mapUrl;
-            }
+            window.location.href = mapUrl;
         }
 
 
@@ -4844,7 +4814,6 @@
                     if (entry.kind === 'transit') {
                         return `<div class="transit-time-block">${entry.html}</div>`;
                     }
-                    const isDone = localStorage.getItem(`tokyo_status-${entry.id}`) === 'true';
                     const bookingHtml = entry.bookingCode
                         ? `<div><span class="booking-pill" onclick="copyBooking('${escapeHtmlAttr(entry.bookingCode)}')"><i class="fas fa-ticket-alt"></i> 預約編號：<code>${escapeHtmlAttr(entry.bookingCode)}</code> <i class="far fa-copy ms-1"></i></span></div>`
                         : '';
@@ -4854,9 +4823,12 @@
                     const mapBtnHtml = entry.mapQuery
                         ? buildMapAnchorHtml(entry.mapQuery, entry.mapLabel, 'btn-map', '<i class="fas fa-map-marker-alt"></i> ')
                         : '';
+                    const actionsHtml = mapBtnHtml
+                        ? `<div class="card-actions">${mapBtnHtml}</div>`
+                        : '';
 
                     return `
-                        <div class="timeline-item${isDone ? ' completed' : ''}" id="item-${escapeHtmlAttr(entry.id)}">
+                        <div class="timeline-item" id="item-${escapeHtmlAttr(entry.id)}">
                             <div class="timeline-badge"></div>
                             <div class="card-custom">
                                 <span class="time-tag">${entry.timeHtml}</span>
@@ -4864,10 +4836,7 @@
                                 ${bookingHtml}
                                 <p class="card-desc">${entry.descHtml}</p>
                                 ${alertHtml}
-                                <div class="card-actions">
-                                    ${mapBtnHtml}
-                                    <button class="btn-check${isDone ? ' done' : ''}" onclick="toggleComplete('${escapeHtmlAttr(entry.id)}')"><i class="fas fa-check"></i></button>
-                                </div>
+                                ${actionsHtml}
                             </div>
                         </div>
                     `;
@@ -4984,20 +4953,8 @@
             syncDayNavTop();
             checkIconFontFallback();
             syncOfflineStatusUI();
-            document.querySelectorAll('.timeline-item').forEach(item => {
-                const id = item.id.replace('item-', '');
-                if (localStorage.getItem(`tokyo_status-${id}`) === 'true') {
-                    item.classList.add('completed');
-                    const cb = item.querySelector('.btn-check');
-                    if (cb) cb.classList.add('done');
-                }
-            });
-
             const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
             if (savedTheme === 'dark' || savedTheme === 'light') applyThemeMode(savedTheme);
-
-            const lastDay = localStorage.getItem('tokyo_selectedDay');
-            if (lastDay) switchDay(parseInt(lastDay));
 
             localStorage.removeItem(CATEGORIES_STORAGE_KEY);
             renderCategorySelect(DEFAULT_CATEGORIES[0]);
@@ -5020,6 +4977,13 @@
             }
 
             renderItineraryFromData();
+            const lastDay = localStorage.getItem('tokyo_selectedDay');
+            if (lastDay) {
+                const parsedDay = parseInt(lastDay, 10);
+                if (!Number.isNaN(parsedDay)) {
+                    switchDay(parsedDay);
+                }
+            }
             fetchRealtimeWeather();
 
             (async function initExpensesPullFirst() {
