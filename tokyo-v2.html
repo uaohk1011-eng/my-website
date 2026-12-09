@@ -3043,7 +3043,7 @@
             const url = getGasSyncUrl();
             if (!url) {
                 if (!silent) alert('請先貼上 Google Apps Script Web App 網址。');
-                return;
+                return { ok: false, count: 0, empty: true };
             }
             updateCloudSyncBadge('雲端讀取中...', 'syncing');
             try {
@@ -3063,8 +3063,10 @@
                         document.getElementById('rateJPY100').value = r.toFixed(2);
                         localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
                     }
-                    saveExpenses(parsedList);
-                    updateCalculations(true);
+                    if (parsedList.length > 0) {
+                        localStorage.setItem('tokyo_expenses_list', JSON.stringify(parsedList));
+                        updateCalculations(true);
+                    }
                 } finally {
                     isApplyingCloudData = false;
                 }
@@ -3072,7 +3074,11 @@
                 const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 updateCloudSyncBadge(`已同步 ${nowTime}`, 'success');
                 const hintEl = document.getElementById('cloudSyncHintText');
-                if (hintEl) hintEl.textContent = `已從 Google Sheet 載入 ${parsedList.length} 筆開支紀錄（最後同步：${nowTime}）。`;
+                if (hintEl) {
+                    hintEl.textContent = parsedList.length > 0
+                        ? `已從 Google Sheet 載入 ${parsedList.length} 筆開支紀錄（最後同步：${nowTime}）。`
+                        : `Google Sheet 目前無資料（最後檢查：${nowTime}）。`;
+                }
 
                 if (!silent) {
                     const toast = document.getElementById('copyToast');
@@ -3082,12 +3088,14 @@
                         setTimeout(() => { toast.style.display = 'none'; }, 2200);
                     }
                 }
+                return { ok: true, count: parsedList.length, empty: parsedList.length === 0 };
             } catch (err) {
                 console.error('從 Google Sheet 同步失敗:', err);
                 updateCloudSyncBadge('同步失敗', 'error');
                 if (!silent) {
                     alert(`無法從 Google Sheet 讀取資料：${err.message || err}`);
                 }
+                return { ok: false, count: 0, empty: false, error: err };
             }
         }
 
@@ -4377,30 +4385,51 @@
 
             fetchRealtimeWeather();
 
-            let rawExpenses = getExpenses();
-            const hasLegacyFlights = rawExpenses.some(x => x.id === 't_p_kaho_air' || x.id === 't_p_dick_air');
-            if (!rawExpenses || rawExpenses.length === 0 || hasLegacyFlights) {
-                loadPresetExpenses(true);
-            } else {
-                const legacyToDdmmy = {
-                    '12-03': '3/12', '12-04': '4/12', '12-05': '5/12',
-                    '12-06': '6/12', '12-07': '7/12', '12-08': '8/12'
-                };
-                let mutated = false;
-                rawExpenses = rawExpenses.map(item => {
-                    let nextItem = item;
-                    if (nextItem.id === 't_p3' && nextItem.dayLabel === 'Day 2') {
-                        mutated = true;
-                        nextItem = { ...nextItem, date: '7/12', dayLabel: 'Day 5' };
-                    } else if (legacyToDdmmy[nextItem.date]) {
-                        mutated = true;
-                        nextItem = { ...nextItem, date: legacyToDdmmy[nextItem.date] };
+            (async function initExpensesPullFirst() {
+                let cloudCheck = null;
+                if (savedGasUrl && isCloudAutoSyncEnabled()) {
+                    cloudCheck = await syncFromGoogleSheet(true);
+                }
+
+                let rawExpenses = getExpenses();
+                const hasLegacyFlights = rawExpenses.some(x => x.id === 't_p_kaho_air' || x.id === 't_p_dick_air');
+
+                if (cloudCheck && cloudCheck.ok && !cloudCheck.empty) {
+                    updateCalculations(true);
+                    return;
+                }
+
+                if (cloudCheck && !cloudCheck.ok) {
+                    updateCalculations(true);
+                    return;
+                }
+
+                if (!rawExpenses || rawExpenses.length === 0 || hasLegacyFlights) {
+                    loadPresetExpenses(true);
+                    if (savedGasUrl && isCloudAutoSyncEnabled()) {
+                        await pushAllToGoogleSheet(true);
                     }
-                    return nextItem;
-                });
-                if (mutated) saveExpenses(rawExpenses);
-                updateCalculations();
-            }
+                } else {
+                    const legacyToDdmmy = {
+                        '12-03': '3/12', '12-04': '4/12', '12-05': '5/12',
+                        '12-06': '6/12', '12-07': '7/12', '12-08': '8/12'
+                    };
+                    let mutated = false;
+                    rawExpenses = rawExpenses.map(item => {
+                        let nextItem = item;
+                        if (nextItem.id === 't_p3' && nextItem.dayLabel === 'Day 2') {
+                            mutated = true;
+                            nextItem = { ...nextItem, date: '7/12', dayLabel: 'Day 5' };
+                        } else if (legacyToDdmmy[nextItem.date]) {
+                            mutated = true;
+                            nextItem = { ...nextItem, date: legacyToDdmmy[nextItem.date] };
+                        }
+                        return nextItem;
+                    });
+                    if (mutated) saveExpenses(rawExpenses);
+                    updateCalculations(true);
+                }
+            })();
         });
     </script>
 </body>
