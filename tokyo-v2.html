@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>東京6日遊 (v6)</title>
+    <title>東京6日遊 (v4)</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Bootstrap 5 CSS -->
@@ -1885,6 +1885,10 @@
                 <h1>東京6日遊</h1>
             </div>
             <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" id="hotelHomeBtn" class="map-pref-chip" onclick="navigateToDayHotel()" title="導航回當晚入住酒店">
+                    <i class="fas fa-bed" id="hotelHomeIcon"></i>
+                    <span id="hotelHomeLabel">酒店</span>
+                </button>
                 <button type="button" id="mapPrefBtn" class="map-pref-chip" onclick="toggleMapProvider()" title="切換預設導航地圖（Android 自動使用 Google 地圖）">
                     <i class="fas fa-map-marked-alt" id="mapPrefIcon"></i>
                     <span id="mapPrefLabel">地圖：Google</span>
@@ -1908,461 +1912,7 @@
             <button class="day-btn" onclick="switchDay(6)">Day 6</button>
         </div>
         
-        <div class="container-custom">
-            <!-- Day 1 區塊 -->
-            <div class="day-section active" id="daySection-1" data-date="2026-12-03" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 1 | 3/12 (四)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-03">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-03"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-03">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>抵達東京成田 ➔ 池袋西口入住 & 商圈逛街</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-1-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:00 起飛 ➔ 預計 15:25 抵達</span>
-                            <h3 class="card-title">香港國際機場 (HKG) ✈️ 東京成田機場 (NRT) (HB2326)</h3>
-                            <p class="card-desc">搭乘<b>大灣區航空 HB2326 班機</b>（表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）：10:00 香港起飛（於香港國際機場 <b>T2</b> 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（<b>第二航廈 T2</b>）。抵達後辦理入境審查、海關申報與領取行李。</p>
-                            
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-exclamation-triangle"></i> 重點提醒</div>
-                                <ul class="alert-list">
-                                    <li><b>入境與交通卡：</b>備妥 <span class="kw-hi">Visit Japan Web</span> QR Code；iPhone 加入 <span class="kw-hi">Suica / PASMO</span>。</li>
-                                    <li><b>提前劃位：</b>今日於日暮里順便劃好 <span class="kw-hi">8/12 回程 Skyliner</span>（3 人連座）。</li>
-                                    <li><b>Day 6 回程建議：</b>HB2327 <span class="kw-hi">16:05 起飛</span>，建議搭 <span class="kw-hi">12:30–13:00</span> 日暮里發車的 Skyliner。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions">
-                                <a data-map-query="Narita International Airport" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Narita+International+Airport" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 成田機場導航</a>
-                                <button class="btn-check" onclick="toggleComplete('1-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>成田機場至池袋交通路線與預計時間（總車程約 55–65 分鐘）：</b><br>
-                        由 <a data-map-query="Narita Airport Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Narita+Airport+Station" target="_blank"><i class="fas fa-train"></i> 成田機場站</a> 搭乘 <b>京成 Skyliner</b>（最快約 36–41 分鐘）➔ 至 <a data-map-query="Nippori Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Nippori+Station" target="_blank"><i class="fas fa-subway"></i> 日暮里站</a> 轉乘 JR 山手線（約 15 分鐘）➔ 於 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 往西口方向移動，拖行李建議優先找<b>有電梯的出口（如地下通道 C1、C9 附近電梯或西口無階梯／電梯路線）</b>，少走樓梯。
-                    </div>
-
-                    <div class="timeline-item" id="item-1-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 下午抵達後</span>
-                            <h3 class="card-title">入住：Eisei Stay Ikebukuro Nishi</h3>
-                            <p class="card-desc">
-                                地址：東京都豐島區池袋 2-12-10。<br>
-                                由 <a data-map-query="池袋駅 西口" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=池袋駅+西口" target="_blank"><i class="fas fa-subway"></i> 池袋站西口</a> 步行前往（約 5–10 分鐘）。<b>出口與行李提醒：</b> 池袋站西側地下通道出口較多（如 C1 附近有升降機／電梯、C6 步行距離近但需留意階梯），拖大型行李建議先搭站內電梯上地面或走有電梯的 C1／C9 方向再步行往飯店，避免扛行李爬樓梯。
-                            </p>
-                            <div class="card-actions">
-                                <a data-map-query="EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=EISEI+STAY+Ikebukuro+Nishi+東京都豊島区池袋2-12-10" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Eisei Stay 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('1-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-1-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 傍晚 - 晚上</span>
-                            <h3 class="card-title">西一番街（池袋西口）晚餐 & 自由探索</h3>
-                            <p class="card-desc">前往池袋西口一帶的<b>西一番街</b>享用第一晚東京美食與逛街，順道採買冬日保暖衣物或藥妝。</p>
-                            <div class="card-actions">
-                                <a data-map-query="西一番街 東京都豊島区" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=西一番街+東京都豊島区" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 西一番街地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('1-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 2 區塊 -->
-            <div class="day-section" id="daySection-2" data-date="2026-12-04" data-weather-loc="fujiq">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 2 | 4/12 (五)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-04">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-04"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-04">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>新宿高速巴士 ➔ 富士急樂園一日狂歡</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-2-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 08:45 - 09:40</span>
-                            <h3 class="card-title">池袋出發 ➔ 抵達「Busta 新宿」高速巴士總站</h3>
-                            <p class="card-desc">
-                                由 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b> 至 <a data-map-query="Shinjuku Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿站</a>（車程約 6 分鐘），抵達後<b>建議走「新南改札」(New South Gate)</b>，步行前往 4 樓 <a data-map-query="Busta Shinjuku" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Busta+Shinjuku" target="_blank"><i class="fas fa-bus"></i> Busta 新宿</a>（步行約 3–5 分鐘）。
-                            </p>
-                            <div class="card-actions">
-                                <a data-map-query="Busta Shinjuku" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Busta+Shinjuku" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Busta 新宿導航</a>
-                                <button class="btn-check" onclick="toggleComplete('2-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-2-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 09:55 - 11:35</span>
-                            <h3 class="card-title">搭乘 09:55 高速巴士 ➔ 富士急樂園</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('3374345')">
-                                    <i class="fas fa-ticket-alt"></i> 巴士預約編號：<code>3374345</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">搭乘中央高速巴士前往富士急樂園（<b>總車程約 1 小時 40 分鐘</b>）。</p>
-                            <div class="card-actions">
-                                <a data-map-query="Fuji-Q Highland" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Fuji-Q+Highland" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 富士急樂園導航</a>
-                                <button class="btn-check" onclick="toggleComplete('2-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-2-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 11:40 - 17:00</span>
-                            <h3 class="card-title">富士急樂園全日暢玩 & 富士山景打卡</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('3374409')">
-                                    <i class="fas fa-ticket-alt"></i> 門票預約編號：<code>3374409</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">挑戰四大過山車與富士山美景打卡。</p>
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-snowflake"></i> 重點提醒</div>
-                                <ul class="alert-list">
-                                    <li><b>氣溫與日落：</b>山區風大偏冷，<span class="kw-hi">約 16:30 天黑</span>，白天先拍富士山並做好保暖。</li>
-                                    <li><b>回程巴士：</b><span class="kw-hi">17:25</span> 開車，建議 <span class="kw-hi">提前 10–15 分鐘</span> 到站排隊。</li>
-                                </ul>
-                            </div>
-                            <div class="card-actions">
-                                <a data-map-query="Fuji-Q Highland" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Fuji-Q+Highland" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 樂園園區地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('2-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-2-3">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 17:25 - 19:15</span>
-                            <h3 class="card-title">搭乘 17:25 回程巴士返回新宿</h3>
-                            <p class="card-desc">
-                                搭乘 17:25 班次高速巴士返回新宿（<b>車程約 1 小時 50 分鐘</b>）。抵達 Busta 新宿後，於 <a data-map-query="Shinjuku Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿站</a> 搭乘 <b>JR 山手線（外回：往池袋・上野方向）</b> 返回 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a>（車程約 6 分鐘）。
-                            </p>
-                            <div class="card-actions">
-                                <a data-map-query="富士急ハイランド 高速バスのりば" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=富士急ハイランド+高速バスのりば" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 富士急巴士站導航</a>
-                                <button class="btn-check" onclick="toggleComplete('2-3')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 3 區塊 -->
-            <div class="day-section" id="daySection-3" data-date="2026-12-05" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 3 | 5/12 (六)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-05">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-05"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-05">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>白天自由活動 ➔ 晚上六本木 Angel 63 歌舞秀</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-3-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 18:30</span>
-                            <h3 class="card-title">白天自由行程（原宿 / 表參道 / 六本木）</h3>
-                            <p class="card-desc">逛街購物與欣賞冬季聖誕點燈。</p>
-                            <div class="card-actions">
-                                <a data-map-query="Roppongi Hills" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Roppongi+Hills" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 六本木導航</a>
-                                <button class="btn-check" onclick="toggleComplete('3-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>前往六本木交通與預計時間（供參考）：</b><br>
-                        <b>原有路線（新宿轉乘都營大江戶線，約 25–30 分鐘）：</b> 由 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘地鐵至新宿轉 <b>都營大江戶線（往六本木・大門方向）</b> 至 <a data-map-query="Roppongi Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Roppongi+Station" target="_blank"><i class="fas fa-subway"></i> 六本木站</a>；<b>出口提醒：</b> 視搭乘路線（日比谷線／都營大江戶線）往六本木站 3 號、7 號或鄰近地面出口出站，晚上進出請留意站內指標並結伴同行，出站後<b>步行約 5–8 分鐘</b>抵達會場。<br>
-                        <hr class="my-2 border-secondary-subtle">
-                        <b>建議路線 2（副都心線轉日比谷線／步行少走新宿大站轉乘，約 25–35 分鐘）：</b> 由 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>東京 Metro 副都心線</b> 至 <a data-map-query="Higashi-Shinjuku Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Higashi-Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 東新宿站</a> 或 <a data-map-query="Naka-meguro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Naka-meguro+Station" target="_blank"><i class="fas fa-subway"></i> 中目黑方向銜接日比谷線</a>（亦可搭副都心線至 <a data-map-query="Shibuya Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shibuya+Station" target="_blank"><i class="fas fa-subway"></i> 澀谷站</a> 轉乘／視當下即時路線規劃選擇少走站內通道的轉乘站）前往 <a data-map-query="Roppongi Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Roppongi+Station" target="_blank"><i class="fas fa-subway"></i> 六本木站</a>，出站後步行約 5–8 分鐘抵達會場。
-                    </div>
-
-                    <div class="timeline-item" id="item-3-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 22:00 開演 (21:30入場)</span>
-                            <h3 class="card-title">六本木 Angel 63 表演</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('376420')">
-                                    <i class="fas fa-ticket-alt"></i> 預約編號：<code>376420</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">抵達六本木 Angel 63 欣賞表演（<b>請隨身攜帶護照正本</b>）。</p>
-
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-taxi"></i> 重點提醒：必帶護照正本 & 搭車地址</div>
-                                <ul class="alert-list">
-                                    <li><b>入場必備：</b><span class="kw-hi">護照正本</span>（入場查驗）。</li>
-                                    <li><b>晚間回程 Taxi 出示司機：</b></li>
-                                </ul>
-                                <div class="alert-address-box">Eisei Stay Ikebukuro Nishi<br>東京都豊島区池袋2-12-10</div>
-                            </div>
-
-                            <div class="card-actions">
-                                <a data-map-query="Angel 63 六本木 東京都港区" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Angel+63+六本木+東京都港区" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Angel 63 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('3-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 4 區塊 -->
-            <div class="day-section" id="daySection-4" data-date="2026-12-06" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 4 | 6/12 (日)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-06">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-06"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-06">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>東京市區自由探索 & 冬日溫泉放鬆 (選擇 A / 選擇 B)</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-4-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 16:00</span>
-                            <h3 class="card-title">白天自由活動（淺草 / 銀座 / 秋葉原購物探索）</h3>
-                            <p class="card-desc">彈性安排東京市區逛街、美食與購物行程（市區地鐵單程約 15–30 分鐘），下午或傍晚視體力與喜好二選一前往泡湯放鬆。</p>
-                            <div class="card-actions">
-                                <a data-map-query="Ginza Tokyo" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Ginza+Tokyo" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 銀座商圈地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('4-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-4-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="fas fa-hot-tub"></i> 下午 / 傍晚溫泉二選一（選擇 A）</span>
-                            <h3 class="card-title">選擇 A：豐島園 庭之湯 (Niwa no Yu) — 靜謐日式庭園泡湯</h3>
-                            <p class="card-desc">
-                                <b>特色亮點：</b> 位於練馬區，主打靜謐日式庭園景觀露天風呂、地下 1,445 公尺天然溫泉及泳裝共用 Bade 區（可加購岩盤浴），適合想純粹遠離人潮、安靜舒緩前兩天疲勞。<br>
-                                <b>交通路線（全程約 27 分鐘）：</b> 由 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>西武池袋線</b> 轉 <b>西武豐島線</b> 至 <a data-map-query="豊島園駅" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=豊島園駅" target="_blank"><i class="fas fa-train"></i> 豐島園站</a>，往「庭之湯／向山庭園」方向出站，步行約 3 分鐘即達。<br>
-                                <b>營業時間與票價參考：</b> 10:00–23:00（最終入場 22:00）；週日一般入館 3,300 日圓（18:00 後 2,400 日圓），岩盤浴另加 800 日圓。
-                            </p>
-                            <div class="card-actions">
-                                <a data-map-query="Niwa no Yu Toshimaen Tokyo" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Niwa+no+Yu+Toshimaen+Tokyo" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 豐島園 庭之湯導航</a>
-                                <button class="btn-check" onclick="toggleComplete('4-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-4-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="fas fa-hot-tub"></i> 下午 / 傍晚溫泉二選一（選擇 B）</span>
-                            <h3 class="card-title">選擇 B：東京巨蛋 Spa LaQua — 都會高空景觀與購物美食一次滿足</h3>
-                            <p class="card-desc">
-                                <b>特色亮點：</b> 位於東京巨蛋城 LaQua 大樓 6F，車程最快且周邊機能極強！擁有地下 1,700 公尺天然溫泉、多款桑拿與南國風情 Healing Bade（岩盤浴），泡完可直接於巨蛋城逛街、享用晚餐。<br>
-                                <b>交通路線（全程約 12 分鐘）：</b> 由 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>東京 Metro 丸之內線</b> 至 <a data-map-query="後楽園駅 東京ドームシティ" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=後楽園駅+東京ドームシティ" target="_blank"><i class="fas fa-subway"></i> 後樂園站</a>，往「東京巨蛋城／LaQua（2 號出口或商場連通方向）」出站，步行約 5 分鐘即達（亦可由春日站／水道橋站步行前往）。<br>
-                                <b>營業時間與票價參考：</b> 11:00–翌 09:00（18 歲以上利用）；週日入館約 3,500–4,700 日圓起（19:00 後夜間票折 1,000 日圓），岩盤浴另計。
-                            </p>
-                            <div class="card-actions">
-                                <a data-map-query="Spa LaQua Tokyo Dome City" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Spa+LaQua+Tokyo+Dome+City" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 水療中心 LaQua 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('4-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 5 區塊 -->
-            <div class="day-section" id="daySection-5" data-date="2026-12-07" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 5 | 7/12 (一)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-07">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-07"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-07">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>澀谷 30週年生化危機展 ➔ 新宿 Ushigoro S. 燒肉</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-5-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 15:00</span>
-                            <h3 class="card-title">白天自由活動 & 澀谷商圈逛街</h3>
-                            <p class="card-desc">下午前往澀谷逛街（SHIBUYA SKY、PARCO 等），準備前往展覽。</p>
-                            
-                            <!-- 新增醒目 Check-in 提醒 -->
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-bell"></i> 航班 Check-in 提醒</div>
-                                <ul class="alert-list">
-                                    <li><b>HB2327 網上登機：</b><span class="kw-hi">今日 16:05 開放</span>，建議今晚完成選位並<span class="kw-hi">截圖登機證</span>。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions mt-3">
-                                <a data-map-query="Shibuya Station" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Shibuya+Station" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 澀谷地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('5-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>池袋前往澀谷交通與預計時間（總車程約 11 分鐘）：</b><br>
-                        由 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b>（約 11 分鐘）或搭乘 <b>東京 Metro 副都心線（往元町・中華街方向）</b> 直達 <a data-map-query="Shibuya Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shibuya+Station" target="_blank"><i class="fas fa-subway"></i> 澀谷站</a>。
-                    </div>
-
-                    <div class="timeline-item" id="item-5-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 16:00 入場</span>
-                            <h3 class="card-title">THE WORLD OF BIOHAZARD 30周年展</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('855809675')">
-                                    <i class="fas fa-ticket-alt"></i> 預約編號：<code>855809675</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">
-                                <b>超清晰步行指引：</b><br>
-                                1. 從 <a data-map-query="Shibuya Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shibuya+Station" target="_blank"><i class="fas fa-subway"></i> 澀谷站</a> 出站後，走<b>「八公口」(Hachiko Exit)</b>，穿過著名澀谷十字路口。<br>
-                                2. 沿著<b>井之頭通 (Inokashira Dori)</b> 往宇田川町方向直行（往唐吉訶德方向），<b>步行約 6–7 分鐘</b>。<br>
-                                3. 目標大樓：<b>澀谷 BEAM (Shibuya Beam)</b>，展覽位於大樓 <b>4樓 BEAM Gallery</b>。<br>
-                                地址：東京都澀谷區宇田川町31-2 澀谷 BEAM 4F。
-                            </p>
-                            <div class="card-actions">
-                                <a data-map-query="東京都渋谷区宇田川町31-2 渋谷BEAM" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=東京都渋谷区宇田川町31-2+渋谷BEAM" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 澀谷 BEAM 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('5-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>澀谷前往新宿燒肉餐廳交通與預計時間（總車程約 7–12 分鐘）：</b><br>
-                        由澀谷站搭乘 <b>東京 Metro 副都心線（往和光市方向）</b> 至 <a data-map-query="Shinjuku-sanchome Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank"><i class="fas fa-subway"></i> 新宿三丁目站</a>（車程約 5 分鐘，<b>建議走 E5 出口</b>），出站後<b>步行約 2 分鐘</b>即達大樓。
-                    </div>
-
-                    <div class="timeline-item" id="item-5-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 20:00 (已預訂)</span>
-                            <h3 class="card-title">晚餐：Ushigoro S. Shinjuku (うしごろエス 新宿店)</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('JZMGZD')">
-                                    <i class="fas fa-utensils"></i> 預約編號：<code>JZMGZD</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">頂級全包廂和牛燒肉盛宴。<br>地址：東京都新宿区新宿3-17-10 HULIC & New SHINJUKU 11F。</p>
-
-                            <div class="alert-block mt-3">
-                                <div class="alert-block-title"><i class="fas fa-subway"></i> 回池袋路線重點</div>
-                                <ul class="alert-list">
-                                    <li><b>最快（約 5 分）：</b><a data-map-query="Shinjuku-sanchome Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank"><i class="fas fa-subway"></i> 新宿三丁目</a> 搭 <span class="kw-hi">副都心線</span> 直達 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋</a>。</li>
-                                    <li><b>備案（約 6 分）：</b>步行至 <a data-map-query="Shinjuku Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿</a> 搭 <span class="kw-hi">JR 山手線（內回）</span> 回池袋。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions">
-                                <a data-map-query="うしごろエス 新宿 東京都新宿区新宿3-17-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=うしごろエス+新宿+東京都新宿区新宿3-17-10" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Ushigoro S. 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('5-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 6 區塊 -->
-            <div class="day-section" id="daySection-6" data-date="2026-12-08" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 6 | 8/12 (二)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-08">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-08"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-08">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>退房 ➔ JR + 京成 Skyliner 前往成田機場 ➔ 乘搭 HB2327 返港</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-6-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 12:30</span>
-                            <h3 class="card-title">退房 ➔ 池袋搭 JR 山手線至日暮里轉京成 Skyliner 往成田機場</h3>
-                            <p class="card-desc">
-                                1. 從 Eisei Stay 步行至 <a data-map-query="池袋駅" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=池袋駅" target="_blank"><i class="fas fa-subway"></i> 池袋站</a>（約 5–10 分鐘），由 <b>JR 剪票口（中央通路或西口方向）</b>進站，前往 <b>JR 山手線月台</b>搭內回列車（往田端・上野・日暮里方向）至 <a data-map-query="日暮里駅" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=日暮里駅" target="_blank"><i class="fas fa-subway"></i> 日暮里站</a>（車程約 15 分鐘）。<br>
-                                2. 於日暮里站依指標前往 <b>京成電鐵轉乘剪票口</b>，改搭全車指定席 <b>京成 Skyliner</b> 直達 <a data-map-query="Narita International Airport" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Narita+International+Airport" target="_blank"><i class="fas fa-plane"></i> 成田機場</a>（車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。
-                            </p>
-
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-ticket-alt"></i> Skyliner 搭乘重點</div>
-                                <ul class="alert-list">
-                                    <li><b>建議班次（預 13:00 到機場）：</b>搭乘 <span class="kw-hi">11:40–12:05</span> 左右由日暮里發車的 Skyliner（車程約 36–39 分鐘），可於 <span class="kw-hi">13:00 左右</span> 抵達成田機場。</li>
-                                    <li><b>全車指定席：</b>確認 <span class="kw-hi">3 人連座</span>，日暮里走 <span class="kw-hi">京成轉乘閘門</span>。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions mt-3">
-                                <a data-map-query="Narita International Airport" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Narita+International+Airport" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 成田機場導航</a>
-                                <button class="btn-check" onclick="toggleComplete('6-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-6-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 16:05 起飛 ➔ 預計 20:10 抵達香港</span>
-                            <h3 class="card-title">東京成田機場 (NRT) ✈️ 香港國際機場 (HKG) (HB2327)</h3>
-                            <p class="card-desc">搭乘<b>大灣區航空 HB2327 班機</b>（表定飛行約 5 小時 05 分鐘，JST 比 HKT 快 1 小時）：16:05 成田<b>第二航廈（T2）</b>起飛，預計香港時間 20:10 抵達香港國際機場（<b>一號客運大樓 T1</b>）。建議提前完成網上預辦登機並預留充足機場通關與登機時間，平安返港！</p>
-                            <div class="card-actions">
-                                <a data-map-query="Hong Kong International Airport" onclick="return handleMapLinkClick(event, this);" href="https://maps.google.com/?q=Hong+Kong+International+Airport" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 香港國際機場</a>
-                                <button class="btn-check" onclick="toggleComplete('6-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div class="container-custom" id="itineraryContainer"></div>
     </div>
 
     <!-- 記帳與開支紀錄 Tab 區塊 -->
@@ -2751,7 +2301,7 @@
             tokyo: { name: '東京', lat: 35.6895, lon: 139.6917 },
             fujiq: { name: '富士急', lat: 35.4871, lon: 138.7805 }
         };
-        const WEATHER_CACHE_KEY = 'tokyo_v8_openmeteo_cache';
+        const WEATHER_CACHE_KEY = 'tokyo_v4_openmeteo_cache';
         const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000; // 30 分鐘快取
 
         function wmoToIconAndDesc(code) {
@@ -3010,8 +2560,8 @@
 
 
         
-        const GAS_URL_STORAGE_KEY = 'tokyo_v8_gas_webapp_url';
-        const GAS_AUTO_SYNC_KEY = 'tokyo_v8_gas_auto_sync';
+        const GAS_URL_STORAGE_KEY = 'tokyo_v4_gas_webapp_url';
+        const GAS_AUTO_SYNC_KEY = 'tokyo_v4_gas_auto_sync';
         let isApplyingCloudData = false;
 
         function getGasSyncUrl() {
@@ -3221,7 +2771,8 @@
                 if (!ok) return;
             }
             setLocalClearedState(false);
-            return enqueueCloudSync({ silent: silent, mergeBeforePush: false });
+            const allIds = new Set(getExpenses().map(item => String(item.id)));
+            return enqueueCloudSync({ silent: silent, mergeBeforePush: false, touchedIds: allIds });
         }
 
         function triggerImportExpensesJson() {
@@ -3260,7 +2811,7 @@
                         const meta = dayMetaList.find(d => d.dayLabel === dayLabel);
                         const dateStr = (typeof row.date === 'string' && /^\d{1,2}\/\d{1,2}$/.test(row.date))
                             ? row.date
-                            : (meta ? meta.date : '12-03');
+                            : (meta ? meta.date : '3/12');
                         const payer = validPayers.has(row.payer) ? row.payer : 'Kaho';
                         const expType = row.expType === 'personal' ? 'personal' : 'group';
                         const category = (typeof row.category === 'string' && row.category.trim())
@@ -3553,6 +3104,7 @@
             const targetSection = document.getElementById(`daySection-${dayNum}`);
             if (targetSection) targetSection.classList.add('active');
             localStorage.setItem('tokyo_selectedDay', dayNum);
+            syncHotelHomeButton(dayNum);
         }
 
         function toggleComplete(itemId) {
@@ -3572,8 +3124,8 @@
         }
 
         let cloudSyncQueue = Promise.resolve();
-        const DELETED_IDS_STORAGE_KEY = 'tokyo_v8_deleted_expense_ids';
-        const PENDING_EDITED_IDS_KEY = 'tokyo_v8_pending_edited_ids';
+        const DELETED_IDS_STORAGE_KEY = 'tokyo_v4_deleted_expense_ids';
+        const PENDING_EDITED_IDS_KEY = 'tokyo_v4_pending_edited_ids';
 
         function getPendingEditedIds() {
             try {
@@ -3781,6 +3333,7 @@
                     try {
                         localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(remainingDeleted));
                     } catch (e) {}
+                    setOfflinePendingSync(false);
                     const pushedIds = touchedIds ? Array.from(touchedIds).map(String) : Array.from(getPendingEditedIds());
                     clearPendingEditedIds(pushedIds);
                     const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -3853,15 +3406,24 @@
 
         function saveExpenses(data, options = {}) {
             localStorage.setItem('tokyo_expenses_list', JSON.stringify(data));
-            if (!isApplyingCloudData && options.touchedIds) {
-                markExpensesEdited(Array.from(options.touchedIds));
+            if (!isApplyingCloudData) {
+                if (options.touchedIds) {
+                    markExpensesEdited(Array.from(options.touchedIds));
+                }
+                if (getGasSyncUrl()) {
+                    setOfflinePendingSync(true);
+                }
             }
             if (!isApplyingCloudData && isCloudAutoSyncEnabled() && getGasSyncUrl()) {
-                enqueueCloudSync({
-                    silent: options.silent !== undefined ? options.silent : true,
-                    mergeBeforePush: options.mergeBeforePush !== undefined ? options.mergeBeforePush : true,
-                    touchedIds: options.touchedIds || null
-                });
+                if (isBrowserOffline()) {
+                    syncOfflineStatusUI();
+                } else {
+                    enqueueCloudSync({
+                        silent: options.silent !== undefined ? options.silent : true,
+                        mergeBeforePush: options.mergeBeforePush !== undefined ? options.mergeBeforePush : true,
+                        touchedIds: options.touchedIds || null
+                    });
+                }
             }
         }
 
@@ -4033,7 +3595,7 @@
             updateCalculations(needsRebuildList);
         }
 
-        const LOCAL_CLEARED_KEY = 'tokyo_v8_local_cleared_flag';
+        const LOCAL_CLEARED_KEY = 'tokyo_v4_local_cleared_flag';
         const RESET_PASSCODE = '2658';
 
         function isLocalClearedState() {
@@ -4557,9 +4119,9 @@
                 }
                 const toast = document.getElementById('copyToast');
                 if (toast) {
-                    toast.innerHTML = `<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端）`;
+                    toast.innerHTML = `<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端；如需同步請按「整批覆蓋上傳」）`;
                     toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                    setTimeout(() => { toast.style.display = 'none'; }, 2800);
                 }
             } catch (err) {
                 alert('還原備份失敗：備份資料格式異常。');
@@ -4570,7 +4132,7 @@
             if (document.getElementById('tab-accounting').classList.contains('active')) {
                 const currentRecords = getExpenses();
                 const typed = prompt(
-                    `🔐 重設密碼驗證（防止誤觸與他人重設）\n\n` +
+                    `🔐 重設密碼驗證（前端防誤觸機制，非後端權限驗證）\n\n` +
                     `目前本機共有 ${currentRecords.length} 筆開支紀錄。\n` +
                     `防呆機制說明：\n` +
                     `• 僅清空「本機」開支紀錄，不會自動清空 Google Sheets 雲端資料\n` +
@@ -4605,7 +4167,7 @@
                 }
             } else {
                 const typed = prompt(
-                    `🔐 重設密碼驗證（防止誤觸與他人重設）\n\n` +
+                    `🔐 重設密碼驗證（前端防誤觸機制，非後端權限驗證）\n\n` +
                     `確定要重置「每日行程」的所有完成勾選狀態嗎？\n` +
                     `請輸入 4 位數重設密碼：`
                 );
@@ -4647,7 +4209,7 @@
 
         
 
-        const MAP_PREF_STORAGE_KEY = 'tokyo_v8_preferred_map_provider';
+        const MAP_PREF_STORAGE_KEY = 'tokyo_v4_preferred_map_provider';
 
         function isAppleMapDevice() {
             const ua = navigator.userAgent || '';
@@ -4750,7 +4312,7 @@
             }
         }
 
-        const THEME_STORAGE_KEY = 'tokyo_v8_theme_mode';
+        const THEME_STORAGE_KEY = 'tokyo_v4_theme_mode';
 
         function applyThemeMode(mode) {
             const isDark = mode === 'dark';
@@ -4803,9 +4365,517 @@
         }
 
         window.addEventListener('resize', syncDayNavTop);
+
+        const DEFAULT_HOTEL = {"name": "Eisei Stay Ikebukuro Nishi", "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"};
+        const ITINERARY_DATA = [
+            {
+                        "day": 1,
+                        "date": "2026-12-03",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 1 | 3/12 (四)",
+                        "summary": "抵達東京成田 ➔ 池袋西口入住 & 商圈逛街",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "1-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:00 起飛 ➔ 預計 15:25 抵達 10:00 起飛 ➔ 預計 15:25 抵達",
+                                                "titleHtml": "香港國際機場 (HKG) ✈️ 東京成田機場 (NRT) (HB2326)",
+                                                "bookingCode": "",
+                                                "descHtml": "搭乘<b>大灣區航空 HB2326 班機</b>（表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）：10:00 香港起飛（於香港國際機場 （表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）：10:00 香港起飛（於香港國際機場 <b>T2</b> 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（ 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（<b>第二航廈 T2</b>）。抵達後辦理入境審查、海關申報與領取行李。）。抵達後辦理入境審查、海關申報與領取行李。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-exclamation-triangle\"></i> 重點提醒</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>入境與交通卡：</b>備妥 <span class=\"kw-hi\">Visit Japan Web</span> QR Code；iPhone 加入 <span class=\"kw-hi\">Suica / PASMO</span>。</li>\n                                    <li><b>提前劃位：</b>今日於日暮里順便劃好 <span class=\"kw-hi\">8/12 回程 Skyliner</span>（3 人連座）。</li>\n                                    <li><b>Day 6 回程建議：</b>HB2327 <span class=\"kw-hi\">16:05 起飛</span>，建議搭 <span class=\"kw-hi\">12:30–13:00</span> 日暮里發車的 Skyliner。</li>\n                                </ul>",
+                                                "mapQuery": "Narita International Airport",
+                                                "mapLabel": "成田機場導航"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i>  <b>成田機場至池袋交通路線與預計時間（總車程約 55–65 分鐘）：</b><br>\n                        由 \n                        由 <a data-map-query=\"Narita Airport Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Narita+Airport+Station\" target=\"_blank\"><i class=\"fas fa-train\"></i> 成田機場站</a> 搭乘  搭乘 <b>京成 Skyliner</b>（最快約 36–41 分鐘）➔ 至 （最快約 36–41 分鐘）➔ 至 <a data-map-query=\"Nippori Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Nippori+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 日暮里站</a> 轉乘 JR 山手線（約 15 分鐘）➔ 於  轉乘 JR 山手線（約 15 分鐘）➔ 於 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 往西口方向移動，拖行李建議優先找 往西口方向移動，拖行李建議優先找<b>有電梯的出口（如地下通道 C1、C9 附近電梯或西口無階梯／電梯路線）</b>，少走樓梯。\n                    ，少走樓梯。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "1-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 下午抵達後 下午抵達後",
+                                                "titleHtml": "入住：Eisei Stay Ikebukuro Nishi",
+                                                "bookingCode": "",
+                                                "descHtml": "地址：東京都豐島區池袋 2-12-10。<br>\n                                由 \n                                由 <a data-map-query=\"池袋駅 西口\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%B1%A0%E8%A2%8B%E9%A7%85+%E8%A5%BF%E5%8F%A3\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站西口</a> 步行前往（約 5–10 分鐘）。 步行前往（約 5–10 分鐘）。<b>出口與行李提醒：</b> 池袋站西側地下通道出口較多（如 C1 附近有升降機／電梯、C6 步行距離近但需留意階梯），拖大型行李建議先搭站內電梯上地面或走有電梯的 C1／C9 方向再步行往飯店，避免扛行李爬樓梯。\n                             池袋站西側地下通道出口較多（如 C1 附近有升降機／電梯、C6 步行距離近但需留意階梯），拖大型行李建議先搭站內電梯上地面或走有電梯的 C1／C9 方向再步行往飯店，避免扛行李爬樓梯。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10",
+                                                "mapLabel": "Eisei Stay 導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "1-2",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 傍晚 - 晚上 傍晚 - 晚上",
+                                                "titleHtml": "西一番街（池袋西口）晚餐 & 自由探索",
+                                                "bookingCode": "",
+                                                "descHtml": "前往池袋西口一帶的<b>西一番街</b>享用第一晚東京美食與逛街，順道採買冬日保暖衣物或藥妝。享用第一晚東京美食與逛街，順道採買冬日保暖衣物或藥妝。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "西一番街 東京都豊島区",
+                                                "mapLabel": "西一番街地圖"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 2,
+                        "date": "2026-12-04",
+                        "weatherLoc": "fujiq",
+                        "heading": "DAY 2 | 4/12 (五)",
+                        "summary": "新宿高速巴士 ➔ 富士急樂園一日狂歡",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "2-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 08:45 - 09:40 08:45 - 09:40",
+                                                "titleHtml": "池袋出發 ➔ 抵達「Busta 新宿」高速巴士總站",
+                                                "bookingCode": "",
+                                                "descHtml": "由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘  搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b> 至  至 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿站</a>（車程約 6 分鐘），抵達後（車程約 6 分鐘），抵達後<b>建議走「新南改札」(New South Gate)</b>，步行前往 4 樓 ，步行前往 4 樓 <a data-map-query=\"Busta Shinjuku\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Busta+Shinjuku\" target=\"_blank\"><i class=\"fas fa-bus\"></i> Busta 新宿</a>（步行約 3–5 分鐘）。\n                            （步行約 3–5 分鐘）。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Busta Shinjuku",
+                                                "mapLabel": "Busta 新宿導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "2-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 09:55 - 11:35 09:55 - 11:35",
+                                                "titleHtml": "搭乘 09:55 高速巴士 ➔ 富士急樂園",
+                                                "bookingCode": "3374345",
+                                                "descHtml": "搭乘中央高速巴士前往富士急樂園（<b>總車程約 1 小時 40 分鐘</b>）。）。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Fuji-Q Highland",
+                                                "mapLabel": "富士急樂園導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "2-2",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 11:40 - 17:00 11:40 - 17:00",
+                                                "titleHtml": "富士急樂園全日暢玩 & 富士山景打卡",
+                                                "bookingCode": "3374409",
+                                                "descHtml": "挑戰四大過山車與富士山美景打卡。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-snowflake\"></i> 重點提醒</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>氣溫與日落：</b>山區風大偏冷，<span class=\"kw-hi\">約 16:30 天黑</span>，白天先拍富士山並做好保暖。</li>\n                                    <li><b>回程巴士：</b><span class=\"kw-hi\">17:25</span> 開車，建議 <span class=\"kw-hi\">提前 10–15 分鐘</span> 到站排隊。</li>\n                                </ul>",
+                                                "mapQuery": "Fuji-Q Highland",
+                                                "mapLabel": "樂園園區地圖"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "2-3",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 17:25 - 19:15 17:25 - 19:15",
+                                                "titleHtml": "搭乘 17:25 回程巴士返回新宿",
+                                                "bookingCode": "",
+                                                "descHtml": "搭乘 17:25 班次高速巴士返回新宿（<b>車程約 1 小時 50 分鐘</b>）。抵達 Busta 新宿後，於 ）。抵達 Busta 新宿後，於 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿站</a> 搭乘  搭乘 <b>JR 山手線（外回：往池袋・上野方向）</b> 返回  返回 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a>（車程約 6 分鐘）。\n                            （車程約 6 分鐘）。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "富士急ハイランド 高速バスのりば",
+                                                "mapLabel": "富士急巴士站導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 3,
+                        "date": "2026-12-05",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 3 | 5/12 (六)",
+                        "summary": "白天自由活動 ➔ 晚上六本木 Angel 63 歌舞秀",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "3-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 18:30 10:30 - 18:30",
+                                                "titleHtml": "白天自由行程（原宿 / 表參道 / 六本木）",
+                                                "bookingCode": "",
+                                                "descHtml": "逛街購物與欣賞冬季聖誕點燈。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Roppongi Hills",
+                                                "mapLabel": "六本木導航"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i>  <b>前往六本木交通與預計時間（供參考）：</b><br>\n                        \n                        <b>原有路線（新宿轉乘都營大江戶線，約 25–30 分鐘）：</b> 由  由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘地鐵至新宿轉  搭乘地鐵至新宿轉 <b>都營大江戶線（往六本木・大門方向）</b> 至  至 <a data-map-query=\"Roppongi Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Roppongi+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 六本木站</a>；；<b>出口提醒：</b> 視搭乘路線（日比谷線／都營大江戶線）往六本木站 3 號、7 號或鄰近地面出口出站，晚上進出請留意站內指標並結伴同行，出站後 視搭乘路線（日比谷線／都營大江戶線）往六本木站 3 號、7 號或鄰近地面出口出站，晚上進出請留意站內指標並結伴同行，出站後<b>步行約 5–8 分鐘</b>抵達會場。抵達會場。<br>\n                        \n                        <hr class=\"my-2 border-secondary-subtle\">\n                        \n                        <b>建議路線 2（副都心線轉日比谷線／步行少走新宿大站轉乘，約 25–35 分鐘）：</b> 由  由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘  搭乘 <b>東京 Metro 副都心線</b> 至  至 <a data-map-query=\"Higashi-Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Higashi-Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 東新宿站</a> 或  或 <a data-map-query=\"Naka-meguro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Naka-meguro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 中目黑方向銜接日比谷線</a>（亦可搭副都心線至 （亦可搭副都心線至 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a> 轉乘／視當下即時路線規劃選擇少走站內通道的轉乘站）前往  轉乘／視當下即時路線規劃選擇少走站內通道的轉乘站）前往 <a data-map-query=\"Roppongi Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Roppongi+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 六本木站</a>，出站後步行約 5–8 分鐘抵達會場。\n                    ，出站後步行約 5–8 分鐘抵達會場。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "3-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 22:00 開演 (21:30入場) 22:00 開演 (21:30入場)",
+                                                "titleHtml": "六本木 Angel 63 表演",
+                                                "bookingCode": "376420",
+                                                "descHtml": "抵達六本木 Angel 63 欣賞表演（<b>請隨身攜帶護照正本</b>）。）。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-taxi\"></i> 重點提醒：必帶護照正本 &amp; 搭車地址</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>入場必備：</b><span class=\"kw-hi\">護照正本</span>（入場查驗）。</li>\n                                    <li><b>晚間回程 Taxi 出示司機：</b></li>\n                                </ul>\n                                \n                                <div class=\"alert-address-box\">Eisei Stay Ikebukuro Nishi<br>東京都豊島区池袋2-12-10</div>",
+                                                "mapQuery": "Angel 63 六本木 東京都港区",
+                                                "mapLabel": "Angel 63 導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 4,
+                        "date": "2026-12-06",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 4 | 6/12 (日)",
+                        "summary": "東京市區自由探索 & 冬日溫泉放鬆 (選擇 A / 選擇 B)",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "4-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 16:00 10:30 - 16:00",
+                                                "titleHtml": "白天自由活動（淺草 / 銀座 / 秋葉原購物探索）",
+                                                "bookingCode": "",
+                                                "descHtml": "彈性安排東京市區逛街、美食與購物行程（市區地鐵單程約 15–30 分鐘），下午或傍晚視體力與喜好二選一前往泡湯放鬆。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Ginza Tokyo",
+                                                "mapLabel": "銀座商圈地圖"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "4-1",
+                                                "timeHtml": "<i class=\"fas fa-hot-tub\"></i> 下午 / 傍晚溫泉二選一（選擇 A） 下午 / 傍晚溫泉二選一（選擇 A）",
+                                                "titleHtml": "選擇 A：豐島園 庭之湯 (Niwa no Yu) — 靜謐日式庭園泡湯",
+                                                "bookingCode": "",
+                                                "descHtml": "<b>特色亮點：</b> 位於練馬區，主打靜謐日式庭園景觀露天風呂、地下 1,445 公尺天然溫泉及泳裝共用 Bade 區（可加購岩盤浴），適合想純粹遠離人潮、安靜舒緩前兩天疲勞。 位於練馬區，主打靜謐日式庭園景觀露天風呂、地下 1,445 公尺天然溫泉及泳裝共用 Bade 區（可加購岩盤浴），適合想純粹遠離人潮、安靜舒緩前兩天疲勞。<br>\n                                \n                                <b>交通路線（全程約 27 分鐘）：</b> 由  由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘  搭乘 <b>西武池袋線</b> 轉  轉 <b>西武豐島線</b> 至  至 <a data-map-query=\"豊島園駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E8%B1%8A%E5%B3%B6%E5%9C%92%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-train\"></i> 豐島園站</a>，往「庭之湯／向山庭園」方向出站，步行約 3 分鐘即達。，往「庭之湯／向山庭園」方向出站，步行約 3 分鐘即達。<br>\n                                \n                                <b>營業時間與票價參考：</b> 10:00–23:00（最終入場 22:00）；週日一般入館 3,300 日圓（18:00 後 2,400 日圓），岩盤浴另加 800 日圓。\n                             10:00–23:00（最終入場 22:00）；週日一般入館 3,300 日圓（18:00 後 2,400 日圓），岩盤浴另加 800 日圓。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Niwa no Yu Toshimaen Tokyo",
+                                                "mapLabel": "豐島園 庭之湯導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "4-2",
+                                                "timeHtml": "<i class=\"fas fa-hot-tub\"></i> 下午 / 傍晚溫泉二選一（選擇 B） 下午 / 傍晚溫泉二選一（選擇 B）",
+                                                "titleHtml": "選擇 B：東京巨蛋 Spa LaQua — 都會高空景觀與購物美食一次滿足",
+                                                "bookingCode": "",
+                                                "descHtml": "<b>特色亮點：</b> 位於東京巨蛋城 LaQua 大樓 6F，車程最快且周邊機能極強！擁有地下 1,700 公尺天然溫泉、多款桑拿與南國風情 Healing Bade（岩盤浴），泡完可直接於巨蛋城逛街、享用晚餐。 位於東京巨蛋城 LaQua 大樓 6F，車程最快且周邊機能極強！擁有地下 1,700 公尺天然溫泉、多款桑拿與南國風情 Healing Bade（岩盤浴），泡完可直接於巨蛋城逛街、享用晚餐。<br>\n                                \n                                <b>交通路線（全程約 12 分鐘）：</b> 由  由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘  搭乘 <b>東京 Metro 丸之內線</b> 至  至 <a data-map-query=\"後楽園駅 東京ドームシティ\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E5%BE%8C%E6%A5%BD%E5%9C%92%E9%A7%85+%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%E3%82%B7%E3%83%86%E3%82%A3\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 後樂園站</a>，往「東京巨蛋城／LaQua（2 號出口或商場連通方向）」出站，步行約 5 分鐘即達（亦可由春日站／水道橋站步行前往）。，往「東京巨蛋城／LaQua（2 號出口或商場連通方向）」出站，步行約 5 分鐘即達（亦可由春日站／水道橋站步行前往）。<br>\n                                \n                                <b>營業時間與票價參考：</b> 11:00–翌 09:00（18 歲以上利用）；週日入館約 3,500–4,700 日圓起（19:00 後夜間票折 1,000 日圓），岩盤浴另計。\n                             11:00–翌 09:00（18 歲以上利用）；週日入館約 3,500–4,700 日圓起（19:00 後夜間票折 1,000 日圓），岩盤浴另計。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Spa LaQua Tokyo Dome City",
+                                                "mapLabel": "水療中心 LaQua 導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 5,
+                        "date": "2026-12-07",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 5 | 7/12 (一)",
+                        "summary": "澀谷 30週年生化危機展 ➔ 新宿 Ushigoro S. 燒肉",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "5-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 15:00 10:30 - 15:00",
+                                                "titleHtml": "白天自由活動 & 澀谷商圈逛街",
+                                                "bookingCode": "",
+                                                "descHtml": "下午前往澀谷逛街（SHIBUYA SKY、PARCO 等），準備前往展覽。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-bell\"></i> 航班 Check-in 提醒</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>HB2327 網上登機：</b><span class=\"kw-hi\">今日 16:05 開放</span>，建議今晚完成選位並<span class=\"kw-hi\">截圖登機證</span>。</li>\n                                </ul>",
+                                                "mapQuery": "Shibuya Station",
+                                                "mapLabel": "澀谷地圖"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i>  <b>池袋前往澀谷交通與預計時間（總車程約 11 分鐘）：</b><br>\n                        由 \n                        由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘  搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b>（約 11 分鐘）或搭乘 （約 11 分鐘）或搭乘 <b>東京 Metro 副都心線（往元町・中華街方向）</b> 直達  直達 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a>。\n                    。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "5-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 16:00 入場 16:00 入場",
+                                                "titleHtml": "THE WORLD OF BIOHAZARD 30周年展",
+                                                "bookingCode": "855809675",
+                                                "descHtml": "<b>超清晰步行指引：</b><br>\n                                1. 從 \n                                1. 從 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a> 出站後，走 出站後，走<b>「八公口」(Hachiko Exit)</b>，穿過著名澀谷十字路口。，穿過著名澀谷十字路口。<br>\n                                2. 沿著\n                                2. 沿著<b>井之頭通 (Inokashira Dori)</b> 往宇田川町方向直行（往唐吉訶德方向）， 往宇田川町方向直行（往唐吉訶德方向），<b>步行約 6–7 分鐘</b>。。<br>\n                                3. 目標大樓：\n                                3. 目標大樓：<b>澀谷 BEAM (Shibuya Beam)</b>，展覽位於大樓 ，展覽位於大樓 <b>4樓 BEAM Gallery</b>。。<br>\n                                地址：東京都澀谷區宇田川町31-2 澀谷 BEAM 4F。\n                            \n                                地址：東京都澀谷區宇田川町31-2 澀谷 BEAM 4F。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "東京都渋谷区宇田川町31-2 渋谷BEAM",
+                                                "mapLabel": "澀谷 BEAM 導航"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i>  <b>澀谷前往新宿燒肉餐廳交通與預計時間（總車程約 7–12 分鐘）：</b><br>\n                        由澀谷站搭乘 \n                        由澀谷站搭乘 <b>東京 Metro 副都心線（往和光市方向）</b> 至  至 <a data-map-query=\"Shinjuku-sanchome Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku-sanchome+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿三丁目站</a>（車程約 5 分鐘，（車程約 5 分鐘，<b>建議走 E5 出口</b>），出站後），出站後<b>步行約 2 分鐘</b>即達大樓。\n                    即達大樓。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "5-2",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 20:00 (已預訂) 20:00 (已預訂)",
+                                                "titleHtml": "晚餐：Ushigoro S. Shinjuku (うしごろエス 新宿店)",
+                                                "bookingCode": "JZMGZD",
+                                                "descHtml": "頂級全包廂和牛燒肉盛宴。<br>地址：東京都新宿区新宿3-17-10 HULIC &amp; New SHINJUKU 11F。地址：東京都新宿区新宿3-17-10 HULIC & New SHINJUKU 11F。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-subway\"></i> 回池袋路線重點</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>最快（約 5 分）：</b><a data-map-query=\"Shinjuku-sanchome Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku-sanchome+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿三丁目</a> 搭 <span class=\"kw-hi\">副都心線</span> 直達 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋</a>。</li>\n                                    <li><b>備案（約 6 分）：</b>步行至 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿</a> 搭 <span class=\"kw-hi\">JR 山手線（內回）</span> 回池袋。</li>\n                                </ul>",
+                                                "mapQuery": "うしごろエス 新宿 東京都新宿区新宿3-17-10",
+                                                "mapLabel": "Ushigoro S. 導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 6,
+                        "date": "2026-12-08",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 6 | 8/12 (二)",
+                        "summary": "退房 ➔ JR + 京成 Skyliner 前往成田機場 ➔ 乘搭 HB2327 返港",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "6-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 12:30 10:30 - 12:30",
+                                                "titleHtml": "退房 ➔ 池袋搭 JR 山手線至日暮里轉京成 Skyliner 往成田機場",
+                                                "bookingCode": "",
+                                                "descHtml": "1. 從 Eisei Stay 步行至 <a data-map-query=\"池袋駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%B1%A0%E8%A2%8B%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a>（約 5–10 分鐘），由 （約 5–10 分鐘），由 <b>JR 剪票口（中央通路或西口方向）</b>進站，前往 進站，前往 <b>JR 山手線月台</b>搭內回列車（往田端・上野・日暮里方向）至 搭內回列車（往田端・上野・日暮里方向）至 <a data-map-query=\"日暮里駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%97%A5%E6%9A%AE%E9%87%8C%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 日暮里站</a>（車程約 15 分鐘）。（車程約 15 分鐘）。<br>\n                                2. 於日暮里站依指標前往 \n                                2. 於日暮里站依指標前往 <b>京成電鐵轉乘剪票口</b>，改搭全車指定席 ，改搭全車指定席 <b>京成 Skyliner</b> 直達  直達 <a data-map-query=\"Narita International Airport\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Narita+International+Airport\" target=\"_blank\"><i class=\"fas fa-plane\"></i> 成田機場</a>（車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。\n                            （車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-ticket-alt\"></i> Skyliner 搭乘重點</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>建議班次（預 13:00 到機場）：</b>搭乘 <span class=\"kw-hi\">11:40–12:05</span> 左右由日暮里發車的 Skyliner（車程約 36–39 分鐘），可於 <span class=\"kw-hi\">13:00 左右</span> 抵達成田機場。</li>\n                                    <li><b>全車指定席：</b>確認 <span class=\"kw-hi\">3 人連座</span>，日暮里走 <span class=\"kw-hi\">京成轉乘閘門</span>。</li>\n                                </ul>",
+                                                "mapQuery": "Narita International Airport",
+                                                "mapLabel": "成田機場導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "6-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 16:05 起飛 ➔ 預計 20:10 抵達香港 16:05 起飛 ➔ 預計 20:10 抵達香港",
+                                                "titleHtml": "東京成田機場 (NRT) ✈️ 香港國際機場 (HKG) (HB2327)",
+                                                "bookingCode": "",
+                                                "descHtml": "搭乘<b>大灣區航空 HB2327 班機</b>（表定飛行約 5 小時 05 分鐘，JST 比 HKT 快 1 小時）：16:05 成田（表定飛行約 5 小時 05 分鐘，JST 比 HKT 快 1 小時）：16:05 成田<b>第二航廈（T2）</b>起飛，預計香港時間 20:10 抵達香港國際機場（起飛，預計香港時間 20:10 抵達香港國際機場（<b>一號客運大樓 T1</b>）。建議提前完成網上預辦登機並預留充足機場通關與登機時間，平安返港！）。建議提前完成網上預辦登機並預留充足機場通關與登機時間，平安返港！",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Hong Kong International Airport",
+                                                "mapLabel": "香港國際機場"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            }
+];
+
+        function resolveHotelForDay(dayNum) {
+            const targetDay = Math.max(1, parseInt(dayNum, 10) || 1);
+            let resolved = null;
+            for (const dObj of ITINERARY_DATA) {
+                const dNum = parseInt(dObj.day, 10);
+                if (dNum > targetDay) break;
+                if (dObj.hotel && (dObj.hotel.query || dObj.hotel.name)) {
+                    resolved = {
+                        name: (dObj.hotel.name || dObj.hotel.query || DEFAULT_HOTEL.name).trim(),
+                        query: (dObj.hotel.query || dObj.hotel.name || DEFAULT_HOTEL.query).trim()
+                    };
+                }
+            }
+            return resolved || { ...DEFAULT_HOTEL };
+        }
+
+        function syncHotelHomeButton(dayNum) {
+            const activeDay = dayNum || parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const hotel = resolveHotelForDay(activeDay);
+            const btn = document.getElementById('hotelHomeBtn');
+            const label = document.getElementById('hotelHomeLabel');
+            if (btn) {
+                btn.title = `導航回酒店：${hotel.name}`;
+                btn.setAttribute('aria-label', `導航回酒店：${hotel.name}`);
+            }
+            if (label) {
+                label.textContent = '酒店';
+            }
+        }
+
+        function navigateToDayHotel() {
+            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const hotel = resolveHotelForDay(activeDay);
+            const provider = getEffectiveMapProvider();
+            const mapUrl = buildProviderMapUrl(hotel.query, provider);
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                const providerName = provider === 'apple' ? 'Apple 地圖' : 'Google 地圖';
+                toast.innerHTML = `<i class="fas fa-bed text-warning me-1"></i> 導航至 ${escapeHtmlAttr(hotel.name)}（${providerName}）`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2000);
+            }
+            window.open(mapUrl, '_blank', 'noopener,noreferrer');
+        }
+
+
+
+        function buildMapAnchorHtml(query, label, extraClass = 'btn-map', iconHtml = '<i class="fas fa-map-marker-alt"></i> ') {
+            const qAttr = escapeHtmlAttr(query || '');
+            const hrefVal = buildProviderMapUrl(query || '', getEffectiveMapProvider());
+            return `<a data-map-query="${qAttr}" onclick="return handleMapLinkClick(event, this);" href="${escapeHtmlAttr(hrefVal)}" target="_blank" class="${extraClass}">${iconHtml}${label}</a>`;
+        }
+
+        function hydrateDynamicMapBadges(containerEl) {
+            if (!containerEl) return;
+            containerEl.querySelectorAll('span.mrt-badge[data-map-query]').forEach(span => {
+                const q = span.getAttribute('data-map-query') || '';
+                const a = document.createElement('a');
+                a.className = span.className;
+                a.setAttribute('data-map-query', q);
+                a.setAttribute('onclick', 'return handleMapLinkClick(event, this);');
+                a.setAttribute('href', buildProviderMapUrl(q, getEffectiveMapProvider()));
+                a.setAttribute('target', '_blank');
+                a.innerHTML = span.innerHTML;
+                span.replaceWith(a);
+            });
+        }
+
+        function renderItineraryFromData() {
+            const container = document.getElementById('itineraryContainer');
+            if (!container) return;
+            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const frag = document.createDocumentFragment();
+
+            ITINERARY_DATA.forEach(dayObj => {
+                const sec = document.createElement('div');
+                sec.className = `day-section${dayObj.day === activeDay ? ' active' : ''}`;
+                sec.id = `daySection-${dayObj.day}`;
+                sec.setAttribute('data-date', dayObj.date);
+                sec.setAttribute('data-weather-loc', dayObj.weatherLoc);
+
+                const timelineHtml = dayObj.entries.map(entry => {
+                    if (entry.kind === 'transit') {
+                        return `<div class="transit-time-block">${entry.html}</div>`;
+                    }
+                    const isDone = localStorage.getItem(`tokyo_status-${entry.id}`) === 'true';
+                    const bookingHtml = entry.bookingCode
+                        ? `<div><span class="booking-pill" onclick="copyBooking('${escapeHtmlAttr(entry.bookingCode)}')"><i class="fas fa-ticket-alt"></i> 預約編號：<code>${escapeHtmlAttr(entry.bookingCode)}</code> <i class="far fa-copy ms-1"></i></span></div>`
+                        : '';
+                    const alertHtml = entry.alertInnerHtml
+                        ? `<div class="alert-block">${entry.alertInnerHtml}</div>`
+                        : '';
+                    const mapBtnHtml = entry.mapQuery
+                        ? buildMapAnchorHtml(entry.mapQuery, entry.mapLabel, 'btn-map', '<i class="fas fa-map-marker-alt"></i> ')
+                        : '';
+
+                    return `
+                        <div class="timeline-item${isDone ? ' completed' : ''}" id="item-${escapeHtmlAttr(entry.id)}">
+                            <div class="timeline-badge"></div>
+                            <div class="card-custom">
+                                <span class="time-tag">${entry.timeHtml}</span>
+                                <h3 class="card-title">${entry.titleHtml}</h3>
+                                ${bookingHtml}
+                                <p class="card-desc">${entry.descHtml}</p>
+                                ${alertHtml}
+                                <div class="card-actions">
+                                    ${mapBtnHtml}
+                                    <button class="btn-check${isDone ? ' done' : ''}" onclick="toggleComplete('${escapeHtmlAttr(entry.id)}')"><i class="fas fa-check"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                sec.innerHTML = `
+                    <div class="day-title-box">
+                        <div class="day-title-header">
+                            <h2>${dayObj.heading}</h2>
+                            <div class="weather-box">
+                                <div class="weather-badge-row">
+                                    <span class="weather-cond-tag" id="weather-cond-${dayObj.date}">晴</span>
+                                    <div class="weather-badge" id="weather-${dayObj.date}"><i class="fas fa-sun"></i> 8°C - 14°C</div>
+                                </div>
+                                <span class="weather-note" id="weather-note-${dayObj.date}">東京 · Open-Meteo</span>
+                            </div>
+                        </div>
+                        <p>${dayObj.summary}</p>
+                    </div>
+                    <div class="timeline">${timelineHtml}</div>
+                `;
+                hydrateDynamicMapBadges(sec);
+                frag.appendChild(sec);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(frag);
+        }
+
+
+        const OFFLINE_PENDING_SYNC_KEY = 'tokyo_v4_offline_pending_sync';
+
+        function isBrowserOffline() {
+            return typeof navigator !== 'undefined' && navigator.onLine === false;
+        }
+
+        function setOfflinePendingSync(flag) {
+            try {
+                if (flag) {
+                    localStorage.setItem(OFFLINE_PENDING_SYNC_KEY, 'true');
+                } else {
+                    localStorage.removeItem(OFFLINE_PENDING_SYNC_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function hasOfflinePendingSync() {
+            try {
+                return localStorage.getItem(OFFLINE_PENDING_SYNC_KEY) === 'true';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function syncOfflineStatusUI() {
+            const offline = isBrowserOffline();
+            const hintEl = document.getElementById('cloudSyncHintText');
+            if (offline) {
+                updateCloudSyncBadge('離線模式（已存本機）', 'secondary');
+                if (hintEl) {
+                    hintEl.textContent = '目前處於離線狀態，行程勾選與記帳變更會先安全保存在本機，恢復網路後可再同步至 Google Sheet。';
+                }
+            } else if (hasOfflinePendingSync() && getGasSyncUrl()) {
+                updateCloudSyncBadge('有待同步變更', 'syncing');
+                if (hintEl) {
+                    hintEl.textContent = '已偵測到離線期間的本機變更，正在為你補傳至 Google Sheet...';
+                }
+            }
+        }
+
+        function checkIconFontFallback() {
+            try {
+                const probe = document.createElement('i');
+                probe.className = 'fas fa-bed';
+                probe.style.position = 'absolute';
+                probe.style.left = '-9999px';
+                probe.style.visibility = 'hidden';
+                document.body.appendChild(probe);
+                const fontFamily = window.getComputedStyle(probe).getPropertyValue('font-family') || '';
+                document.body.removeChild(probe);
+                if (!/font awesome/i.test(fontFamily)) {
+                    const hotelIcon = document.getElementById('hotelHomeIcon');
+                    if (hotelIcon && !hotelIcon.dataset.svgFallback) {
+                        hotelIcon.dataset.svgFallback = '1';
+                        hotelIcon.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;" aria-hidden="true"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>';
+                    }
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener('offline', () => {
+            syncOfflineStatusUI();
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = '<i class="fas fa-wifi text-secondary me-1"></i> 目前離線：已切換為本機儲存模式';
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2200);
+            }
+        });
+
+        window.addEventListener('online', () => {
+            checkIconFontFallback();
+            fetchRealtimeWeather();
+            if (hasOfflinePendingSync() && getGasSyncUrl() && isCloudAutoSyncEnabled()) {
+                enqueueCloudSync({ silent: true, mergeBeforePush: true });
+            } else {
+                syncOfflineStatusUI();
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             refreshAllMapLinks();
+            syncHotelHomeButton();
             syncDayNavTop();
+            checkIconFontFallback();
+            syncOfflineStatusUI();
             document.querySelectorAll('.timeline-item').forEach(item => {
                 const id = item.id.replace('item-', '');
                 if (localStorage.getItem(`tokyo_status-${id}`) === 'true') {
@@ -4841,6 +4911,7 @@
                 updateCloudSyncBadge('已設定網址', 'secondary');
             }
 
+            renderItineraryFromData();
             fetchRealtimeWeather();
 
             (async function initExpensesPullFirst() {
