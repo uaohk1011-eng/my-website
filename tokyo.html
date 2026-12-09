@@ -2820,8 +2820,16 @@
                 }
 
                 const isManualPull = Boolean(options && options.forcePull);
-                const localTombMap = getTombstoneMap();
-                const cloudTombMap = normalizeTombstonesFromCloud(data.deletedTombstones || data.tombstones || []);
+                const normalizedCloudPreview = normalizeImportedExpenseList(data.expenses || []);
+                const cloudIdsSet = new Set(normalizedCloudPreview.map(x => String(x.id)));
+                let localTombMap = getTombstoneMap();
+                let cloudTombMap = normalizeTombstonesFromCloud(data.deletedTombstones || data.tombstones || []);
+                if (isManualPull && cloudIdsSet.size > 0) {
+                    for (const cid of cloudIdsSet) {
+                        localTombMap.delete(cid);
+                        cloudTombMap.delete(cid);
+                    }
+                }
                 const combinedTombMap = combineTombstoneMaps(localTombMap, cloudTombMap);
                 persistTombstoneMap(combinedTombMap);
 
@@ -3029,7 +3037,8 @@
                             .map(item => String(item.id))
                             .filter(id => !finalIdSet.has(id));
                         if (removedIds.length > 0) {
-                            markExpensesDeleted(removedIds);
+                            unmarkExpensesDeleted(removedIds);
+                            clearPendingEditedIds(removedIds);
                         }
                     }
 
@@ -3452,11 +3461,10 @@
             const tomb = tombstoneMap.get(String(item.id).trim());
             if (!tomb) return false;
             const itemTs = parseIsoTs(item.updatedAt);
-            if (!Number.isNaN(itemTs)) {
-                // 若項目在刪除時間戳之後被明確重新修改，則以較新的修改為準；否則視為已刪除
-                return itemTs <= tomb.deletedAtTs;
+            if (Number.isNaN(itemTs)) {
+                return false;
             }
-            return true;
+            return itemTs <= tomb.deletedAtTs;
         }
 
         function mergeExpensesLists(localList, cloudList, preferredIds = null, deletedIds = null, tombstoneMapArg = null) {
