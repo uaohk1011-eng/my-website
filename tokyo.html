@@ -152,6 +152,55 @@
             color: var(--accent-blue);
         }
 
+
+        .map-pref-chip {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 10px;
+            min-height: 30px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+        .map-pref-chip:hover,
+        .map-pref-chip:active {
+            background: rgba(255, 255, 255, 0.24);
+            transform: translateY(-1px);
+        }
+        .map-pref-chip.is-apple {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0F172A;
+            border-color: rgba(255, 255, 255, 0.92);
+        }
+        :root[data-theme="dark"] .map-pref-chip {
+            background: rgba(255, 255, 255, 0.14);
+            color: #F8FAFC;
+            border-color: rgba(148, 163, 184, 0.32);
+        }
+        :root[data-theme="dark"] .map-pref-chip.is-apple {
+            background: #E2E8F0;
+            color: #0F172A;
+            border-color: #E2E8F0;
+        }
+        @media (max-width: 600px) {
+            .map-pref-chip {
+                padding: 5px 9px;
+                min-height: 28px;
+                font-size: 0.72rem;
+            }
+        }
+
         .day-btn.active {
             background: linear-gradient(135deg, #2563EB, #1D4ED8);
             color: #FFFFFF;
@@ -705,6 +754,21 @@
             white-space: nowrap;
             margin-right: 2px;
         }
+        .expense-amount-stack {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.18;
+            margin-right: 2px;
+        }
+        .expense-amount-hkd {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            white-space: nowrap;
+            margin-top: 1px;
+        }
+
 
         .expense-edit-panel {
             margin-top: 10px;
@@ -795,6 +859,70 @@
             border-color: var(--accent-blue);
             color: var(--accent-blue-deep);
             box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+        }
+
+        .overview-mode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .overview-segmented {
+            display: inline-grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            background-color: #E2E8F0;
+            padding: 3px;
+            border-radius: 999px;
+            border: 1px solid var(--line-hairline);
+            gap: 2px;
+        }
+
+        .overview-seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--ink-secondary);
+            font-size: 0.83rem;
+            font-weight: 600;
+            padding: 5px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .overview-seg-btn:hover {
+            color: var(--ink-primary);
+        }
+
+        .overview-seg-btn.active {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32);
+        }
+
+        .overview-member-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .overview-member-select {
+            border: 1px solid #93C5FD;
+            background-color: #FFFFFF;
+            color: var(--accent-blue-deep);
+            font-size: 0.83rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .overview-member-select:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
         }
 
         .type-toggle-group {
@@ -1532,6 +1660,38 @@
         :root[data-theme="dark"] .input-group-text,
         :root[data-theme="dark"] .inline-input,
         :root[data-theme="dark"] .inline-select,
+        :root[data-theme="dark"] .overview-segmented {
+            background-color: #0F172A !important;
+            color: var(--ink-primary) !important;
+            border-color: #475569 !important;
+        }
+
+        :root[data-theme="dark"] .form-select option,
+        :root[data-theme="dark"] .inline-select option,
+        :root[data-theme="dark"] .overview-member-select option {
+            background-color: #0F172A;
+            color: #F8FAFC;
+        }
+
+        :root[data-theme="dark"] .overview-seg-btn {
+            color: var(--ink-muted);
+        }
+
+        :root[data-theme="dark"] .overview-seg-btn:hover {
+            color: var(--ink-primary);
+        }
+
+        :root[data-theme="dark"] .overview-seg-btn.active {
+            background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
+            color: #FFFFFF !important;
+        }
+
+        :root[data-theme="dark"] .overview-member-select {
+            background-color: #0F172A !important;
+            color: #93C5FD !important;
+            border-color: #3B82F6 !important;
+        }
+
         :root[data-theme="dark"] .category-toggle-btn,
         :root[data-theme="dark"] .type-toggle-btn,
         :root[data-theme="dark"] .split-member-btn,
@@ -1543,7 +1703,8 @@
 
         :root[data-theme="dark"] .form-control::placeholder,
         :root[data-theme="dark"] .inline-input::placeholder {
-            color: var(--ink-muted);
+            color: #94A3B8;
+            opacity: 1;
         }
 
         :root[data-theme="dark"] .category-toggle-btn.active,
@@ -1570,6 +1731,9 @@
 
         :root[data-theme="dark"] .expense-amount-main {
             color: #93C5FD;
+        }
+        :root[data-theme="dark"] .expense-amount-hkd {
+            color: var(--ink-muted);
         }
 
         :root[data-theme="dark"] .transfer-callout {
@@ -1633,6 +1797,82 @@
             border: 1px solid #475569 !important;
         }
 
+        
+        /* 2x2 工具按鈕網格 */
+        .expense-action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .expense-grid-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 10px;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        /* 開支明細流水帳：單行 3 篩選器 */
+        .ledger-filter-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            width: 100%;
+        }
+        .ledger-filter-select {
+            width: 100% !important;
+            min-width: 0;
+            font-size: 0.78rem;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            padding-left: 8px;
+            padding-right: 22px;
+            text-overflow: ellipsis;
+        }
+
+        /* 最終轉帳：精簡條列＋小膠囊金額 */
+        .transfer-callout-slim {
+            padding: 10px 12px;
+            margin-top: 10px;
+        }
+        .transfer-callout-slim .transfer-callout-title {
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+        .transfer-slim-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .transfer-slim-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 2px;
+            border-bottom: 1px dashed rgba(146, 64, 14, 0.25);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .transfer-slim-row:last-child {
+            border-bottom: none;
+            padding-bottom: 2px;
+        }
+        .transfer-slim-route {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+        .transfer-amount-pill-sm {
+            padding: 2px 9px;
+            font-size: 0.82rem;
+        }
+        :root[data-theme="dark"] .transfer-slim-row {
+            border-bottom-color: rgba(253, 230, 138, 0.22);
+        }
+
         </style>
 </head>
 <body>
@@ -1644,10 +1884,20 @@
             <div class="header-text">
                 <h1>東京6日遊</h1>
             </div>
-            <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" onclick="toggleDarkMode()">
-                <i class="fas fa-moon" id="themeToggleIcon"></i>
-                <span id="themeToggleLabel">深夜模式</span>
-            </button>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" id="hotelHomeBtn" class="map-pref-chip" onclick="navigateToDayHotel()" title="導航回當晚入住酒店">
+                    <i class="fas fa-bed" id="hotelHomeIcon"></i>
+                    <span id="hotelHomeLabel">酒店</span>
+                </button>
+                <button type="button" id="mapPrefBtn" class="map-pref-chip" onclick="toggleMapProvider()" title="切換預設導航地圖（Android 自動使用 Google 地圖）">
+                    <i class="fas fa-map-marked-alt" id="mapPrefIcon"></i>
+                    <span id="mapPrefLabel">地圖：Google</span>
+                </button>
+                <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon" id="themeToggleIcon"></i>
+                    <span id="themeToggleLabel">深夜模式</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -1662,470 +1912,18 @@
             <button class="day-btn" onclick="switchDay(6)">Day 6</button>
         </div>
         
-        <div class="container-custom">
-            <!-- Day 1 區塊 -->
-            <div class="day-section active" id="daySection-1" data-date="2026-12-03" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 1 | 3/12 (四)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-03">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-03"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-03">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>抵達東京成田 ➔ 池袋西口入住 & 商圈逛街</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-1-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:00 起飛 ➔ 預計 15:25 抵達</span>
-                            <h3 class="card-title">香港國際機場 (HKG) ✈️ 東京成田機場 (NRT) (HB2326)</h3>
-                            <p class="card-desc">搭乘<b>大灣區航空 HB2326 班機</b>（表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）：10:00 香港起飛（於香港國際機場 <b>T2</b> 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（<b>第二航廈 T2</b>）。抵達後辦理入境審查、海關申報與領取行李。</p>
-                            
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-exclamation-triangle"></i> 重點提醒</div>
-                                <ul class="alert-list">
-                                    <li><b>入境與交通卡：</b>備妥 <span class="kw-hi">Visit Japan Web</span> QR Code；iPhone 加入 <span class="kw-hi">Suica / PASMO</span>。</li>
-                                    <li><b>提前劃位：</b>今日於日暮里順便劃好 <span class="kw-hi">8/12 回程 Skyliner</span>（3 人連座）。</li>
-                                    <li><b>Day 6 回程建議：</b>HB2327 <span class="kw-hi">16:05 起飛</span>，建議搭 <span class="kw-hi">12:30–13:00</span> 日暮里發車的 Skyliner。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Narita+International+Airport" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 成田機場導航</a>
-                                <button class="btn-check" onclick="toggleComplete('1-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>成田機場至池袋交通路線與預計時間（總車程約 55–65 分鐘）：</b><br>
-                        由 <a class="mrt-badge" href="https://maps.google.com/?q=Narita+Airport+Station" target="_blank"><i class="fas fa-train"></i> 成田機場站</a> 搭乘 <b>京成 Skyliner</b>（最快約 36–41 分鐘）➔ 至 <a class="mrt-badge" href="https://maps.google.com/?q=Nippori+Station" target="_blank"><i class="fas fa-subway"></i> 日暮里站</a> 轉乘 JR 山手線（約 15 分鐘）➔ 於 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 往西口方向移動，拖行李建議優先找<b>有電梯的出口（如地下通道 C1、C9 附近電梯或西口無階梯／電梯路線）</b>，少走樓梯。
-                    </div>
-
-                    <div class="timeline-item" id="item-1-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 下午抵達後</span>
-                            <h3 class="card-title">入住：Eisei Stay Ikebukuro Nishi</h3>
-                            <p class="card-desc">
-                                地址：東京都豐島區池袋 2-12-10。<br>
-                                由 <a class="mrt-badge" href="https://maps.google.com/?q=池袋駅+西口" target="_blank"><i class="fas fa-subway"></i> 池袋站西口</a> 步行前往（約 5–10 分鐘）。<b>出口與行李提醒：</b> 池袋站西側地下通道出口較多（如 C1 附近有升降機／電梯、C6 步行距離近但需留意階梯），拖大型行李建議先搭站內電梯上地面或走有電梯的 C1／C9 方向再步行往飯店，避免扛行李爬樓梯。
-                            </p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=EISEI+STAY+Ikebukuro+Nishi+東京都豊島区池袋2-12-10" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Eisei Stay 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('1-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-1-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 傍晚 - 晚上</span>
-                            <h3 class="card-title">西一番街（池袋西口）晚餐 & 自由探索</h3>
-                            <p class="card-desc">前往池袋西口一帶的<b>西一番街</b>享用第一晚東京美食與逛街，順道採買冬日保暖衣物或藥妝。</p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=西一番街+東京都豊島区" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 西一番街地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('1-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 2 區塊 -->
-            <div class="day-section" id="daySection-2" data-date="2026-12-04" data-weather-loc="fujiq">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 2 | 4/12 (五)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-04">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-04"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-04">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>新宿高速巴士 ➔ 富士急樂園一日狂歡</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-2-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 08:45 - 09:40</span>
-                            <h3 class="card-title">池袋出發 ➔ 抵達「Busta 新宿」高速巴士總站</h3>
-                            <p class="card-desc">
-                                由 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b> 至 <a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿站</a>（車程約 6 分鐘），抵達後<b>建議走「新南改札」(New South Gate)</b>，步行前往 4 樓 <a class="mrt-badge" href="https://maps.google.com/?q=Busta+Shinjuku" target="_blank"><i class="fas fa-bus"></i> Busta 新宿</a>（步行約 3–5 分鐘）。
-                            </p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Busta+Shinjuku" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Busta 新宿導航</a>
-                                <button class="btn-check" onclick="toggleComplete('2-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-2-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 09:55 - 11:35</span>
-                            <h3 class="card-title">搭乘 09:55 高速巴士 ➔ 富士急樂園</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('3374345')">
-                                    <i class="fas fa-ticket-alt"></i> 巴士預約編號：<code>3374345</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">搭乘中央高速巴士前往富士急樂園（<b>總車程約 1 小時 40 分鐘</b>）。</p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Fuji-Q+Highland" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 富士急樂園導航</a>
-                                <button class="btn-check" onclick="toggleComplete('2-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-2-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 11:40 - 17:00</span>
-                            <h3 class="card-title">富士急樂園全日暢玩 & 富士山景打卡</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('3374409')">
-                                    <i class="fas fa-ticket-alt"></i> 門票預約編號：<code>3374409</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">挑戰四大過山車與富士山美景打卡。</p>
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-snowflake"></i> 重點提醒</div>
-                                <ul class="alert-list">
-                                    <li><b>氣溫與日落：</b>山區風大偏冷，<span class="kw-hi">約 16:30 天黑</span>，白天先拍富士山並做好保暖。</li>
-                                    <li><b>回程巴士：</b><span class="kw-hi">17:25</span> 開車，建議 <span class="kw-hi">提前 10–15 分鐘</span> 到站排隊。</li>
-                                </ul>
-                            </div>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Fuji-Q+Highland" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 樂園園區地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('2-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-2-3">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 17:25 - 19:15</span>
-                            <h3 class="card-title">搭乘 17:25 回程巴士返回新宿</h3>
-                            <p class="card-desc">
-                                搭乘 17:25 班次高速巴士返回新宿（<b>車程約 1 小時 50 分鐘</b>）。抵達 Busta 新宿後，於 <a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿站</a> 搭乘 <b>JR 山手線（外回：往池袋・上野方向）</b> 返回 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a>（車程約 6 分鐘）。
-                            </p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=富士急ハイランド+高速バスのりば" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 富士急巴士站導航</a>
-                                <button class="btn-check" onclick="toggleComplete('2-3')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 3 區塊 -->
-            <div class="day-section" id="daySection-3" data-date="2026-12-05" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 3 | 5/12 (六)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-05">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-05"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-05">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>白天自由活動 ➔ 晚上六本木 Angel 63 歌舞秀</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-3-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 18:30</span>
-                            <h3 class="card-title">白天自由行程（原宿 / 表參道 / 六本木）</h3>
-                            <p class="card-desc">逛街購物與欣賞冬季聖誕點燈。</p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Roppongi+Hills" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 六本木導航</a>
-                                <button class="btn-check" onclick="toggleComplete('3-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>前往六本木交通與預計時間（供參考）：</b><br>
-                        <b>原有路線（新宿轉乘都營大江戶線，約 25–30 分鐘）：</b> 由 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘地鐵至新宿轉 <b>都營大江戶線（往六本木・大門方向）</b> 至 <a class="mrt-badge" href="https://maps.google.com/?q=Roppongi+Station" target="_blank"><i class="fas fa-subway"></i> 六本木站</a>；<b>出口提醒：</b> 視搭乘路線（日比谷線／都營大江戶線）往六本木站 3 號、7 號或鄰近地面出口出站，晚上進出請留意站內指標並結伴同行，出站後<b>步行約 5–8 分鐘</b>抵達會場。<br>
-                        <hr class="my-2 border-secondary-subtle">
-                        <b>建議路線 2（副都心線轉日比谷線／步行少走新宿大站轉乘，約 25–35 分鐘）：</b> 由 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>東京 Metro 副都心線</b> 至 <a class="mrt-badge" href="https://maps.google.com/?q=Higashi-Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 東新宿站</a> 或 <a class="mrt-badge" href="https://maps.google.com/?q=Naka-meguro+Station" target="_blank"><i class="fas fa-subway"></i> 中目黑方向銜接日比谷線</a>（亦可搭副都心線至 <a class="mrt-badge" href="https://maps.google.com/?q=Shibuya+Station" target="_blank"><i class="fas fa-subway"></i> 澀谷站</a> 轉乘／視當下即時路線規劃選擇少走站內通道的轉乘站）前往 <a class="mrt-badge" href="https://maps.google.com/?q=Roppongi+Station" target="_blank"><i class="fas fa-subway"></i> 六本木站</a>，出站後步行約 5–8 分鐘抵達會場。
-                    </div>
-
-                    <div class="timeline-item" id="item-3-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 22:00 開演 (21:30入場)</span>
-                            <h3 class="card-title">六本木 Angel 63 表演</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('376420')">
-                                    <i class="fas fa-ticket-alt"></i> 預約編號：<code>376420</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">抵達六本木 Angel 63 欣賞表演（<b>請隨身攜帶護照正本</b>）。</p>
-
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-taxi"></i> 重點提醒：必帶護照正本 & 搭車地址</div>
-                                <ul class="alert-list">
-                                    <li><b>入場必備：</b><span class="kw-hi">護照正本</span>（入場查驗）。</li>
-                                    <li><b>晚間回程 Taxi 出示司機：</b></li>
-                                </ul>
-                                <div class="alert-address-box">Eisei Stay Ikebukuro Nishi<br>東京都豊島区池袋2-12-10</div>
-                            </div>
-
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Angel+63+六本木+東京都港区" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Angel 63 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('3-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 4 區塊 -->
-            <div class="day-section" id="daySection-4" data-date="2026-12-06" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 4 | 6/12 (日)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-06">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-06"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-06">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>東京市區自由探索 & 冬日溫泉放鬆 (選擇 A / 選擇 B)</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-4-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 16:00</span>
-                            <h3 class="card-title">白天自由活動（淺草 / 銀座 / 秋葉原購物探索）</h3>
-                            <p class="card-desc">彈性安排東京市區逛街、美食與購物行程（市區地鐵單程約 15–30 分鐘），下午或傍晚視體力與喜好二選一前往泡湯放鬆。</p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Ginza+Tokyo" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 銀座商圈地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('4-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-4-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="fas fa-hot-tub"></i> 下午 / 傍晚溫泉二選一（選擇 A）</span>
-                            <h3 class="card-title">選擇 A：豐島園 庭之湯 (Niwa no Yu) — 靜謐日式庭園泡湯</h3>
-                            <p class="card-desc">
-                                <b>特色亮點：</b> 位於練馬區，主打靜謐日式庭園景觀露天風呂、地下 1,445 公尺天然溫泉及泳裝共用 Bade 區（可加購岩盤浴），適合想純粹遠離人潮、安靜舒緩前兩天疲勞。<br>
-                                <b>交通路線（全程約 27 分鐘）：</b> 由 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>西武池袋線</b> 轉 <b>西武豐島線</b> 至 <a class="mrt-badge" href="https://maps.google.com/?q=豊島園駅" target="_blank"><i class="fas fa-train"></i> 豐島園站</a>，往「庭之湯／向山庭園」方向出站，步行約 3 分鐘即達。<br>
-                                <b>營業時間與票價參考：</b> 10:00–23:00（最終入場 22:00）；週日一般入館 3,300 日圓（18:00 後 2,400 日圓），岩盤浴另加 800 日圓。
-                            </p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Niwa+no+Yu+Toshimaen+Tokyo" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 豐島園 庭之湯導航</a>
-                                <button class="btn-check" onclick="toggleComplete('4-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-4-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="fas fa-hot-tub"></i> 下午 / 傍晚溫泉二選一（選擇 B）</span>
-                            <h3 class="card-title">選擇 B：東京巨蛋 Spa LaQua — 都會高空景觀與購物美食一次滿足</h3>
-                            <p class="card-desc">
-                                <b>特色亮點：</b> 位於東京巨蛋城 LaQua 大樓 6F，車程最快且周邊機能極強！擁有地下 1,700 公尺天然溫泉、多款桑拿與南國風情 Healing Bade（岩盤浴），泡完可直接於巨蛋城逛街、享用晚餐。<br>
-                                <b>交通路線（全程約 12 分鐘）：</b> 由 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>東京 Metro 丸之內線</b> 至 <a class="mrt-badge" href="https://maps.google.com/?q=後楽園駅+東京ドームシティ" target="_blank"><i class="fas fa-subway"></i> 後樂園站</a>，往「東京巨蛋城／LaQua（2 號出口或商場連通方向）」出站，步行約 5 分鐘即達（亦可由春日站／水道橋站步行前往）。<br>
-                                <b>營業時間與票價參考：</b> 11:00–翌 09:00（18 歲以上利用）；週日入館約 3,500–4,700 日圓起（19:00 後夜間票折 1,000 日圓），岩盤浴另計。
-                            </p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Spa+LaQua+Tokyo+Dome+City" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 水療中心 LaQua 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('4-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 5 區塊 -->
-            <div class="day-section" id="daySection-5" data-date="2026-12-07" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 5 | 7/12 (一)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-07">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-07"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-07">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>澀谷 30週年生化危機展 ➔ 新宿 Ushigoro S. 燒肉</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-5-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 15:00</span>
-                            <h3 class="card-title">白天自由活動 & 澀谷商圈逛街</h3>
-                            <p class="card-desc">下午前往澀谷逛街（SHIBUYA SKY、PARCO 等），準備前往展覽。</p>
-                            
-                            <!-- 新增醒目 Check-in 提醒 -->
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-bell"></i> 航班 Check-in 提醒</div>
-                                <ul class="alert-list">
-                                    <li><b>HB2327 網上登機：</b><span class="kw-hi">今日 16:05 開放</span>，建議今晚完成選位並<span class="kw-hi">截圖登機證</span>。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions mt-3">
-                                <a href="https://maps.google.com/?q=Shibuya+Station" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 澀谷地圖</a>
-                                <button class="btn-check" onclick="toggleComplete('5-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>池袋前往澀谷交通與預計時間（總車程約 11 分鐘）：</b><br>
-                        由 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b>（約 11 分鐘）或搭乘 <b>東京 Metro 副都心線（往元町・中華街方向）</b> 直達 <a class="mrt-badge" href="https://maps.google.com/?q=Shibuya+Station" target="_blank"><i class="fas fa-subway"></i> 澀谷站</a>。
-                    </div>
-
-                    <div class="timeline-item" id="item-5-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 16:00 入場</span>
-                            <h3 class="card-title">THE WORLD OF BIOHAZARD 30周年展</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('855809675')">
-                                    <i class="fas fa-ticket-alt"></i> 預約編號：<code>855809675</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">
-                                <b>超清晰步行指引：</b><br>
-                                1. 從 <a class="mrt-badge" href="https://maps.google.com/?q=Shibuya+Station" target="_blank"><i class="fas fa-subway"></i> 澀谷站</a> 出站後，走<b>「八公口」(Hachiko Exit)</b>，穿過著名澀谷十字路口。<br>
-                                2. 沿著<b>井之頭通 (Inokashira Dori)</b> 往宇田川町方向直行（往唐吉訶德方向），<b>步行約 6–7 分鐘</b>。<br>
-                                3. 目標大樓：<b>澀谷 BEAM (Shibuya Beam)</b>，展覽位於大樓 <b>4樓 BEAM Gallery</b>。<br>
-                                地址：東京都澀谷區宇田川町31-2 澀谷 BEAM 4F。
-                            </p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=東京都渋谷区宇田川町31-2+渋谷BEAM" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 澀谷 BEAM 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('5-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="transit-time-block">
-                        <i class="fas fa-route me-1 text-primary"></i> <b>澀谷前往新宿燒肉餐廳交通與預計時間（總車程約 7–12 分鐘）：</b><br>
-                        由澀谷站搭乘 <b>東京 Metro 副都心線（往和光市方向）</b> 至 <a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank"><i class="fas fa-subway"></i> 新宿三丁目站</a>（車程約 5 分鐘，<b>建議走 E5 出口</b>），出站後<b>步行約 2 分鐘</b>即達大樓。
-                    </div>
-
-                    <div class="timeline-item" id="item-5-2">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 20:00 (已預訂)</span>
-                            <h3 class="card-title">晚餐：Ushigoro S. Shinjuku (うしごろエス 新宿店)</h3>
-                            <div>
-                                <span class="booking-pill" onclick="copyBooking('JZMGZD')">
-                                    <i class="fas fa-utensils"></i> 預約編號：<code>JZMGZD</code> <i class="far fa-copy ms-1"></i>
-                                </span>
-                            </div>
-                            <p class="card-desc">頂級全包廂和牛燒肉盛宴。<br>地址：東京都新宿区新宿3-17-10 HULIC & New SHINJUKU 11F。</p>
-
-                            <div class="alert-block mt-3">
-                                <div class="alert-block-title"><i class="fas fa-subway"></i> 回池袋路線重點</div>
-                                <ul class="alert-list">
-                                    <li><b>最快（約 5 分）：</b><a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank"><i class="fas fa-subway"></i> 新宿三丁目</a> 搭 <span class="kw-hi">副都心線</span> 直達 <a class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋</a>。</li>
-                                    <li><b>備案（約 6 分）：</b>步行至 <a class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿</a> 搭 <span class="kw-hi">JR 山手線（內回）</span> 回池袋。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=うしごろエス+新宿+東京都新宿区新宿3-17-10" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> Ushigoro S. 導航</a>
-                                <button class="btn-check" onclick="toggleComplete('5-2')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Day 6 區塊 -->
-            <div class="day-section" id="daySection-6" data-date="2026-12-08" data-weather-loc="tokyo">
-                <div class="day-title-box">
-                    <div class="day-title-header">
-                        <h2>DAY 6 | 8/12 (二)</h2>
-                        <div class="weather-box">
-                            <div class="weather-badge-row">
-                                <span class="weather-cond-tag" id="weather-cond-2026-12-08">晴</span>
-                                <div class="weather-badge" id="weather-2026-12-08"><i class="fas fa-sun"></i> 8°C - 14°C</div>
-                            </div>
-                            <span class="weather-note" id="weather-note-2026-12-08">東京 · Open-Meteo</span>
-                        </div>
-                    </div>
-                    <p>退房 ➔ JR + 京成 Skyliner 前往成田機場 ➔ 乘搭 HB2327 返港</p>
-                </div>
-                <div class="timeline">
-                    <div class="timeline-item" id="item-6-0">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 10:30 - 12:30</span>
-                            <h3 class="card-title">退房 ➔ 池袋搭 JR 山手線至日暮里轉京成 Skyliner 往成田機場</h3>
-                            <p class="card-desc">
-                                1. 從 Eisei Stay 步行至 <a class="mrt-badge" href="https://maps.google.com/?q=池袋駅" target="_blank"><i class="fas fa-subway"></i> 池袋站</a>（約 5–10 分鐘），由 <b>JR 剪票口（中央通路或西口方向）</b>進站，前往 <b>JR 山手線月台</b>搭內回列車（往田端・上野・日暮里方向）至 <a class="mrt-badge" href="https://maps.google.com/?q=日暮里駅" target="_blank"><i class="fas fa-subway"></i> 日暮里站</a>（車程約 15 分鐘）。<br>
-                                2. 於日暮里站依指標前往 <b>京成電鐵轉乘剪票口</b>，改搭全車指定席 <b>京成 Skyliner</b> 直達 <a class="mrt-badge" href="https://maps.google.com/?q=Narita+International+Airport" target="_blank"><i class="fas fa-plane"></i> 成田機場</a>（車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。
-                            </p>
-
-                            <div class="alert-block">
-                                <div class="alert-block-title"><i class="fas fa-ticket-alt"></i> Skyliner 搭乘重點</div>
-                                <ul class="alert-list">
-                                    <li><b>建議班次（預 13:00 到機場）：</b>搭乘 <span class="kw-hi">11:40–12:05</span> 左右由日暮里發車的 Skyliner（車程約 36–39 分鐘），可於 <span class="kw-hi">13:00 左右</span> 抵達成田機場。</li>
-                                    <li><b>全車指定席：</b>確認 <span class="kw-hi">3 人連座</span>，日暮里走 <span class="kw-hi">京成轉乘閘門</span>。</li>
-                                </ul>
-                            </div>
-
-                            <div class="card-actions mt-3">
-                                <a href="https://maps.google.com/?q=Narita+International+Airport" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 成田機場導航</a>
-                                <button class="btn-check" onclick="toggleComplete('6-0')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="timeline-item" id="item-6-1">
-                        <div class="timeline-badge"></div>
-                        <div class="card-custom">
-                            <span class="time-tag"><i class="far fa-clock"></i> 16:05 起飛 ➔ 預計 20:10 抵達香港</span>
-                            <h3 class="card-title">東京成田機場 (NRT) ✈️ 香港國際機場 (HKG) (HB2327)</h3>
-                            <p class="card-desc">搭乘<b>大灣區航空 HB2327 班機</b>（表定飛行約 5 小時 05 分鐘，JST 比 HKT 快 1 小時）：16:05 成田<b>第二航廈（T2）</b>起飛，預計香港時間 20:10 抵達香港國際機場（<b>一號客運大樓 T1</b>）。建議提前完成網上預辦登機並預留充足機場通關與登機時間，平安返港！</p>
-                            <div class="card-actions">
-                                <a href="https://maps.google.com/?q=Hong+Kong+International+Airport" target="_blank" class="btn-map"><i class="fas fa-map-marker-alt"></i> 香港國際機場</a>
-                                <button class="btn-check" onclick="toggleComplete('6-1')"><i class="fas fa-check"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div class="container-custom" id="itineraryContainer"></div>
     </div>
 
     <!-- 記帳與開支紀錄 Tab 區塊 -->
     <div id="tab-accounting" class="main-tab-content p-3 bootstrap-zone">
         <div class="container-custom">
-            
             <!-- 1. 匯率與分帳結算總覽面板 -->
             <div class="accounting-zone">
-                <div class="accounting-title"><i class="fas fa-calculator me-2"></i>即時匯率設定與最終分帳結算</div>
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <div class="accounting-title mb-0"><i class="fas fa-calculator me-2"></i>即時匯率設定與最終分帳結算</div>
+                    <span class="badge bg-secondary-subtle text-dark border flex-shrink-0" id="cloudSyncStatusBadge" style="font-size: 0.74rem;">未設定網址</span>
+                </div>
                 <div class="row g-2 align-items-center mb-3">
                     <div class="col-12">
                         <label class="form-label small text-muted mb-1">100 日圓 (JPY) 兌換港幣 (HKD) 匯率：</label>
@@ -2138,7 +1936,21 @@
                 </div>
 
                 <div class="p-3 bg-light rounded-3 border text-center mb-3">
-                    <div class="text-secondary mb-1" style="font-size: 0.9rem;">總開支折合 (HKD)</div>
+                    <div class="overview-mode-bar">
+                        <div class="overview-segmented" id="overviewModeToggle" role="group" aria-label="總覽檢視模式切換">
+                            <button type="button" class="overview-seg-btn active" data-mode="all" aria-pressed="true" onclick="setOverviewMode('all')">總開支</button>
+                            <button type="button" class="overview-seg-btn" data-mode="group" aria-pressed="false" onclick="setOverviewMode('group')">團體</button>
+                            <button type="button" class="overview-seg-btn" data-mode="personal" aria-pressed="false" onclick="setOverviewMode('personal')">個人</button>
+                        </div>
+                        <div class="overview-member-wrap" id="overviewMemberWrap" style="display: none;">
+                            <select id="overviewMemberSelect" class="overview-member-select" aria-label="選擇個人成員" onchange="setOverviewMember(this.value)">
+                                <option value="Kaho" selected>Kaho</option>
+                                <option value="Dicken">Dicken</option>
+                                <option value="Jason">Jason</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-secondary mb-1" id="overviewTotalLabel" style="font-size: 0.9rem;">總開支折合 (HKD)</div>
                     <div class="h3 fw-bold text-danger mb-0 num-tabular" id="grandTotalHKD">HKD $0.00</div>
                     <div class="text-secondary mt-2 d-flex flex-wrap justify-content-around gap-2 num-tabular" style="font-size: 0.9rem;">
                         <span>HKD 支出: <b id="subTotalHKD">$0.00</b></span>
@@ -2146,26 +1958,6 @@
                     </div>
                 </div>
 
-                <!-- 各人洗費總結與分帳結算區塊 (3人各自獨立摺疊) -->
-                <div id="settlementAccordionCard" class="card border-0 bg-white shadow-sm mb-3">
-                    <div class="card-body p-3">
-                        <h6 class="fw-bold text-dark mb-2 border-bottom pb-2"><i class="fas fa-users text-primary me-2"></i>3人分帳與轉帳結算總結 (Kaho / Dicken / Jason)</h6>
-                        <div id="settlementSummary" class="small text-muted"></div>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
-                    <button type="button" class="btn-subtle-sync" onclick="exportExpensesJson()">
-                        <i class="fas fa-code me-1"></i> 一鍵輸出 JSON
-                    </button>
-                    <button type="button" class="btn-subtle-sync" onclick="triggerImportExpensesJson()">
-                        <i class="fas fa-file-import me-1"></i> 匯入 JSON
-                    </button>
-                    <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportExpensesFile(event)">
-                    <button type="button" class="btn-subtle-sync" onclick="loadPresetExpenses(false)">
-                        <i class="fas fa-sync-alt me-1"></i> 重新載入／同步預設已付費用（含各人機票）
-                    </button>
-                </div>
             </div>
 
             <!-- 2. 新增消費表單 -->
@@ -2243,10 +2035,10 @@
 
             <!-- 3. 歷史消費流水帳 -->
             <div class="accounting-zone">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <div class="accounting-title mb-0"><i class="fas fa-list-ul me-2"></i>開支明細流水帳</div>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <select id="filterDaySelect" class="form-select form-select-sm w-auto fw-bold text-primary" onchange="onFilterChange()">
+                <div class="mb-2">
+                    <div class="accounting-title mb-2"><i class="fas fa-list-ul me-2"></i>開支明細流水帳</div>
+                    <div class="ledger-filter-row">
+                        <select id="filterDaySelect" class="form-select form-select-sm fw-bold text-primary ledger-filter-select" aria-label="篩選天數" onchange="onFilterChange()">
                             <option value="ALL">全部天數</option>
                             <option value="Day 1">Day 1</option>
                             <option value="Day 2">Day 2</option>
@@ -2255,11 +2047,16 @@
                             <option value="Day 5">Day 5</option>
                             <option value="Day 6">Day 6</option>
                         </select>
-                        <select id="filterPayerSelect" class="form-select form-select-sm w-auto fw-bold text-dark" onchange="onFilterChange()">
+                        <select id="filterPayerSelect" class="form-select form-select-sm fw-bold text-dark ledger-filter-select" aria-label="篩選付款人" onchange="onFilterChange()">
                             <option value="ALL">全部付款人</option>
                             <option value="Kaho">Kaho</option>
                             <option value="Dicken">Dicken</option>
                             <option value="Jason">Jason</option>
+                        </select>
+                        <select id="filterTypeSelect" class="form-select form-select-sm fw-bold text-dark ledger-filter-select" aria-label="篩選類型" onchange="onFilterChange()">
+                            <option value="ALL">全部類型</option>
+                            <option value="personal">個人消費</option>
+                            <option value="group">團體消費</option>
                         </select>
                     </div>
                 </div>
@@ -2272,6 +2069,65 @@
                     </button>
                 </div>
                 <div id="historyCardList" class="expense-list-container"></div>
+            </div>
+
+            <!-- 4. 分帳與轉帳結算 -->
+            <div class="accounting-zone">
+                <!-- 各人洗費總結與分帳結算區塊 (3人各自獨立摺疊) -->
+                <div id="settlementAccordionCard" class="card border-0 bg-white shadow-sm mb-0">
+                    <div class="card-body p-3">
+                        <h6 class="fw-bold text-dark mb-2 border-bottom pb-2"><i class="fas fa-users text-primary me-2"></i>分帳與轉帳</h6>
+                        <div id="settlementSummary" class="small text-muted"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 備份工具與 Google 雲端同步 -->
+            <div class="accounting-zone">
+                <div class="accounting-title"><i class="fas fa-tools me-2"></i>資料備份與雲端同步</div>
+                <div class="expense-action-grid">
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportExpensesJson()" title="複製並下載 JSON 備份檔">
+                        <i class="fas fa-code me-1"></i>匯出 JSON
+                    </button>
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="triggerImportExpensesJson()" title="匯入 JSON 並直接覆蓋 Google Sheet">
+                        <i class="fas fa-file-import me-1"></i>匯入 JSON
+                    </button>
+                    <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportExpensesFile(event)">
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreResetBackup()" title="還原清空前的本機備份">
+                        <i class="fas fa-history me-1"></i>還原備份
+                    </button>
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="loadPresetExpenses(false)" title="重新載入／同步預設已付費用（含各人機票）">
+                        <i class="fas fa-sync-alt me-1"></i>重新載入
+                    </button>
+                </div>
+            </div>
+
+                <!-- Google Sheets + GAS 雲端同步設定 -->
+                <div class="mt-3 text-start" id="cloudSyncPanel">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <span class="fw-bold small text-dark"><i class="fas fa-cloud text-primary me-1"></i>Google 雲端同步（Sheets + GAS）</span>
+                    </div>
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text">GAS 網址</span>
+                        <input type="url" id="gasSyncUrlInput" class="form-control" placeholder="貼上 Google Apps Script Web App 網址 (https://script.google.com/macros/s/.../exec)" onchange="saveGasSyncUrl(this.value)">
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="cloudAutoSyncSwitch" checked onchange="toggleCloudAutoSync(this.checked)">
+                            <label class="form-check-label small" for="cloudAutoSyncSwitch">增刪改時自動同步至 Google Sheet</label>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn-subtle-sync" onclick="manualPullFromGoogleSheet()">
+                                <i class="fas fa-cloud-download-alt me-1"></i>立即從雲端拉取
+                            </button>
+                            <button type="button" class="btn-subtle-sync" onclick="pushAllToGoogleSheet(false)">
+                                <i class="fas fa-cloud-upload-alt me-1"></i>整批覆蓋上傳
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-muted mt-1" id="cloudSyncHintText" style="font-size: 0.75rem;">
+                        填寫 GAS Web App 網址後，開啟「開支紀錄」或按「立即從雲端拉取」即可同步多人資料。
+                    </div>
             </div>
 
         </div>
@@ -2359,7 +2215,7 @@
                         <div class="fw-bold text-dark small">1. 便利店</div>
                         <div class="text-muted" style="font-size: 0.75rem;">Eisei Stay 周邊便利店</div>
                     </div>
-                    <a href="https://maps.app.goo.gl/qJeveztJ2JZmehmh7" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="EISEI STAY Ikebukuro Nishi 便利店 東京都豊島区池袋2-12-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/qJeveztJ2JZmehmh7" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
 
                 <div class="ticket-row">
@@ -2367,7 +2223,7 @@
                         <div class="fw-bold text-dark small">2. Donki</div>
                         <div class="text-muted" style="font-size: 0.75rem;">唐吉訶德周邊據點</div>
                     </div>
-                    <a href="https://maps.app.goo.gl/jiJK8z3y32oPXjAs6" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="ドン・キホーテ 池袋西口 東京都豊島区" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/jiJK8z3y32oPXjAs6" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
 
                 <div class="ticket-row">
@@ -2375,7 +2231,7 @@
                         <div class="fw-bold text-dark small">3. 超市</div>
                         <div class="text-muted" style="font-size: 0.75rem;">Eisei Stay 周邊超市</div>
                     </div>
-                    <a href="https://maps.app.goo.gl/2aWTzHVvPYoqKzhP8" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="EISEI STAY Ikebukuro Nishi 超市 東京都豊島区池袋2-12-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/2aWTzHVvPYoqKzhP8" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
 
                 <div class="ticket-row mb-0">
@@ -2383,7 +2239,7 @@
                         <div class="fw-bold text-dark small">4. 吸煙區</div>
                         <div class="text-muted" style="font-size: 0.75rem;">周邊吸煙區位置</div>
                     </div>
-                    <a href="https://maps.app.goo.gl/sSw9yvqzUwtfiwmw7" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="池袋西口 喫煙所 東京都豊島区" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/sSw9yvqzUwtfiwmw7" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
             </div>
 
@@ -2426,16 +2282,26 @@
             <span>重置狀態</span>
         </button>
     </div>
-
-    <!-- Bootstrap 5 JS Bundle -->
+<!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        const TRIP_CONFIG = {
+            tripId: 'tokyo_2026_12',
+            tripTitle: '東京6日遊',
+            periodLabel: '2026-12-03 to 2026-12-08',
+            baseCurrency: 'HKD',
+            foreignCurrency: 'JPY',
+            defaultRate100ToBase: 5.10,
+            exportFileName: 'tokyo-2026-expenses.json',
+            defaultGasWebAppUrl: 'https://script.google.com/macros/s/AKfycbyDdsg1zdJOUc1tp6Cvmmpg0QD5saRE_9FR3x0BDBjlXMHxJZjH8XdnRMFBItVnpJ4bZQ/exec'
+        };
+
         const WEATHER_LOCATIONS = {
             tokyo: { name: '東京', lat: 35.6895, lon: 139.6917 },
             fujiq: { name: '富士急', lat: 35.4871, lon: 138.7805 }
         };
-        const WEATHER_CACHE_KEY = 'tokyo_v8_openmeteo_cache';
+        const WEATHER_CACHE_KEY = 'tokyo_openmeteo_cache';
         const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000; // 30 分鐘快取
 
         function wmoToIconAndDesc(code) {
@@ -2619,10 +2485,19 @@
                 };
             });
 
+            let groupTotalHKD = 0, groupTotalJPY = 0;
+            enrichedItems.forEach(it => {
+                if (it.splitWith.length >= 2) {
+                    if (it.currency === 'HKD') groupTotalHKD += it.amount;
+                    else if (it.currency === 'JPY') groupTotalJPY += it.amount;
+                }
+            });
+            const groupGrandTotalHKD = Number((groupTotalHKD + groupTotalJPY * (rateJPY100 / 100)).toFixed(2));
+
             const grandTotalHKD = Number((totalHKD + totalJPY * (rateJPY100 / 100)).toFixed(2));
             const payload = {
-                trip: "東京6日遊",
-                period: "2026-12-03 to 2026-12-08",
+                trip: TRIP_CONFIG.tripTitle,
+                period: TRIP_CONFIG.periodLabel,
                 exportedAt: new Date().toISOString(),
                 exchangeRate: {
                     jpy100ToHKD: rateJPY100
@@ -2630,7 +2505,10 @@
                 summary: {
                     totalHKD: Number(totalHKD.toFixed(2)),
                     totalJPY: Math.round(totalJPY),
-                    grandTotalHKD: grandTotalHKD
+                    grandTotalHKD: grandTotalHKD,
+                    groupTotalHKD: Number(groupTotalHKD.toFixed(2)),
+                    groupTotalJPY: Math.round(groupTotalJPY),
+                    groupGrandTotalHKD: groupGrandTotalHKD
                 },
                 memberSettlement: members.map(m => ({
                     member: m,
@@ -2667,7 +2545,7 @@
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = "tokyo-2026-expenses.json";
+                a.download = TRIP_CONFIG.exportFileName;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -2678,6 +2556,223 @@
             toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已複製 JSON 並下載檔案！`;
             toast.style.display = 'block';
             setTimeout(() => { toast.style.display = 'none'; }, 2400);
+        }
+
+
+        
+        const GAS_URL_STORAGE_KEY = 'tokyo_gas_webapp_url';
+        const GAS_AUTO_SYNC_KEY = 'tokyo_gas_auto_sync';
+        let isApplyingCloudData = false;
+
+        function getGasSyncUrl() {
+            const input = document.getElementById('gasSyncUrlInput');
+            const val = (input ? input.value : (localStorage.getItem(GAS_URL_STORAGE_KEY) || '')).trim();
+            return val;
+        }
+
+        function updateCloudSyncBadge(text, type = 'secondary') {
+            const badge = document.getElementById('cloudSyncStatusBadge');
+            if (!badge) return;
+            badge.textContent = text;
+            badge.className = 'badge border';
+            if (type === 'success') {
+                badge.classList.add('bg-success-subtle', 'text-success-emphasis');
+            } else if (type === 'syncing') {
+                badge.classList.add('bg-primary-subtle', 'text-primary-emphasis');
+            } else if (type === 'error') {
+                badge.classList.add('bg-danger-subtle', 'text-danger-emphasis');
+            } else {
+                badge.classList.add('bg-secondary-subtle', 'text-dark');
+            }
+        }
+
+        function saveGasSyncUrl(val) {
+            const clean = String(val || '').trim();
+            localStorage.setItem(GAS_URL_STORAGE_KEY, clean);
+            if (!clean) {
+                updateCloudSyncBadge('未設定網址', 'secondary');
+            } else if (!clean.startsWith('https://script.google.com/macros/s/')) {
+                updateCloudSyncBadge('網址格式請確認', 'error');
+            } else {
+                updateCloudSyncBadge('已設定網址', 'secondary');
+                syncFromGoogleSheet(true);
+            }
+        }
+
+        function isCloudAutoSyncEnabled() {
+            const sw = document.getElementById('cloudAutoSyncSwitch');
+            if (sw) return Boolean(sw.checked);
+            const saved = localStorage.getItem(GAS_AUTO_SYNC_KEY);
+            return saved === null ? true : saved === 'true';
+        }
+
+        function toggleCloudAutoSync(enabled) {
+            localStorage.setItem(GAS_AUTO_SYNC_KEY, enabled ? 'true' : 'false');
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-cloud text-primary me-1"></i> 已${enabled ? '開啟' : '關閉'}自動同步至 Google Sheet`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 1800);
+            }
+        }
+
+        function normalizeImportedExpenseList(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            const validDays = new Set(dayMetaList.map(d => d.dayLabel));
+            const validPayers = new Set(['Kaho', 'Dicken', 'Jason']);
+            const sanitized = [];
+
+            rawList.forEach((row, idx) => {
+                if (!row || typeof row !== 'object') return;
+                const amt = parseFloat(row.amount);
+                if (isNaN(amt) || amt < 0) return;
+
+                const currency = row.currency === 'HKD' ? 'HKD' : 'JPY';
+                const dayLabel = validDays.has(row.dayLabel) ? row.dayLabel : 'Day 1';
+                const meta = dayMetaList.find(d => d.dayLabel === dayLabel);
+                const dateStr = (typeof row.date === 'string' && row.date.trim())
+                    ? row.date.trim()
+                    : (meta ? meta.date : '3/12');
+                const payer = validPayers.has(row.payer) ? row.payer : 'Kaho';
+                const expType = row.expType === 'personal' ? 'personal' : 'group';
+                const category = (typeof row.category === 'string' && row.category.trim())
+                    ? row.category.trim()
+                    : (DEFAULT_CATEGORIES[0] || '其他');
+                const name = (typeof row.name === 'string' && row.name.trim())
+                    ? row.name.trim()
+                    : category;
+                const id = (row.id !== undefined && row.id !== null && String(row.id).trim() !== '')
+                    ? String(row.id).trim()
+                    : `gas_${Date.now()}_${idx}`;
+
+                let splitList = null;
+                if (Array.isArray(row.splitWith)) {
+                    splitList = ALL_MEMBERS.filter(m => row.splitWith.includes(m));
+                } else if (typeof row.splitWith === 'string' && row.splitWith.trim()) {
+                    const parts = row.splitWith.split(/[,、/]+/).map(s => s.trim());
+                    splitList = ALL_MEMBERS.filter(m => parts.includes(m));
+                }
+                const finalSplit = (splitList && splitList.length > 0)
+                    ? splitList
+                    : (expType === 'personal' ? [payer] : [...ALL_MEMBERS]);
+
+                sanitized.push({
+                    id,
+                    date: dateStr,
+                    dayLabel,
+                    payer,
+                    category,
+                    expType: finalSplit.length === 1 ? 'personal' : 'group',
+                    splitWith: finalSplit,
+                    name,
+                    currency,
+                    amount: amt
+                });
+            });
+
+            return sanitized;
+        }
+
+        async function syncFromGoogleSheet(silent = false, options = {}) {
+            try { await cloudSyncQueue; } catch (e) {}
+            const url = getGasSyncUrl();
+            if (!url) {
+                if (!silent) alert('請先貼上 Google Apps Script Web App 網址。');
+                return { ok: false, count: 0, empty: true };
+            }
+            const forcePull = Boolean(options && options.forcePull);
+            if (isLocalClearedState() && !forcePull) {
+                const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateCloudSyncBadge(`本機已清空（略過自動拉取）`, 'secondary');
+                const hintEl = document.getElementById('cloudSyncHintText');
+                if (hintEl) {
+                    hintEl.textContent = `已保留本機清空狀態（不會自動被雲端拉回）；若要抓回雲端資料請按「立即從雲端拉取」，或按「整批覆蓋上傳」同步目前本機狀態（${nowTime}）。`;
+                }
+                return { ok: true, count: 0, empty: true, skippedLocalCleared: true };
+            }
+            updateCloudSyncBadge('雲端讀取中...', 'syncing');
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${sep}action=read&tripId=${encodeURIComponent(TRIP_CONFIG.tripId)}&_t=${Date.now()}`, { method: 'GET' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data || data.ok === false) {
+                    throw new Error((data && data.error) || 'GAS 回傳失敗');
+                }
+
+                if (isLocalClearedState()) {
+                    lastCloudPullTimestamp = Date.now();
+                    const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateCloudSyncBadge(`已同步 ${nowTime}（本機已清空）`, 'secondary');
+                    const hintEl = document.getElementById('cloudSyncHintText');
+                    if (hintEl) {
+                        hintEl.textContent = `目前處於本機清空保護狀態，未自動拉取雲端資料覆蓋本機；如需拉取請按「立即從雲端拉取」或「整批覆蓋上傳」（最後檢查：${nowTime}）。`;
+                    }
+                    return { ok: true, count: 0, empty: true, localCleared: true };
+                }
+
+                const deletedSet = getDeletedExpenseIds();
+                const pendingSet = getPendingEditedIds();
+                const rawCloudList = normalizeImportedExpenseList(data.expenses || []).filter(item => !deletedSet.has(String(item.id)));
+                const localList = getExpenses().filter(item => !deletedSet.has(String(item.id)));
+                const parsedList = pendingSet.size > 0
+                    ? mergeExpensesLists(localList, rawCloudList, pendingSet, deletedSet)
+                    : rawCloudList;
+
+                isApplyingCloudData = true;
+                try {
+                    if (data.rateJPY100 && parseFloat(data.rateJPY100) > 0) {
+                        const r = parseFloat(data.rateJPY100);
+                        document.getElementById('rateJPY100').value = r.toFixed(2);
+                        localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
+                    }
+                    if (parsedList.length > 0 || pendingSet.size > 0 || deletedSet.size > 0) {
+                        localStorage.setItem('tokyo_expenses_list', JSON.stringify(parsedList));
+                        updateCalculations(true);
+                    }
+                } finally {
+                    isApplyingCloudData = false;
+                }
+
+                lastCloudPullTimestamp = Date.now();
+                const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateCloudSyncBadge(`已同步 ${nowTime}`, 'success');
+                const hintEl = document.getElementById('cloudSyncHintText');
+                if (hintEl) {
+                    hintEl.textContent = parsedList.length > 0
+                        ? `已從 Google Sheet 載入 ${parsedList.length} 筆開支紀錄（最後同步：${nowTime}）。`
+                        : `Google Sheet 目前無資料（最後檢查：${nowTime}）。`;
+                }
+
+                if (!silent) {
+                    const toast = document.getElementById('copyToast');
+                    if (toast) {
+                        toast.innerHTML = `<i class="fas fa-cloud-download-alt text-success me-1"></i> 已從 Google Sheet 同步 ${parsedList.length} 筆資料！`;
+                        toast.style.display = 'block';
+                        setTimeout(() => { toast.style.display = 'none'; }, 2200);
+                    }
+                }
+                return { ok: true, count: parsedList.length, empty: parsedList.length === 0 };
+            } catch (err) {
+                console.error('從 Google Sheet 同步失敗:', err);
+                updateCloudSyncBadge('同步失敗', 'error');
+                if (!silent) {
+                    alert(`無法從 Google Sheet 讀取資料：${err.message || err}`);
+                }
+                return { ok: false, count: 0, empty: false, error: err };
+            }
+        }
+
+        async function pushAllToGoogleSheet(silent = true) {
+            if (!silent && isLocalClearedState()) {
+                const ok = confirm(
+                    '目前處於「本機已清空」狀態（本機 0 筆紀錄）。\n確定要用目前本機的空白狀態整批覆蓋 Google Sheet 嗎？'
+                );
+                if (!ok) return;
+            }
+            setLocalClearedState(false);
+            const allIds = new Set(getExpenses().map(item => String(item.id)));
+            return enqueueCloudSync({ silent: silent, mergeBeforePush: false, touchedIds: allIds });
         }
 
         function triggerImportExpensesJson() {
@@ -2716,7 +2811,7 @@
                         const meta = dayMetaList.find(d => d.dayLabel === dayLabel);
                         const dateStr = (typeof row.date === 'string' && /^\d{1,2}\/\d{1,2}$/.test(row.date))
                             ? row.date
-                            : (meta ? meta.date : '12-03');
+                            : (meta ? meta.date : '3/12');
                         const payer = validPayers.has(row.payer) ? row.payer : 'Kaho';
                         const expType = row.expType === 'personal' ? 'personal' : 'group';
                         const category = (typeof row.category === 'string' && row.category.trim())
@@ -2756,25 +2851,29 @@
 
                     const existing = getExpenses();
                     let finalList = sanitized;
-                    let modeMsg = `已取代並匯入 ${sanitized.length} 筆紀錄`;
+                    let modeMsg = `已匯入 ${sanitized.length} 筆紀錄並直接覆蓋 Google Sheet`;
 
-                    if (!mergeMode) { editingExpenseIds.clear(); }
+                    let mergeMode = false;
                     if (existing.length > 0) {
-                        const mergeMode = confirm(
+                        mergeMode = confirm(
                             `偵測到目前已有 ${existing.length} 筆開支紀錄，以及 ${sanitized.length} 筆可匯入項目。\n\n按「確定」＝ 合併（依 ID 去重，保留原有紀錄並加入新項目）\n按「取消」＝ 取代（以匯入檔案完全覆蓋現有紀錄）`
                         );
+                        if (!mergeMode) { editingExpenseIds.clear(); }
                         if (mergeMode) {
                             const mapById = new Map();
-                            existing.forEach(item => mapById.set(item.id, item));
+                            existing.forEach(item => mapById.set(String(item.id), item));
                             let addedCount = 0;
                             sanitized.forEach(item => {
-                                if (!mapById.has(item.id)) {
-                                    mapById.set(item.id, item);
+                                const key = String(item.id);
+                                if (!mapById.has(key)) {
+                                    mapById.set(key, item);
                                     addedCount++;
+                                } else {
+                                    mapById.set(key, item);
                                 }
                             });
                             finalList = Array.from(mapById.values());
-                            modeMsg = `已合併匯入 ${addedCount} 筆新紀錄（共 ${finalList.length} 筆）`;
+                            modeMsg = `已合併匯入 ${addedCount} 筆新紀錄（共 ${finalList.length} 筆）並直接覆蓋 Google Sheet`;
                         }
                     }
 
@@ -2784,8 +2883,35 @@
                         localStorage.setItem('tokyo_rate_jpy100', importedRate.toFixed(2));
                     }
 
-                    saveExpenses(finalList);
+                    const finalIds = finalList.map(item => String(item.id));
+                    const finalIdSet = new Set(finalIds);
+                    unmarkExpensesDeleted(finalIds);
+                    markExpensesEdited(finalIds);
+
+                    if (!mergeMode && existing.length > 0) {
+                        const removedIds = existing
+                            .map(item => String(item.id))
+                            .filter(id => !finalIdSet.has(id));
+                        if (removedIds.length > 0) {
+                            markExpensesDeleted(removedIds);
+                        }
+                    }
+
+                    isApplyingCloudData = true;
+                    try {
+                        localStorage.setItem('tokyo_expenses_list', JSON.stringify(finalList));
+                    } finally {
+                        isApplyingCloudData = false;
+                    }
                     updateCalculations(true);
+
+                    if (getGasSyncUrl()) {
+                        enqueueCloudSync({
+                            silent: true,
+                            mergeBeforePush: false,
+                            touchedIds: new Set(finalIds)
+                        });
+                    }
 
                     const toast = document.getElementById('copyToast');
                     toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> ${modeMsg}`;
@@ -2832,6 +2958,9 @@
                 document.getElementById('navBtn-accounting').classList.add('active');
                 syncDayToAccounting();
                 updateCalculations();
+                if (getGasSyncUrl() && (Date.now() - lastCloudPullTimestamp > TAB_PULL_COOLDOWN_MS)) {
+                    syncFromGoogleSheet(true);
+                }
             } else if (tabName === 'preparation') {
                 document.getElementById('tab-preparation').classList.add('active');
                 document.getElementById('navBtn-preparation').classList.add('active');
@@ -2918,7 +3047,7 @@
             let item = records.find(x => x.id === id);
             if (!item) return;
             item.category = target;
-            saveExpenses(records);
+            saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(true);
         }
 
@@ -2975,6 +3104,7 @@
             const targetSection = document.getElementById(`daySection-${dayNum}`);
             if (targetSection) targetSection.classList.add('active');
             localStorage.setItem('tokyo_selectedDay', dayNum);
+            syncHotelHomeButton(dayNum);
         }
 
         function toggleComplete(itemId) {
@@ -2993,8 +3123,308 @@
             return JSON.parse(localStorage.getItem('tokyo_expenses_list')) || [];
         }
 
-        function saveExpenses(data) {
+        let cloudSyncQueue = Promise.resolve();
+        const DELETED_IDS_STORAGE_KEY = 'tokyo_deleted_expense_ids';
+        const PENDING_EDITED_IDS_KEY = 'tokyo_pending_edited_ids';
+
+        function getPendingEditedIds() {
+            try {
+                const raw = localStorage.getItem(PENDING_EDITED_IDS_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(arr) ? arr.map(String) : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function markExpensesEdited(ids) {
+            const set = getPendingEditedIds();
+            (Array.isArray(ids) ? ids : [ids]).forEach(id => {
+                if (id !== undefined && id !== null && String(id).trim() !== '') {
+                    set.add(String(id).trim());
+                }
+            });
+            try {
+                localStorage.setItem(PENDING_EDITED_IDS_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+            return set;
+        }
+
+        function clearPendingEditedIds(ids) {
+            const set = getPendingEditedIds();
+            (Array.isArray(ids) ? ids : [ids]).forEach(id => {
+                if (id !== undefined && id !== null) {
+                    set.delete(String(id).trim());
+                }
+            });
+            try {
+                localStorage.setItem(PENDING_EDITED_IDS_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+            return set;
+        }
+
+        function getDeletedExpenseIds() {
+            try {
+                const raw = localStorage.getItem(DELETED_IDS_STORAGE_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(arr) ? arr.map(String) : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function markExpensesDeleted(ids) {
+            const set = getDeletedExpenseIds();
+            (Array.isArray(ids) ? ids : [ids]).forEach(id => {
+                if (id !== undefined && id !== null && String(id).trim() !== '') {
+                    set.add(String(id).trim());
+                }
+            });
+            try {
+                localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+            return set;
+        }
+
+        function unmarkExpensesDeleted(ids) {
+            const set = getDeletedExpenseIds();
+            (Array.isArray(ids) ? ids : [ids]).forEach(id => {
+                if (id !== undefined && id !== null) {
+                    set.delete(String(id).trim());
+                }
+            });
+            try {
+                localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+            return set;
+        }
+
+        function mergeExpensesLists(localList, cloudList, preferredIds = null, deletedIds = null) {
+            const deletedSet = deletedIds instanceof Set ? deletedIds : getDeletedExpenseIds();
+            const preferredSet = new Set([
+                ...(preferredIds ? Array.from(preferredIds).map(String) : []),
+                ...Array.from(getPendingEditedIds())
+            ]);
+            const localMap = new Map();
+            (Array.isArray(localList) ? localList : []).forEach(item => {
+                if (item && item.id !== undefined && item.id !== null) {
+                    localMap.set(String(item.id), item);
+                }
+            });
+
+            const cloudMap = new Map();
+            (Array.isArray(cloudList) ? cloudList : []).forEach(item => {
+                if (item && item.id !== undefined && item.id !== null) {
+                    cloudMap.set(String(item.id), item);
+                }
+            });
+
+            // Preserve ordering starting with localList, then append cloud-only items
+            const orderedIds = [];
+            const seen = new Set();
+            (Array.isArray(localList) ? localList : []).forEach(item => {
+                const id = String(item.id);
+                if (!seen.has(id)) {
+                    seen.add(id);
+                    orderedIds.push(id);
+                }
+            });
+            (Array.isArray(cloudList) ? cloudList : []).forEach(item => {
+                const id = String(item.id);
+                if (!seen.has(id)) {
+                    seen.add(id);
+                    orderedIds.push(id);
+                }
+            });
+
+            const merged = [];
+            orderedIds.forEach(id => {
+                if (deletedSet.has(id) && !preferredSet.has(id)) {
+                    return;
+                }
+                const inLocal = localMap.has(id);
+                const inCloud = cloudMap.has(id);
+                if (inLocal && inCloud) {
+                    if (preferredSet.has(id)) {
+                        merged.push(localMap.get(id));
+                    } else {
+                        // Prefer cloud version when both exist and not explicitly touched locally in this batch
+                        merged.push(cloudMap.get(id));
+                    }
+                } else if (inLocal) {
+                    merged.push(localMap.get(id));
+                } else if (inCloud) {
+                    merged.push(cloudMap.get(id));
+                }
+            });
+            return merged;
+        }
+
+        let pendingSyncDebounceTimer = null;
+        let pendingSyncBatch = {
+            silent: true,
+            mergeBeforePush: true,
+            touchedIds: new Set()
+        };
+        let lastCloudPullTimestamp = 0;
+        const TAB_PULL_COOLDOWN_MS = 20000;
+
+        function runQueuedCloudSyncTask(batch) {
+            const silent = batch.silent !== false;
+            const mergeBeforePush = batch.mergeBeforePush !== false;
+            const touchedIds = batch.touchedIds && batch.touchedIds.size > 0 ? new Set(batch.touchedIds) : null;
+
+            cloudSyncQueue = cloudSyncQueue.then(async () => {
+                if (isApplyingCloudData) return;
+                const url = getGasSyncUrl();
+                if (!url) {
+                    if (!silent) alert('請先貼上 Google Apps Script Web App 網址。');
+                    return;
+                }
+                updateCloudSyncBadge('同步比對中...', 'syncing');
+                try {
+                    let listToPush = getExpenses();
+                    if (mergeBeforePush) {
+                        const sep = url.includes('?') ? '&' : '?';
+                        const pullRes = await fetch(`${url}${sep}action=read&tripId=${encodeURIComponent(TRIP_CONFIG.tripId)}&_t=${Date.now()}`, { method: 'GET' });
+                        if (pullRes.ok) {
+                            const pullData = await pullRes.json();
+                            if (pullData && pullData.ok !== false && Array.isArray(pullData.expenses)) {
+                                const cloudNormalized = normalizeImportedExpenseList(pullData.expenses);
+                                const deletedSet = getDeletedExpenseIds();
+                                listToPush = mergeExpensesLists(listToPush, cloudNormalized, touchedIds, deletedSet);
+                                isApplyingCloudData = true;
+                                try {
+                                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(listToPush));
+                                    if (document.getElementById('tab-accounting') && document.getElementById('tab-accounting').classList.contains('active')) {
+                                        updateCalculations(false);
+                                    }
+                                } finally {
+                                    isApplyingCloudData = false;
+                                }
+                            }
+                        }
+                    }
+
+                    updateCloudSyncBadge('寫入雲端中...', 'syncing');
+                    const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'syncAll',
+                            tripId: TRIP_CONFIG.tripId,
+                            tripTitle: TRIP_CONFIG.tripTitle,
+                            baseCurrency: TRIP_CONFIG.baseCurrency,
+                            foreignCurrency: TRIP_CONFIG.foreignCurrency,
+                            rate100ToBase: rateJPY100,
+                            rateJPY100,
+                            expenses: listToPush,
+                            updatedAt: new Date().toISOString()
+                        })
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (!data || data.ok === false) {
+                        throw new Error((data && data.error) || 'GAS 寫入失敗');
+                    }
+                    const currentIdsSet = new Set(listToPush.map(x => String(x.id)));
+                    const remainingDeleted = Array.from(getDeletedExpenseIds()).filter(id => !currentIdsSet.has(id) || (touchedIds && touchedIds.has(id)));
+                    try {
+                        localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(remainingDeleted));
+                    } catch (e) {}
+                    setOfflinePendingSync(false);
+                    const pushedIds = touchedIds ? Array.from(touchedIds).map(String) : Array.from(getPendingEditedIds());
+                    clearPendingEditedIds(pushedIds);
+                    const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    updateCloudSyncBadge(`已寫入 ${nowTime}`, 'success');
+                    const hintEl = document.getElementById('cloudSyncHintText');
+                    if (hintEl) hintEl.textContent = `已合併並同步 ${listToPush.length} 筆開支紀錄至 Google Sheet（最後更新：${nowTime}）。`;
+
+                    if (!silent) {
+                        const toast = document.getElementById('copyToast');
+                        if (toast) {
+                            toast.innerHTML = `<i class="fas fa-cloud-upload-alt text-success me-1"></i> 已將 ${listToPush.length} 筆資料同步至 Google Sheet！`;
+                            toast.style.display = 'block';
+                            setTimeout(() => { toast.style.display = 'none'; }, 2200);
+                        }
+                    }
+                } catch (err) {
+                    console.error('寫入 Google Sheet 失敗:', err);
+                    updateCloudSyncBadge('寫入失敗', 'error');
+                    if (!silent) {
+                        alert(`寫入 Google Sheet 失敗：${err.message || err}`);
+                    }
+                }
+            });
+            return cloudSyncQueue;
+        }
+
+        function enqueueCloudSync(options = {}) {
+            if (isApplyingCloudData) return cloudSyncQueue;
+            const url = getGasSyncUrl();
+            if (!url) {
+                if (options.silent === false) alert('請先貼上 Google Apps Script Web App 網址。');
+                return cloudSyncQueue;
+            }
+
+            pendingSyncBatch.silent = pendingSyncBatch.silent && (options.silent !== false);
+            if (options.mergeBeforePush === false) {
+                pendingSyncBatch.mergeBeforePush = false;
+            } else {
+                pendingSyncBatch.mergeBeforePush = pendingSyncBatch.mergeBeforePush || (options.mergeBeforePush === true);
+            }
+            if (options.touchedIds) {
+                Array.from(options.touchedIds).forEach(id => {
+                    if (id !== undefined && id !== null && String(id).trim() !== '') {
+                        pendingSyncBatch.touchedIds.add(String(id).trim());
+                    }
+                });
+            }
+
+            if (pendingSyncDebounceTimer) {
+                clearTimeout(pendingSyncDebounceTimer);
+            }
+
+            return new Promise((resolve) => {
+                pendingSyncDebounceTimer = setTimeout(() => {
+                    const snapshot = {
+                        silent: pendingSyncBatch.silent,
+                        mergeBeforePush: pendingSyncBatch.mergeBeforePush,
+                        touchedIds: new Set(pendingSyncBatch.touchedIds)
+                    };
+                    pendingSyncBatch = {
+                        silent: true,
+                        mergeBeforePush: false,
+                        touchedIds: new Set()
+                    };
+                    pendingSyncDebounceTimer = null;
+                    runQueuedCloudSyncTask(snapshot).then(resolve, resolve);
+                }, 400);
+            });
+        }
+
+        function saveExpenses(data, options = {}) {
             localStorage.setItem('tokyo_expenses_list', JSON.stringify(data));
+            if (!isApplyingCloudData) {
+                if (options.touchedIds) {
+                    markExpensesEdited(Array.from(options.touchedIds));
+                }
+                if (getGasSyncUrl()) {
+                    setOfflinePendingSync(true);
+                }
+            }
+            if (!isApplyingCloudData && isCloudAutoSyncEnabled() && getGasSyncUrl()) {
+                if (isBrowserOffline()) {
+                    syncOfflineStatusUI();
+                } else {
+                    enqueueCloudSync({
+                        silent: options.silent !== undefined ? options.silent : true,
+                        mergeBeforePush: options.mergeBeforePush !== undefined ? options.mergeBeforePush : true,
+                        touchedIds: options.touchedIds || null
+                    });
+                }
+            }
         }
 
         function selectFormCurrency(currency) {
@@ -3077,7 +3507,7 @@
 
             item.splitWith = current;
             item.expType = current.length === 1 ? 'personal' : 'group';
-            saveExpenses(records);
+            saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(true);
         }
 
@@ -3096,9 +3526,11 @@
             if (isNaN(amount) || amount <= 0) return;
             if (!name) name = category;
 
+            const newId = Date.now().toString();
+            unmarkExpensesDeleted([newId]);
             const records = getExpenses();
             records.push({
-                id: Date.now().toString(),
+                id: newId,
                 date: fullDate.substring(5), 
                 dayLabel: dayLabel,
                 payer: payer,
@@ -3110,7 +3542,7 @@
                 amount: amount
             });
 
-            saveExpenses(records);
+            saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([newId]) });
             document.getElementById('expName').value = '';
             document.getElementById('expAmount').value = '';
             formSplitMembers = [...ALL_MEMBERS];
@@ -3120,14 +3552,18 @@
         }
 
         function deleteExpense(id) {
+            const targetId = String(id);
             editingExpenseIds.delete(id);
+            editingExpenseIds.delete(targetId);
+            markExpensesDeleted([targetId]);
             let records = getExpenses();
-            records = records.filter(item => item.id !== id);
-            saveExpenses(records);
+            records = records.filter(item => String(item.id) !== targetId);
+            saveExpenses(records, { mergeBeforePush: true });
             updateCalculations();
         }
 
         function updateExpenseField(id, field, value) {
+            unmarkExpensesDeleted([String(id)]);
             let records = getExpenses();
             let item = records.find(x => x.id === id);
             if (!item) return;
@@ -3155,13 +3591,43 @@
                 needsRebuildList = true;
             }
 
-            saveExpenses(records);
+            saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(needsRebuildList);
+        }
+
+        const LOCAL_CLEARED_KEY = 'tokyo_local_cleared_flag';
+        const RESET_PASSCODE = '2658';
+
+        function isLocalClearedState() {
+            return localStorage.getItem(LOCAL_CLEARED_KEY) === 'true';
+        }
+
+        function setLocalClearedState(flag) {
+            if (flag) {
+                localStorage.setItem(LOCAL_CLEARED_KEY, 'true');
+            } else {
+                localStorage.removeItem(LOCAL_CLEARED_KEY);
+            }
+        }
+
+        async function manualPullFromGoogleSheet() {
+            if (isLocalClearedState()) {
+                const proceed = confirm(
+                    '目前處於「本機已清空」保護狀態。\n確定要從 Google Sheet 拉取雲端資料並解除本機清空保護嗎？'
+                );
+                if (!proceed) return;
+                setLocalClearedState(false);
+            }
+            return syncFromGoogleSheet(false, { forcePull: true });
         }
 
         function loadPresetExpenses(isAutoMode = false) {
             if (!isAutoMode) {
-                if (!confirm('是否重新同步並載入預設項目（包含 Kaho, Dicken, Jason 各自已付的機票，以及其他共用訂房與門票等）？')) {
+                const ok = confirm(
+                    '是否僅在「本機」載入預設項目（含各人機票、訂房、門票、Skyliner）？\n\n' +
+                    '防呆說明：此操作只會更新本機紀錄，不會自動覆蓋 Google Sheet 雲端資料（若要同步到雲端，請事後手動按「整批覆蓋上傳」）。'
+                );
+                if (!ok) {
                     return;
                 }
             }
@@ -3185,8 +3651,27 @@
                     current[idx] = p;
                 }
             });
-            saveExpenses(current);
-            updateCalculations();
+
+            unmarkExpensesDeleted(presets.map(p => p.id));
+            setLocalClearedState(false);
+
+            // 載入預設項目時僅寫入本機，不自動推送雲端，避免誤蓋多人資料
+            isApplyingCloudData = true;
+            try {
+                localStorage.setItem('tokyo_expenses_list', JSON.stringify(current));
+            } finally {
+                isApplyingCloudData = false;
+            }
+            updateCalculations(true);
+
+            if (!isAutoMode) {
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已載入預設項目至本機（未自動覆蓋 Google Sheet）`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                }
+            }
         }
 
         function escapeHtmlAttr(str) {
@@ -3209,7 +3694,7 @@
             return chars.slice(0, 16).join('') + '…';
         }
 
-        function buildExpenseCardElement(item) {
+        function buildExpenseCardElement(item, rateJPY100 = 5.10) {
             const payer = item.payer || 'Kaho';
             const splitWith = normalizeSplitWith(item);
             const splitLabel = formatSplitSummary(splitWith);
@@ -3219,9 +3704,15 @@
             const rawName = String(item.name || '').trim();
             const titleText = formatCompactTitle(rawName);
 
-            const formattedAmt = item.currency === 'JPY'
-                ? `¥${Number(item.amount || 0).toLocaleString('en-US', {maximumFractionDigits: 0})}`
-                : `HKD $${Number(item.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            const isJPY = item.currency === 'JPY';
+            const numAmt = Number(item.amount || 0);
+            const hkdConverted = numAmt * (rateJPY100 / 100);
+            const formattedAmt = isJPY
+                ? `¥${numAmt.toLocaleString('en-US', {maximumFractionDigits: 0})}`
+                : `HKD $${numAmt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            const amountHtml = isJPY
+                ? `<span class="expense-amount-stack"><span class="expense-amount-main">${formattedAmt}</span><span class="expense-amount-hkd">≈ HK$${hkdConverted.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></span>`
+                : `<span class="expense-amount-main">${formattedAmt}</span>`;
 
             const card = document.createElement('div');
             card.className = 'expense-item-card';
@@ -3309,7 +3800,7 @@
                         <div class="expense-summary-payer">${escapeHtmlAttr(payer)} · ${escapeHtmlAttr(splitLabel)}</div>
                     </div>
                     <div class="expense-right-col num-tabular">
-                        <span class="expense-amount-main">${formattedAmt}</span>
+                        ${amountHtml}
                         <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-secondary'} btn-sm py-0 px-1" style="font-size:0.72rem; line-height:1.35;" onclick="toggleExpenseEdit('${item.id}')" title="${isEditing ? '完成修改' : '修改'}">
                             <i class="fas ${isEditing ? 'fa-check' : 'fa-pen'}"></i>
                         </button>
@@ -3323,15 +3814,40 @@
             return card;
         }
 
+        let overviewMode = 'all'; // 'all' | 'group' | 'personal'
+        let overviewMember = 'Kaho';
+
+        function setOverviewMode(mode) {
+            overviewMode = (mode === 'group' || mode === 'personal') ? mode : 'all';
+            document.querySelectorAll('#overviewModeToggle .overview-seg-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-mode') === overviewMode;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+            const memberWrap = document.getElementById('overviewMemberWrap');
+            if (memberWrap) {
+                memberWrap.style.display = overviewMode === 'personal' ? 'inline-flex' : 'none';
+            }
+            updateCalculations(false);
+        }
+
+        function setOverviewMember(member) {
+            if (ALL_MEMBERS.includes(member)) {
+                overviewMember = member;
+            }
+            updateCalculations(false);
+        }
+
         function updateCalculations(forceRebuildList = true) {
             const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
             localStorage.setItem('tokyo_rate_jpy100', rateJPY100);
 
             const selectedDayFilter = document.getElementById('filterDaySelect').value;
             const selectedPayerFilter = document.getElementById('filterPayerSelect') ? document.getElementById('filterPayerSelect').value : 'ALL';
+            const selectedTypeFilter = document.getElementById('filterTypeSelect') ? document.getElementById('filterTypeSelect').value : 'ALL';
             const records = getExpenses();
             
-            let totalHKD = 0, totalJPY = 0;
+            let displayHKD = 0, displayJPY = 0;
             const members = ['Kaho', 'Dicken', 'Jason'];
             let paidMap = { Kaho: 0, Dicken: 0, Jason: 0 };
             let personalTotalMap = { Kaho: 0, Dicken: 0, Jason: 0 };
@@ -3348,22 +3864,39 @@
             records.forEach(item => {
                 const itemDay = dayMetaList.some(d => d.dayLabel === item.dayLabel) ? item.dayLabel : 'Day 1';
                 const payer = item.payer || 'Kaho';
-                const expType = item.expType || 'group';
+                const splitList = normalizeSplitWith(item);
+                const itemExpType = splitList.length === 1 ? 'personal' : 'group';
 
                 let amountInHKD = 0;
                 if (item.currency === 'HKD') {
                     amountInHKD = item.amount;
-                    totalHKD += item.amount;
                 } else if (item.currency === 'JPY') {
                     amountInHKD = item.amount * (rateJPY100 / 100);
-                    totalJPY += item.amount;
                 }
 
+                // 頂部總覽面板依三段式切換篩選顯示金額
+                let includeInOverview = false;
+                if (overviewMode === 'all') {
+                    includeInOverview = true;
+                } else if (overviewMode === 'group') {
+                    includeInOverview = (splitList.length >= 2);
+                } else if (overviewMode === 'personal') {
+                    includeInOverview = (splitList.length === 1 && splitList[0] === overviewMember);
+                }
+
+                if (includeInOverview) {
+                    if (item.currency === 'HKD') {
+                        displayHKD += item.amount;
+                    } else if (item.currency === 'JPY') {
+                        displayJPY += item.amount;
+                    }
+                }
+
+                // 下方 3 人分帳與轉帳結算始終計算完整帳目
                 if (paidMap[payer] !== undefined) {
                     paidMap[payer] += amountInHKD;
                 }
 
-                const splitList = normalizeSplitWith(item);
                 const share = amountInHKD / splitList.length;
                 if (splitList.length === 1) {
                     const soloMember = splitList[0];
@@ -3382,7 +3915,8 @@
 
                 const matchDay = (selectedDayFilter === 'ALL' || itemDay === selectedDayFilter);
                 const matchPayer = (selectedPayerFilter === 'ALL' || payer === selectedPayerFilter);
-                if (matchDay && matchPayer) {
+                const matchType = (selectedTypeFilter === 'ALL' || itemExpType === selectedTypeFilter);
+                if (matchDay && matchPayer && matchType) {
                     groupedRecords[itemDay].push({ item, amountInHKD });
                     groupSubtotalHKD[itemDay] += amountInHKD;
                 }
@@ -3430,7 +3964,7 @@
                         bodyDiv.innerHTML = `<div class="text-center text-muted py-2 small">此天數目前尚無符合篩選的消費紀錄</div>`;
                     } else {
                         listForDay.forEach(({ item, amountInHKD }) => {
-                            bodyDiv.appendChild(buildExpenseCardElement(item));
+                            bodyDiv.appendChild(buildExpenseCardElement(item, rateJPY100));
                         });
                     }
 
@@ -3440,11 +3974,21 @@
                 });
             }
 
-            const grandTotal = totalHKD + (totalJPY * (rateJPY100 / 100));
+            const grandTotal = displayHKD + (displayJPY * (rateJPY100 / 100));
+            const totalLabelEl = document.getElementById('overviewTotalLabel');
+            if (totalLabelEl) {
+                if (overviewMode === 'group') {
+                    totalLabelEl.innerText = '團體開支折合 (HKD)';
+                } else if (overviewMode === 'personal') {
+                    totalLabelEl.innerText = `${overviewMember} 個人開支折合 (HKD)`;
+                } else {
+                    totalLabelEl.innerText = '總開支折合 (HKD)';
+                }
+            }
 
             document.getElementById('grandTotalHKD').innerText = `HKD $${grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('subTotalHKD').innerText = `$${totalHKD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('subTotalJPY').innerText = `¥${totalJPY.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+            document.getElementById('subTotalHKD').innerText = `$${displayHKD.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('subTotalJPY').innerText = `¥${displayJPY.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
 
             let netBalance = { Kaho: paidMap.Kaho - actualShareMap.Kaho, Dicken: paidMap.Dicken - actualShareMap.Dicken, Jason: paidMap.Jason - actualShareMap.Jason };
             
@@ -3500,9 +4044,9 @@
                 let credit = creditors[j];
                 let amt = Math.min(debt.amount, credit.amount);
                 transferInstructions.push(`
-                    <div class="transfer-item-box">
-                        <span><i class="fas fa-arrow-right text-warning me-1"></i><b>${debt.name}</b> ➔ <b>${credit.name}</b></span>
-                        <span class="transfer-amount-pill">${fmtMoneyExact(amt)}</span>
+                    <div class="transfer-slim-row">
+                        <span class="transfer-slim-route"><b>${debt.name}</b> <i class="fas fa-arrow-right mx-1" style="font-size:0.75rem;"></i> <b>${credit.name}</b></span>
+                        <span class="transfer-amount-pill transfer-amount-pill-sm">${fmtMoneyExact(amt)}</span>
                     </div>
                 `);
                 debt.amount -= amt;
@@ -3511,32 +4055,141 @@
                 if (credit.amount < 0.05) j++;
             }
 
-            summaryHTML += `<div class="transfer-callout"><div class="transfer-callout-title"><i class="fas fa-exchange-alt"></i> 最終轉帳結算建議</div>`;
+            summaryHTML += `<div class="transfer-callout transfer-callout-slim"><div class="transfer-callout-title"><i class="fas fa-exchange-alt"></i> 最終轉帳</div>`;
             if (transferInstructions.length === 0) {
-                summaryHTML += `<div class="transfer-item-box text-success mb-0">目前各人收支平衡，無需額外轉帳！</div>`;
+                summaryHTML += `<div class="transfer-slim-row text-success">目前各人收支平衡，無需額外轉帳</div>`;
             } else {
-                summaryHTML += transferInstructions.join('');
+                summaryHTML += `<div class="transfer-slim-list">${transferInstructions.join('')}</div>`;
             }
             summaryHTML += `</div>`;
 
             document.getElementById('settlementSummary').innerHTML = summaryHTML;
         }
 
+        const EXPENSES_BACKUP_KEY = 'tokyo_expenses_reset_backup_v1';
+
+        function saveResetBackupSnapshot(records) {
+            try {
+                const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
+                const snapshot = {
+                    savedAt: new Date().toISOString(),
+                    rateJPY100,
+                    count: Array.isArray(records) ? records.length : 0,
+                    expenses: Array.isArray(records) ? records : []
+                };
+                localStorage.setItem(EXPENSES_BACKUP_KEY, JSON.stringify(snapshot));
+                return snapshot;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function restoreResetBackup() {
+            try {
+                const raw = localStorage.getItem(EXPENSES_BACKUP_KEY);
+                if (!raw) {
+                    alert('目前沒有可用的清空前本機備份。');
+                    return;
+                }
+                const snap = JSON.parse(raw);
+                const list = normalizeImportedExpenseList(snap && snap.expenses ? snap.expenses : []);
+                if (!list.length) {
+                    alert('備份內容為空，無法還原。');
+                    return;
+                }
+                const timeStr = snap.savedAt ? new Date(snap.savedAt).toLocaleString('zh-TW', { hour12: false }) : '未知時間';
+                if (!confirm(`確定要還原 ${timeStr} 清空前的 ${list.length} 筆本機備份嗎？
+
+還原後僅更新本機紀錄，不會自動覆蓋 Google Sheets（如需同步至雲端，請手動按「整批覆蓋上傳」）。`)) {
+                    return;
+                }
+                editingExpenseIds.clear();
+                setLocalClearedState(false);
+                isApplyingCloudData = true;
+                try {
+                    if (snap.rateJPY100 && parseFloat(snap.rateJPY100) > 0) {
+                        const r = parseFloat(snap.rateJPY100);
+                        document.getElementById('rateJPY100').value = r.toFixed(2);
+                        localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
+                    }
+                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(list));
+                    updateCalculations(true);
+                } finally {
+                    isApplyingCloudData = false;
+                }
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端；如需同步請按「整批覆蓋上傳」）`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2800);
+                }
+            } catch (err) {
+                alert('還原備份失敗：備份資料格式異常。');
+            }
+        }
+
         function handleResetAction() {
             if (document.getElementById('tab-accounting').classList.contains('active')) {
-                if (confirm('⚠️ 危險操作確認：確定要清空「所有開支紀錄」嗎？此動作無法復原。')) {
+                const currentRecords = getExpenses();
+                const typed = prompt(
+                    `🔐 重設密碼驗證（前端防誤觸機制，非後端權限驗證）\n\n` +
+                    `目前本機共有 ${currentRecords.length} 筆開支紀錄。\n` +
+                    `防呆機制說明：\n` +
+                    `• 僅清空「本機」開支紀錄，不會自動清空 Google Sheets 雲端資料\n` +
+                    `• 自動留存「清空前本機備份」，且自動同步不會把雲端舊資料拉回覆蓋\n\n` +
+                    `請輸入 4 位數重設密碼：`
+                );
+                if (typed === null) {
+                    return;
+                }
+                if (String(typed).trim() !== RESET_PASSCODE) {
+                    alert('重設密碼錯誤，已取消重設操作。');
+                    return;
+                }
+
+                saveResetBackupSnapshot(currentRecords);
+                setLocalClearedState(true);
+                editingExpenseIds.clear();
+                isApplyingCloudData = true;
+                try {
                     localStorage.removeItem('tokyo_expenses_list');
-                    updateCalculations();
+                    updateCalculations(true);
+                } finally {
+                    isApplyingCloudData = false;
+                }
+                updateCloudSyncBadge('本機已清空（防拉回保護中）', 'secondary');
+
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-shield-alt text-warning me-1"></i> 密碼通過：已清空本機紀錄並留存備份（不會被雲端拉回）`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 3000);
                 }
             } else {
-                if (confirm('⚠️ 危險操作確認：確定要重置「每日行程」的所有完成勾選狀態嗎？')) {
-                    document.querySelectorAll('.timeline-item').forEach(item => {
-                        item.classList.remove('completed');
-                        const cb = item.querySelector('.btn-check');
-                        if (cb) cb.classList.remove('done');
-                        const id = item.id.replace('item-', '');
-                        localStorage.removeItem(`tokyo_status-${id}`);
-                    });
+                const typed = prompt(
+                    `🔐 重設密碼驗證（前端防誤觸機制，非後端權限驗證）\n\n` +
+                    `確定要重置「每日行程」的所有完成勾選狀態嗎？\n` +
+                    `請輸入 4 位數重設密碼：`
+                );
+                if (typed === null) {
+                    return;
+                }
+                if (String(typed).trim() !== RESET_PASSCODE) {
+                    alert('重設密碼錯誤，已取消重置行程勾選狀態。');
+                    return;
+                }
+                document.querySelectorAll('.timeline-item').forEach(item => {
+                    item.classList.remove('completed');
+                    const cb = item.querySelector('.btn-check');
+                    if (cb) cb.classList.remove('done');
+                    const id = item.id.replace('item-', '');
+                    localStorage.removeItem(`tokyo_status-${id}`);
+                });
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已重置每日行程勾選狀態`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2000);
                 }
             }
         }
@@ -3555,7 +4208,111 @@
         }
 
         
-        const THEME_STORAGE_KEY = 'tokyo_v8_theme_mode';
+
+        const MAP_PREF_STORAGE_KEY = 'tokyo_preferred_map_provider';
+
+        function isAppleMapDevice() {
+            const ua = navigator.userAgent || '';
+            const platform = navigator.platform || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua);
+            const isIPadOS13Plus = platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+            const isMac = /Macintosh|Mac OS X/.test(ua) && !isIPadOS13Plus;
+            return isIOS || isIPadOS13Plus || isMac;
+        }
+
+        function getEffectiveMapProvider() {
+            const saved = localStorage.getItem(MAP_PREF_STORAGE_KEY) || 'google';
+            if (saved === 'apple' && !isAppleMapDevice()) {
+                return 'google';
+            }
+            return saved === 'apple' ? 'apple' : 'google';
+        }
+
+        function buildProviderMapUrl(query, provider) {
+            const cleanQ = String(query || '').trim();
+            if (!cleanQ) return 'https://maps.google.com/';
+            if (/^https?:\/\//i.test(cleanQ)) {
+                return cleanQ;
+            }
+            const encoded = encodeURIComponent(cleanQ);
+            if (provider === 'apple' && isAppleMapDevice()) {
+                return `https://maps.apple.com/?q=${encoded}`;
+            }
+            return `https://maps.google.com/?q=${encoded}`;
+        }
+
+        function refreshAllMapLinks() {
+            const provider = getEffectiveMapProvider();
+            const appleSupported = isAppleMapDevice();
+            const btn = document.getElementById('mapPrefBtn');
+            const label = document.getElementById('mapPrefLabel');
+            const icon = document.getElementById('mapPrefIcon');
+
+            if (btn && label && icon) {
+                if (!appleSupported) {
+                    btn.classList.remove('is-apple');
+                    label.textContent = '地圖：Google';
+                    icon.className = 'fab fa-google';
+                    btn.title = '目前裝置非 Apple 裝置，自動使用 Google 地圖';
+                } else if (provider === 'apple') {
+                    btn.classList.add('is-apple');
+                    label.textContent = '地圖：Apple';
+                    icon.className = 'fab fa-apple';
+                    btn.title = '目前使用 Apple 地圖，點擊切換為 Google 地圖';
+                } else {
+                    btn.classList.remove('is-apple');
+                    label.textContent = '地圖：Google';
+                    icon.className = 'fab fa-google';
+                    btn.title = '目前使用 Google 地圖，點擊切換為 Apple 地圖';
+                }
+            }
+
+            document.querySelectorAll('a[data-map-query]').forEach(a => {
+                const q = a.getAttribute('data-map-query') || '';
+                if (q) {
+                    a.href = buildProviderMapUrl(q, provider);
+                }
+            });
+        }
+
+        function handleMapLinkClick(event, anchorEl) {
+            if (!anchorEl) return true;
+            const q = anchorEl.getAttribute('data-map-query') || '';
+            const provider = getEffectiveMapProvider();
+            const targetUrl = buildProviderMapUrl(q, provider);
+            anchorEl.href = targetUrl;
+            return true;
+        }
+
+        function toggleMapProvider() {
+            if (!isAppleMapDevice()) {
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-info-circle text-info me-1"></i> 此裝置無 Apple 地圖，維持使用 Google 地圖`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+                }
+                localStorage.setItem(MAP_PREF_STORAGE_KEY, 'google');
+                refreshAllMapLinks();
+                return;
+            }
+
+            const current = localStorage.getItem(MAP_PREF_STORAGE_KEY) || 'google';
+            const next = current === 'apple' ? 'google' : 'apple';
+            localStorage.setItem(MAP_PREF_STORAGE_KEY, next);
+            refreshAllMapLinks();
+
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                const nameText = next === 'apple' ? 'Apple 地圖' : 'Google 地圖';
+                const iconClass = next === 'apple' ? 'fab fa-apple' : 'fab fa-google';
+                toast.innerHTML = `<i class="${iconClass} text-warning me-1"></i> 已切換預設導航為「${nameText}」`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 1800);
+            }
+        }
+
+        const THEME_STORAGE_KEY = 'tokyo_theme_mode';
 
         function applyThemeMode(mode) {
             const isDark = mode === 'dark';
@@ -3608,8 +4365,517 @@
         }
 
         window.addEventListener('resize', syncDayNavTop);
+
+        const DEFAULT_HOTEL = {"name": "Eisei Stay Ikebukuro Nishi", "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"};
+        const ITINERARY_DATA = [
+            {
+                        "day": 1,
+                        "date": "2026-12-03",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 1 | 3/12 (四)",
+                        "summary": "抵達東京成田 ➔ 池袋西口入住 & 商圈逛街",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "1-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:00 起飛 ➔ 預計 15:25 抵達",
+                                                "titleHtml": "香港國際機場 (HKG) ✈️ 東京成田機場 (NRT) (HB2326)",
+                                                "bookingCode": "",
+                                                "descHtml": "搭乘<b>大灣區航空 HB2326 班機</b>（表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）：10:00 香港起飛（於香港國際機場 <b>T2</b> 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（<b>第二航廈 T2</b>）。抵達後辦理入境審查、海關申報與領取行李。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-exclamation-triangle\"></i> 重點提醒</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>入境與交通卡：</b>備妥 <span class=\"kw-hi\">Visit Japan Web</span> QR Code；iPhone 加入 <span class=\"kw-hi\">Suica / PASMO</span>。</li>\n                                    <li><b>提前劃位：</b>今日於日暮里順便劃好 <span class=\"kw-hi\">8/12 回程 Skyliner</span>（3 人連座）。</li>\n                                    <li><b>Day 6 回程建議：</b>HB2327 <span class=\"kw-hi\">16:05 起飛</span>，建議搭 <span class=\"kw-hi\">12:30–13:00</span> 日暮里發車的 Skyliner。</li>\n                                </ul>",
+                                                "mapQuery": "Narita International Airport",
+                                                "mapLabel": "成田機場導航"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>成田機場至池袋交通路線與預計時間（總車程約 55–65 分鐘）：</b><br>\n                        由 <a data-map-query=\"Narita Airport Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Narita+Airport+Station\" target=\"_blank\"><i class=\"fas fa-train\"></i> 成田機場站</a> 搭乘 <b>京成 Skyliner</b>（最快約 36–41 分鐘）➔ 至 <a data-map-query=\"Nippori Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Nippori+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 日暮里站</a> 轉乘 JR 山手線（約 15 分鐘）➔ 於 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 往西口方向移動，拖行李建議優先找<b>有電梯的出口（如地下通道 C1、C9 附近電梯或西口無階梯／電梯路線）</b>，少走樓梯。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "1-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 下午抵達後",
+                                                "titleHtml": "入住：Eisei Stay Ikebukuro Nishi",
+                                                "bookingCode": "",
+                                                "descHtml": "地址：東京都豐島區池袋 2-12-10。<br>\n                                由 <a data-map-query=\"池袋駅 西口\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%B1%A0%E8%A2%8B%E9%A7%85+%E8%A5%BF%E5%8F%A3\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站西口</a> 步行前往（約 5–10 分鐘）。<b>出口與行李提醒：</b>池袋站西側地下通道出口較多（如 C1 附近有升降機／電梯、C6 步行距離近但需留意階梯），拖大型行李建議先搭站內電梯上地面或走有電梯的 C1／C9 方向再步行往飯店，避免扛行李爬樓梯。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10",
+                                                "mapLabel": "Eisei Stay 導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "1-2",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 傍晚 - 晚上",
+                                                "titleHtml": "西一番街（池袋西口）晚餐 & 自由探索",
+                                                "bookingCode": "",
+                                                "descHtml": "前往池袋西口一帶的<b>西一番街</b>享用第一晚東京美食與逛街，順道採買冬日保暖衣物或藥妝。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "西一番街 東京都豊島区",
+                                                "mapLabel": "西一番街地圖"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 2,
+                        "date": "2026-12-04",
+                        "weatherLoc": "fujiq",
+                        "heading": "DAY 2 | 4/12 (五)",
+                        "summary": "新宿高速巴士 ➔ 富士急樂園一日狂歡",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "2-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 08:45 - 09:40",
+                                                "titleHtml": "池袋出發 ➔ 抵達「Busta 新宿」高速巴士總站",
+                                                "bookingCode": "",
+                                                "descHtml": "由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b> 至 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿站</a>（車程約 6 分鐘），抵達後<b>建議走「新南改札」(New South Gate)</b>，步行前往 4 樓 <a data-map-query=\"Busta Shinjuku\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Busta+Shinjuku\" target=\"_blank\"><i class=\"fas fa-bus\"></i> Busta 新宿</a>（步行約 3–5 分鐘）。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Busta Shinjuku",
+                                                "mapLabel": "Busta 新宿導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "2-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 09:55 - 11:35",
+                                                "titleHtml": "搭乘 09:55 高速巴士 ➔ 富士急樂園",
+                                                "bookingCode": "3374345",
+                                                "descHtml": "搭乘中央高速巴士前往富士急樂園（<b>總車程約 1 小時 40 分鐘</b>）。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Fuji-Q Highland",
+                                                "mapLabel": "富士急樂園導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "2-2",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 11:40 - 17:00",
+                                                "titleHtml": "富士急樂園全日暢玩 & 富士山景打卡",
+                                                "bookingCode": "3374409",
+                                                "descHtml": "挑戰四大過山車與富士山美景打卡。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-snowflake\"></i> 重點提醒</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>氣溫與日落：</b>山區風大偏冷，<span class=\"kw-hi\">約 16:30 天黑</span>，白天先拍富士山並做好保暖。</li>\n                                    <li><b>回程巴士：</b><span class=\"kw-hi\">17:25</span> 開車，建議 <span class=\"kw-hi\">提前 10–15 分鐘</span> 到站排隊。</li>\n                                </ul>",
+                                                "mapQuery": "Fuji-Q Highland",
+                                                "mapLabel": "樂園園區地圖"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "2-3",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 17:25 - 19:15",
+                                                "titleHtml": "搭乘 17:25 回程巴士返回新宿",
+                                                "bookingCode": "",
+                                                "descHtml": "搭乘 17:25 班次高速巴士返回新宿（<b>車程約 1 小時 50 分鐘</b>）。抵達 Busta 新宿後，於 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿站</a> 搭乘 <b>JR 山手線（外回：往池袋・上野方向）</b> 返回 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a>（車程約 6 分鐘）。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "富士急ハイランド 高速バスのりば",
+                                                "mapLabel": "富士急巴士站導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 3,
+                        "date": "2026-12-05",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 3 | 5/12 (六)",
+                        "summary": "白天自由活動 ➔ 晚上六本木 Angel 63 歌舞秀",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "3-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 18:30",
+                                                "titleHtml": "白天自由行程（原宿 / 表參道 / 六本木）",
+                                                "bookingCode": "",
+                                                "descHtml": "逛街購物與欣賞冬季聖誕點燈。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Roppongi Hills",
+                                                "mapLabel": "六本木導航"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>前往六本木交通與預計時間（供參考）：</b><br>\n                        \n                        <b>原有路線（新宿轉乘都營大江戶線，約 25–30 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘地鐵至新宿轉 <b>都營大江戶線（往六本木・大門方向）</b> 至 <a data-map-query=\"Roppongi Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Roppongi+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 六本木站</a>；<b>出口提醒：</b>視搭乘路線（日比谷線／都營大江戶線）往六本木站 3 號、7 號或鄰近地面出口出站，晚上進出請留意站內指標並結伴同行，出站後<b>步行約 5–8 分鐘</b>抵達會場。<br>\n                        \n                        <hr class=\"my-2 border-secondary-subtle\">\n                        \n                        <b>建議路線 2（副都心線轉日比谷線／步行少走新宿大站轉乘，約 25–35 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>東京 Metro 副都心線</b> 至 <a data-map-query=\"Higashi-Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Higashi-Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 東新宿站</a> 或 <a data-map-query=\"Naka-meguro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Naka-meguro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 中目黑方向銜接日比谷線</a>（亦可搭副都心線至 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a> 轉乘／視當下即時路線規劃選擇少走站內通道的轉乘站）前往 <a data-map-query=\"Roppongi Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Roppongi+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 六本木站</a>，出站後步行約 5–8 分鐘抵達會場。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "3-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 22:00 開演 (21:30入場)",
+                                                "titleHtml": "六本木 Angel 63 表演",
+                                                "bookingCode": "376420",
+                                                "descHtml": "抵達六本木 Angel 63 欣賞表演（<b>請隨身攜帶護照正本</b>）。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-taxi\"></i> 重點提醒：必帶護照正本 &amp; 搭車地址</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>入場必備：</b><span class=\"kw-hi\">護照正本</span>（入場查驗）。</li>\n                                    <li><b>晚間回程 Taxi 出示司機：</b></li>\n                                </ul>\n                                \n                                <div class=\"alert-address-box\">Eisei Stay Ikebukuro Nishi<br>東京都豊島区池袋2-12-10</div>",
+                                                "mapQuery": "Angel 63 六本木 東京都港区",
+                                                "mapLabel": "Angel 63 導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 4,
+                        "date": "2026-12-06",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 4 | 6/12 (日)",
+                        "summary": "東京市區自由探索 & 冬日溫泉放鬆 (選擇 A / 選擇 B)",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "4-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 16:00",
+                                                "titleHtml": "白天自由活動（淺草 / 銀座 / 秋葉原購物探索）",
+                                                "bookingCode": "",
+                                                "descHtml": "彈性安排東京市區逛街、美食與購物行程（市區地鐵單程約 15–30 分鐘），下午或傍晚視體力與喜好二選一前往泡湯放鬆。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Ginza Tokyo",
+                                                "mapLabel": "銀座商圈地圖"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "4-1",
+                                                "timeHtml": "<i class=\"fas fa-hot-tub\"></i> 下午 / 傍晚溫泉二選一（選擇 A）",
+                                                "titleHtml": "選擇 A：豐島園 庭之湯 (Niwa no Yu) — 靜謐日式庭園泡湯",
+                                                "bookingCode": "",
+                                                "descHtml": "<b>特色亮點：</b>位於練馬區，主打靜謐日式庭園景觀露天風呂、地下 1,445 公尺天然溫泉及泳裝共用 Bade 區（可加購岩盤浴），適合想純粹遠離人潮、安靜舒緩前兩天疲勞。<br>\n                                \n                                <b>交通路線（全程約 27 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>西武池袋線</b> 轉 <b>西武豐島線</b> 至 <a data-map-query=\"豊島園駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E8%B1%8A%E5%B3%B6%E5%9C%92%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-train\"></i> 豐島園站</a>，往「庭之湯／向山庭園」方向出站，步行約 3 分鐘即達。<br>\n                                \n                                <b>營業時間與票價參考：</b>10:00–23:00（最終入場 22:00）；週日一般入館 3,300 日圓（18:00 後 2,400 日圓），岩盤浴另加 800 日圓。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Niwa no Yu Toshimaen Tokyo",
+                                                "mapLabel": "豐島園 庭之湯導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "4-2",
+                                                "timeHtml": "<i class=\"fas fa-hot-tub\"></i> 下午 / 傍晚溫泉二選一（選擇 B）",
+                                                "titleHtml": "選擇 B：東京巨蛋 Spa LaQua — 都會高空景觀與購物美食一次滿足",
+                                                "bookingCode": "",
+                                                "descHtml": "<b>特色亮點：</b>位於東京巨蛋城 LaQua 大樓 6F，車程最快且周邊機能極強！擁有地下 1,700 公尺天然溫泉、多款桑拿與南國風情 Healing Bade（岩盤浴），泡完可直接於巨蛋城逛街、享用晚餐。<br>\n                                \n                                <b>交通路線（全程約 12 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>東京 Metro 丸之內線</b> 至 <a data-map-query=\"後楽園駅 東京ドームシティ\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E5%BE%8C%E6%A5%BD%E5%9C%92%E9%A7%85+%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%E3%82%B7%E3%83%86%E3%82%A3\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 後樂園站</a>，往「東京巨蛋城／LaQua（2 號出口或商場連通方向）」出站，步行約 5 分鐘即達（亦可由春日站／水道橋站步行前往）。<br>\n                                \n                                <b>營業時間與票價參考：</b>11:00–翌 09:00（18 歲以上利用）；週日入館約 3,500–4,700 日圓起（19:00 後夜間票折 1,000 日圓），岩盤浴另計。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Spa LaQua Tokyo Dome City",
+                                                "mapLabel": "水療中心 LaQua 導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 5,
+                        "date": "2026-12-07",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 5 | 7/12 (一)",
+                        "summary": "澀谷 30週年生化危機展 ➔ 新宿 Ushigoro S. 燒肉",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "5-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 15:00",
+                                                "titleHtml": "白天自由活動 & 澀谷商圈逛街",
+                                                "bookingCode": "",
+                                                "descHtml": "下午前往澀谷逛街（SHIBUYA SKY、PARCO 等），準備前往展覽。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-bell\"></i> 航班 Check-in 提醒</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>HB2327 網上登機：</b><span class=\"kw-hi\">今日 16:05 開放</span>，建議今晚完成選位並<span class=\"kw-hi\">截圖登機證</span>。</li>\n                                </ul>",
+                                                "mapQuery": "Shibuya Station",
+                                                "mapLabel": "澀谷地圖"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>池袋前往澀谷交通與預計時間（總車程約 11 分鐘）：</b><br>\n                        由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b>（約 11 分鐘）或搭乘 <b>東京 Metro 副都心線（往元町・中華街方向）</b> 直達 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a>。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "5-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 16:00 入場",
+                                                "titleHtml": "THE WORLD OF BIOHAZARD 30周年展",
+                                                "bookingCode": "855809675",
+                                                "descHtml": "<b>超清晰步行指引：</b><br>\n                                1. 從 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a> 出站後，走<b>「八公口」(Hachiko Exit)</b>，穿過著名澀谷十字路口。<br>\n                                2. 沿著<b>井之頭通 (Inokashira Dori)</b> 往宇田川町方向直行（往唐吉訶德方向），<b>步行約 6–7 分鐘</b>。<br>\n                                3. 目標大樓：<b>澀谷 BEAM (Shibuya Beam)</b>，展覽位於大樓 <b>4樓 BEAM Gallery</b>。<br>\n                                地址：東京都澀谷區宇田川町31-2 澀谷 BEAM 4F。",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "東京都渋谷区宇田川町31-2 渋谷BEAM",
+                                                "mapLabel": "澀谷 BEAM 導航"
+                                    },
+                                    {
+                                                "kind": "transit",
+                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>澀谷前往新宿燒肉餐廳交通與預計時間（總車程約 7–12 分鐘）：</b><br>\n                        由澀谷站搭乘 <b>東京 Metro 副都心線（往和光市方向）</b> 至 <a data-map-query=\"Shinjuku-sanchome Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku-sanchome+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿三丁目站</a>（車程約 5 分鐘，<b>建議走 E5 出口</b>），出站後<b>步行約 2 分鐘</b>即達大樓。"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "5-2",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 20:00 (已預訂)",
+                                                "titleHtml": "晚餐：Ushigoro S. Shinjuku (うしごろエス 新宿店)",
+                                                "bookingCode": "JZMGZD",
+                                                "descHtml": "頂級全包廂和牛燒肉盛宴。<br>地址：東京都新宿区新宿3-17-10 HULIC &amp; New SHINJUKU 11F。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-subway\"></i> 回池袋路線重點</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>最快（約 5 分）：</b><a data-map-query=\"Shinjuku-sanchome Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku-sanchome+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿三丁目</a> 搭 <span class=\"kw-hi\">副都心線</span> 直達 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋</a>。</li>\n                                    <li><b>備案（約 6 分）：</b>步行至 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿</a> 搭 <span class=\"kw-hi\">JR 山手線（內回）</span> 回池袋。</li>\n                                </ul>",
+                                                "mapQuery": "うしごろエス 新宿 東京都新宿区新宿3-17-10",
+                                                "mapLabel": "Ushigoro S. 導航"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            },
+            {
+                        "day": 6,
+                        "date": "2026-12-08",
+                        "weatherLoc": "tokyo",
+                        "heading": "DAY 6 | 8/12 (二)",
+                        "summary": "退房 ➔ JR + 京成 Skyliner 前往成田機場 ➔ 乘搭 HB2327 返港",
+                        "entries": [
+                                    {
+                                                "kind": "item",
+                                                "id": "6-0",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 12:30",
+                                                "titleHtml": "退房 ➔ 池袋搭 JR 山手線至日暮里轉京成 Skyliner 往成田機場",
+                                                "bookingCode": "",
+                                                "descHtml": "1. 從 Eisei Stay 步行至 <a data-map-query=\"池袋駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%B1%A0%E8%A2%8B%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a>（約 5–10 分鐘），由 <b>JR 剪票口（中央通路或西口方向）</b>進站，前往 <b>JR 山手線月台</b>搭內回列車（往田端・上野・日暮里方向）至 <a data-map-query=\"日暮里駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%97%A5%E6%9A%AE%E9%87%8C%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 日暮里站</a>（車程約 15 分鐘）。<br>\n                                2. 於日暮里站依指標前往 <b>京成電鐵轉乘剪票口</b>，改搭全車指定席 <b>京成 Skyliner</b> 直達 <a data-map-query=\"Narita International Airport\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Narita+International+Airport\" target=\"_blank\"><i class=\"fas fa-plane\"></i> 成田機場</a>（車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。",
+                                                "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-ticket-alt\"></i> Skyliner 搭乘重點</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>建議班次（預 13:00 到機場）：</b>搭乘 <span class=\"kw-hi\">11:40–12:05</span> 左右由日暮里發車的 Skyliner（車程約 36–39 分鐘），可於 <span class=\"kw-hi\">13:00 左右</span> 抵達成田機場。</li>\n                                    <li><b>全車指定席：</b>確認 <span class=\"kw-hi\">3 人連座</span>，日暮里走 <span class=\"kw-hi\">京成轉乘閘門</span>。</li>\n                                </ul>",
+                                                "mapQuery": "Narita International Airport",
+                                                "mapLabel": "成田機場導航"
+                                    },
+                                    {
+                                                "kind": "item",
+                                                "id": "6-1",
+                                                "timeHtml": "<i class=\"far fa-clock\"></i> 16:05 起飛 ➔ 預計 20:10 抵達香港",
+                                                "titleHtml": "東京成田機場 (NRT) ✈️ 香港國際機場 (HKG) (HB2327)",
+                                                "bookingCode": "",
+                                                "descHtml": "搭乘<b>大灣區航空 HB2327 班機</b>（表定飛行約 5 小時 05 分鐘，JST 比 HKT 快 1 小時）：16:05 成田<b>第二航廈（T2）</b>起飛，預計香港時間 20:10 抵達香港國際機場（<b>一號客運大樓 T1</b>）。建議提前完成網上預辦登機並預留充足機場通關與登機時間，平安返港！",
+                                                "alertInnerHtml": "",
+                                                "mapQuery": "Hong Kong International Airport",
+                                                "mapLabel": "香港國際機場"
+                                    }
+                        ],
+                        "hotel": {
+                                    "name": "Eisei Stay Ikebukuro Nishi",
+                                    "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"
+                        }
+            }
+];
+
+        function resolveHotelForDay(dayNum) {
+            const targetDay = Math.max(1, parseInt(dayNum, 10) || 1);
+            let resolved = null;
+            for (const dObj of ITINERARY_DATA) {
+                const dNum = parseInt(dObj.day, 10);
+                if (dNum > targetDay) break;
+                if (dObj.hotel && (dObj.hotel.query || dObj.hotel.name)) {
+                    resolved = {
+                        name: (dObj.hotel.name || dObj.hotel.query || DEFAULT_HOTEL.name).trim(),
+                        query: (dObj.hotel.query || dObj.hotel.name || DEFAULT_HOTEL.query).trim()
+                    };
+                }
+            }
+            return resolved || { ...DEFAULT_HOTEL };
+        }
+
+        function syncHotelHomeButton(dayNum) {
+            const activeDay = dayNum || parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const hotel = resolveHotelForDay(activeDay);
+            const btn = document.getElementById('hotelHomeBtn');
+            const label = document.getElementById('hotelHomeLabel');
+            if (btn) {
+                btn.title = `導航回酒店：${hotel.name}`;
+                btn.setAttribute('aria-label', `導航回酒店：${hotel.name}`);
+            }
+            if (label) {
+                label.textContent = '酒店';
+            }
+        }
+
+        function navigateToDayHotel() {
+            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const hotel = resolveHotelForDay(activeDay);
+            const provider = getEffectiveMapProvider();
+            const mapUrl = buildProviderMapUrl(hotel.query, provider);
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                const providerName = provider === 'apple' ? 'Apple 地圖' : 'Google 地圖';
+                toast.innerHTML = `<i class="fas fa-bed text-warning me-1"></i> 導航至 ${escapeHtmlAttr(hotel.name)}（${providerName}）`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2000);
+            }
+            window.location.href = mapUrl;
+        }
+
+
+
+        function buildMapAnchorHtml(query, label, extraClass = 'btn-map', iconHtml = '<i class="fas fa-map-marker-alt"></i> ') {
+            const qAttr = escapeHtmlAttr(query || '');
+            const hrefVal = buildProviderMapUrl(query || '', getEffectiveMapProvider());
+            return `<a data-map-query="${qAttr}" onclick="return handleMapLinkClick(event, this);" href="${escapeHtmlAttr(hrefVal)}" target="_blank" class="${extraClass}">${iconHtml}${label}</a>`;
+        }
+
+        function hydrateDynamicMapBadges(containerEl) {
+            if (!containerEl) return;
+            containerEl.querySelectorAll('span.mrt-badge[data-map-query]').forEach(span => {
+                const q = span.getAttribute('data-map-query') || '';
+                const a = document.createElement('a');
+                a.className = span.className;
+                a.setAttribute('data-map-query', q);
+                a.setAttribute('onclick', 'return handleMapLinkClick(event, this);');
+                a.setAttribute('href', buildProviderMapUrl(q, getEffectiveMapProvider()));
+                a.setAttribute('target', '_blank');
+                a.innerHTML = span.innerHTML;
+                span.replaceWith(a);
+            });
+        }
+
+        function renderItineraryFromData() {
+            const container = document.getElementById('itineraryContainer');
+            if (!container) return;
+            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const frag = document.createDocumentFragment();
+
+            ITINERARY_DATA.forEach(dayObj => {
+                const sec = document.createElement('div');
+                sec.className = `day-section${dayObj.day === activeDay ? ' active' : ''}`;
+                sec.id = `daySection-${dayObj.day}`;
+                sec.setAttribute('data-date', dayObj.date);
+                sec.setAttribute('data-weather-loc', dayObj.weatherLoc);
+
+                const timelineHtml = dayObj.entries.map(entry => {
+                    if (entry.kind === 'transit') {
+                        return `<div class="transit-time-block">${entry.html}</div>`;
+                    }
+                    const isDone = localStorage.getItem(`tokyo_status-${entry.id}`) === 'true';
+                    const bookingHtml = entry.bookingCode
+                        ? `<div><span class="booking-pill" onclick="copyBooking('${escapeHtmlAttr(entry.bookingCode)}')"><i class="fas fa-ticket-alt"></i> 預約編號：<code>${escapeHtmlAttr(entry.bookingCode)}</code> <i class="far fa-copy ms-1"></i></span></div>`
+                        : '';
+                    const alertHtml = entry.alertInnerHtml
+                        ? `<div class="alert-block">${entry.alertInnerHtml}</div>`
+                        : '';
+                    const mapBtnHtml = entry.mapQuery
+                        ? buildMapAnchorHtml(entry.mapQuery, entry.mapLabel, 'btn-map', '<i class="fas fa-map-marker-alt"></i> ')
+                        : '';
+
+                    return `
+                        <div class="timeline-item${isDone ? ' completed' : ''}" id="item-${escapeHtmlAttr(entry.id)}">
+                            <div class="timeline-badge"></div>
+                            <div class="card-custom">
+                                <span class="time-tag">${entry.timeHtml}</span>
+                                <h3 class="card-title">${entry.titleHtml}</h3>
+                                ${bookingHtml}
+                                <p class="card-desc">${entry.descHtml}</p>
+                                ${alertHtml}
+                                <div class="card-actions">
+                                    ${mapBtnHtml}
+                                    <button class="btn-check${isDone ? ' done' : ''}" onclick="toggleComplete('${escapeHtmlAttr(entry.id)}')"><i class="fas fa-check"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                sec.innerHTML = `
+                    <div class="day-title-box">
+                        <div class="day-title-header">
+                            <h2>${dayObj.heading}</h2>
+                            <div class="weather-box">
+                                <div class="weather-badge-row">
+                                    <span class="weather-cond-tag" id="weather-cond-${dayObj.date}">晴</span>
+                                    <div class="weather-badge" id="weather-${dayObj.date}"><i class="fas fa-sun"></i> 8°C - 14°C</div>
+                                </div>
+                                <span class="weather-note" id="weather-note-${dayObj.date}">東京 · Open-Meteo</span>
+                            </div>
+                        </div>
+                        <p>${dayObj.summary}</p>
+                    </div>
+                    <div class="timeline">${timelineHtml}</div>
+                `;
+                hydrateDynamicMapBadges(sec);
+                frag.appendChild(sec);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(frag);
+        }
+
+
+        const OFFLINE_PENDING_SYNC_KEY = 'tokyo_offline_pending_sync';
+
+        function isBrowserOffline() {
+            return typeof navigator !== 'undefined' && navigator.onLine === false;
+        }
+
+        function setOfflinePendingSync(flag) {
+            try {
+                if (flag) {
+                    localStorage.setItem(OFFLINE_PENDING_SYNC_KEY, 'true');
+                } else {
+                    localStorage.removeItem(OFFLINE_PENDING_SYNC_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function hasOfflinePendingSync() {
+            try {
+                return localStorage.getItem(OFFLINE_PENDING_SYNC_KEY) === 'true';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function syncOfflineStatusUI() {
+            const offline = isBrowserOffline();
+            const hintEl = document.getElementById('cloudSyncHintText');
+            if (offline) {
+                updateCloudSyncBadge('離線模式（已存本機）', 'secondary');
+                if (hintEl) {
+                    hintEl.textContent = '目前處於離線狀態，行程勾選與記帳變更會先安全保存在本機，恢復網路後可再同步至 Google Sheet。';
+                }
+            } else if (hasOfflinePendingSync() && getGasSyncUrl()) {
+                updateCloudSyncBadge('有待同步變更', 'syncing');
+                if (hintEl) {
+                    hintEl.textContent = '已偵測到離線期間的本機變更，正在為你補傳至 Google Sheet...';
+                }
+            }
+        }
+
+        function checkIconFontFallback() {
+            try {
+                const probe = document.createElement('i');
+                probe.className = 'fas fa-bed';
+                probe.style.position = 'absolute';
+                probe.style.left = '-9999px';
+                probe.style.visibility = 'hidden';
+                document.body.appendChild(probe);
+                const fontFamily = window.getComputedStyle(probe).getPropertyValue('font-family') || '';
+                document.body.removeChild(probe);
+                if (!/font awesome/i.test(fontFamily)) {
+                    const hotelIcon = document.getElementById('hotelHomeIcon');
+                    if (hotelIcon && !hotelIcon.dataset.svgFallback) {
+                        hotelIcon.dataset.svgFallback = '1';
+                        hotelIcon.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px;" aria-hidden="true"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>';
+                    }
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener('offline', () => {
+            syncOfflineStatusUI();
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = '<i class="fas fa-wifi text-secondary me-1"></i> 目前離線：已切換為本機儲存模式';
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2200);
+            }
+        });
+
+        window.addEventListener('online', () => {
+            checkIconFontFallback();
+            fetchRealtimeWeather();
+            if (hasOfflinePendingSync() && getGasSyncUrl() && isCloudAutoSyncEnabled()) {
+                enqueueCloudSync({ silent: true, mergeBeforePush: true });
+            } else {
+                syncOfflineStatusUI();
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
+            refreshAllMapLinks();
+            syncHotelHomeButton();
             syncDayNavTop();
+            checkIconFontFallback();
+            syncOfflineStatusUI();
             document.querySelectorAll('.timeline-item').forEach(item => {
                 const id = item.id.replace('item-', '');
                 if (localStorage.getItem(`tokyo_status-${id}`) === 'true') {
@@ -3630,32 +4896,90 @@
             const savedRate = localStorage.getItem('tokyo_rate_jpy100');
             if (savedRate) document.getElementById('rateJPY100').value = savedRate;
 
+            const DEFAULT_GAS_WEBAPP_URL = TRIP_CONFIG.defaultGasWebAppUrl;
+            let savedGasUrl = (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+            if (!savedGasUrl && DEFAULT_GAS_WEBAPP_URL.trim()) {
+                savedGasUrl = DEFAULT_GAS_WEBAPP_URL.trim();
+                localStorage.setItem(GAS_URL_STORAGE_KEY, savedGasUrl);
+            }
+            const gasInputEl = document.getElementById('gasSyncUrlInput');
+            if (gasInputEl && savedGasUrl) gasInputEl.value = savedGasUrl;
+            const savedAutoSync = localStorage.getItem(GAS_AUTO_SYNC_KEY);
+            const autoSwitchEl = document.getElementById('cloudAutoSyncSwitch');
+            if (autoSwitchEl && savedAutoSync !== null) autoSwitchEl.checked = (savedAutoSync === 'true');
+            if (savedGasUrl) {
+                updateCloudSyncBadge('已設定網址', 'secondary');
+            }
+
+            renderItineraryFromData();
             fetchRealtimeWeather();
 
-            let rawExpenses = getExpenses();
-            const hasLegacyFlights = rawExpenses.some(x => x.id === 't_p_kaho_air' || x.id === 't_p_dick_air');
-            if (!rawExpenses || rawExpenses.length === 0 || hasLegacyFlights) {
-                loadPresetExpenses(true);
-            } else {
-                const legacyToDdmmy = {
-                    '12-03': '3/12', '12-04': '4/12', '12-05': '5/12',
-                    '12-06': '6/12', '12-07': '7/12', '12-08': '8/12'
-                };
-                let mutated = false;
-                rawExpenses = rawExpenses.map(item => {
-                    let nextItem = item;
-                    if (nextItem.id === 't_p3' && nextItem.dayLabel === 'Day 2') {
-                        mutated = true;
-                        nextItem = { ...nextItem, date: '7/12', dayLabel: 'Day 5' };
-                    } else if (legacyToDdmmy[nextItem.date]) {
-                        mutated = true;
-                        nextItem = { ...nextItem, date: legacyToDdmmy[nextItem.date] };
+            (async function initExpensesPullFirst() {
+                let cloudCheck = null;
+                if (savedGasUrl && isCloudAutoSyncEnabled()) {
+                    cloudCheck = await syncFromGoogleSheet(true);
+                }
+
+                let rawExpenses = getExpenses();
+                const hasLegacyFlights = rawExpenses.some(x => x.id === 't_p_kaho_air' || x.id === 't_p_dick_air');
+
+                if (cloudCheck && cloudCheck.ok && !cloudCheck.empty) {
+                    updateCalculations(true);
+                    return;
+                }
+
+                if (cloudCheck && !cloudCheck.ok) {
+                    updateCalculations(true);
+                    return;
+                }
+
+                if (isLocalClearedState()) {
+                    updateCalculations(true);
+                    return;
+                }
+
+                if (cloudCheck && cloudCheck.ok && cloudCheck.empty) {
+                    // 雲端確實為空時，僅在本機完全無資料時載入預設，絕不把空白資料覆蓋雲端
+                    if (!rawExpenses || rawExpenses.length === 0) {
+                        loadPresetExpenses(true);
+                        if (savedGasUrl && isCloudAutoSyncEnabled()) {
+                            await pushAllToGoogleSheet(true);
+                        }
+                    } else {
+                        updateCalculations(true);
                     }
-                    return nextItem;
-                });
-                if (mutated) saveExpenses(rawExpenses);
-                updateCalculations();
-            }
+                } else if (!rawExpenses || rawExpenses.length === 0 || hasLegacyFlights) {
+                    // 雲端未成功讀取或離線狀態：僅初始化本機預設，不主動推送空資料覆蓋雲端
+                    if (!rawExpenses || rawExpenses.length === 0) {
+                        isApplyingCloudData = true;
+                        try {
+                            loadPresetExpenses(true);
+                        } finally {
+                            isApplyingCloudData = false;
+                        }
+                        updateCalculations(true);
+                    }
+                } else {
+                    const legacyToDdmmy = {
+                        '12-03': '3/12', '12-04': '4/12', '12-05': '5/12',
+                        '12-06': '6/12', '12-07': '7/12', '12-08': '8/12'
+                    };
+                    let mutated = false;
+                    rawExpenses = rawExpenses.map(item => {
+                        let nextItem = item;
+                        if (nextItem.id === 't_p3' && nextItem.dayLabel === 'Day 2') {
+                            mutated = true;
+                            nextItem = { ...nextItem, date: '7/12', dayLabel: 'Day 5' };
+                        } else if (legacyToDdmmy[nextItem.date]) {
+                            mutated = true;
+                            nextItem = { ...nextItem, date: legacyToDdmmy[nextItem.date] };
+                        }
+                        return nextItem;
+                    });
+                    if (mutated) saveExpenses(rawExpenses);
+                    updateCalculations(true);
+                }
+            })();
         });
     </script>
 </body>
