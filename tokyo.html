@@ -1873,6 +1873,94 @@
             border-bottom-color: rgba(253, 230, 138, 0.22);
         }
 
+        
+        /* 行程文字排版與呼吸感優化 */
+        .timeline {
+            padding-left: 24px;
+            margin-left: 10px;
+        }
+        .timeline-item {
+            margin-bottom: 20px;
+        }
+        .card-custom {
+            padding: 20px 18px;
+        }
+        .card-title {
+            margin-bottom: 10px;
+            line-height: 1.48;
+        }
+        .card-desc {
+            font-size: 0.94rem;
+            line-height: 1.76;
+            margin-bottom: 14px;
+        }
+        .card-desc-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .desc-line {
+            line-height: 1.74;
+        }
+        .desc-pill-label {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-blue-deep);
+            background-color: var(--surface-tint);
+            padding: 1px 8px;
+            border-radius: 6px;
+            margin-right: 6px;
+            vertical-align: baseline;
+        }
+        :root[data-theme="dark"] .desc-pill-label {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #93C5FD;
+        }
+        .mrt-badge {
+            line-height: 1.38;
+            margin: 2px 3px;
+            padding: 2px 9px;
+        }
+        .transit-time-block {
+            padding: 16px 17px;
+            margin: 16px 0 18px 0;
+            line-height: 1.74;
+        }
+        .transit-route-block {
+            margin-top: 6px;
+            line-height: 1.76;
+        }
+        .transit-note-line {
+            margin-top: 6px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background-color: var(--surface-elevated);
+            border: 1px solid var(--line-hairline);
+            font-size: 0.86rem;
+            line-height: 1.65;
+        }
+        :root[data-theme="dark"] .transit-note-line {
+            background-color: #0F172A;
+            border-color: var(--line-soft);
+        }
+        @media (max-width: 600px) {
+            .card-custom,
+            .tip-card,
+            .accounting-zone {
+                padding: 18px 16px !important;
+                margin-bottom: 16px !important;
+            }
+            .card-desc {
+                font-size: 0.93rem;
+                line-height: 1.76;
+            }
+            .transit-time-block {
+                padding: 15px 15px;
+                line-height: 1.75;
+            }
+        }
+
         </style>
 </head>
 <body>
@@ -4381,14 +4469,14 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 10:00 起飛 ➔ 預計 15:25 抵達",
                                                 "titleHtml": "香港國際機場 (HKG) ✈️ 東京成田機場 (NRT) (HB2326)",
                                                 "bookingCode": "",
-                                                "descHtml": "搭乘<b>大灣區航空 HB2326 班機</b>（表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）：10:00 香港起飛（於香港國際機場 <b>T2</b> 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（<b>第二航廈 T2</b>）。抵達後辦理入境審查、海關申報與領取行李。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\">搭乘<b>大灣區航空 HB2326 班機</b>（表定飛行約 4 小時 25 分鐘，GMT+8 與 JST 時差 +1 小時）。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">航班時間</span>10:00 香港起飛（於香港國際機場 <b>T2</b> 辦理登機手續），預計當地時間 15:25 抵達東京成田國際機場（<b>第二航廈 T2</b>）。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">抵達流程</span>辦理入境審查、海關申報與領取行李。</div>\n</div>",
                                                 "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-exclamation-triangle\"></i> 重點提醒</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>入境與交通卡：</b>備妥 <span class=\"kw-hi\">Visit Japan Web</span> QR Code；iPhone 加入 <span class=\"kw-hi\">Suica / PASMO</span>。</li>\n                                    <li><b>提前劃位：</b>今日於日暮里順便劃好 <span class=\"kw-hi\">8/12 回程 Skyliner</span>（3 人連座）。</li>\n                                    <li><b>Day 6 回程建議：</b>HB2327 <span class=\"kw-hi\">16:05 起飛</span>，建議搭 <span class=\"kw-hi\">12:30–13:00</span> 日暮里發車的 Skyliner。</li>\n                                </ul>",
                                                 "mapQuery": "Narita International Airport",
                                                 "mapLabel": "成田機場導航"
                                     },
                                     {
                                                 "kind": "transit",
-                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>成田機場至池袋交通路線與預計時間（總車程約 55–65 分鐘）：</b><br>\n                        由 <a data-map-query=\"Narita Airport Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Narita+Airport+Station\" target=\"_blank\"><i class=\"fas fa-train\"></i> 成田機場站</a> 搭乘 <b>京成 Skyliner</b>（最快約 36–41 分鐘）➔ 至 <a data-map-query=\"Nippori Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Nippori+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 日暮里站</a> 轉乘 JR 山手線（約 15 分鐘）➔ 於 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 往西口方向移動，拖行李建議優先找<b>有電梯的出口（如地下通道 C1、C9 附近電梯或西口無階梯／電梯路線）</b>，少走樓梯。"
+                                                "html": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><i class=\"fas fa-route me-1 text-primary\"></i> <b>成田機場至池袋交通路線（總車程約 55–65 分鐘）</b></div>\n<div class=\"desc-line\"><div class=\"transit-route-block\">由 <span class=\"mrt-badge\" data-map-query=\"Narita Airport Station\"><i class=\"fas fa-train\"></i> 成田機場站</span> 搭乘 <b>京成 Skyliner</b>（最快約 36–41 分鐘）➔ 至 <span class=\"mrt-badge\" data-map-query=\"Nippori Station\"><i class=\"fas fa-subway\"></i> 日暮里站</span> 轉乘 <b>JR 山手線</b>（約 15 分鐘）➔ 至 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span> 往西口移動。</div></div>\n<div class=\"desc-line\"><div class=\"transit-note-line\"><b>行李提醒：</b>拖行李建議優先找<b>有電梯的出口（地下通道 C1、C9 附近電梯或西口無階梯／電梯路線）</b>，少走樓梯。</div></div>\n</div>"
                                     },
                                     {
                                                 "kind": "item",
@@ -4396,7 +4484,7 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 下午抵達後",
                                                 "titleHtml": "入住：Eisei Stay Ikebukuro Nishi",
                                                 "bookingCode": "",
-                                                "descHtml": "地址：東京都豐島區池袋 2-12-10。<br>\n                                由 <a data-map-query=\"池袋駅 西口\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%B1%A0%E8%A2%8B%E9%A7%85+%E8%A5%BF%E5%8F%A3\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站西口</a> 步行前往（約 5–10 分鐘）。<b>出口與行李提醒：</b>池袋站西側地下通道出口較多（如 C1 附近有升降機／電梯、C6 步行距離近但需留意階梯），拖大型行李建議先搭站內電梯上地面或走有電梯的 C1／C9 方向再步行往飯店，避免扛行李爬樓梯。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><span class=\"desc-pill-label\">飯店地址</span>東京都豐島區池袋 2-12-10</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">步行路線</span>由 <span class=\"mrt-badge\" data-map-query=\"池袋駅 西口\"><i class=\"fas fa-subway\"></i> 池袋站西口</span> 步行前往（約 5–10 分鐘）。</div>\n<div class=\"desc-line\"><div class=\"transit-note-line\"><b>出口與行李提醒：</b>池袋站西側地下通道出口較多（如 C1 附近有升降機／電梯、C6 步行距離近但需留意階梯），拖大型行李建議先搭站內電梯上地面或走有電梯的 C1／C9 方向再步行往飯店，避免扛行李爬樓梯。</div></div>\n</div>",
                                                 "alertInnerHtml": "",
                                                 "mapQuery": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10",
                                                 "mapLabel": "Eisei Stay 導航"
@@ -4431,7 +4519,7 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 08:45 - 09:40",
                                                 "titleHtml": "池袋出發 ➔ 抵達「Busta 新宿」高速巴士總站",
                                                 "bookingCode": "",
-                                                "descHtml": "由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b> 至 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿站</a>（車程約 6 分鐘），抵達後<b>建議走「新南改札」(New South Gate)</b>，步行前往 4 樓 <a data-map-query=\"Busta Shinjuku\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Busta+Shinjuku\" target=\"_blank\"><i class=\"fas fa-bus\"></i> Busta 新宿</a>（步行約 3–5 分鐘）。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\">由 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b> 至 <span class=\"mrt-badge\" data-map-query=\"Shinjuku Station\"><i class=\"fas fa-subway\"></i> 新宿站</span>（車程約 6 分鐘）。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">轉乘指引</span>抵達後<b>建議走「新南改札」(New South Gate)</b>，步行前往 4 樓 <span class=\"mrt-badge\" data-map-query=\"Busta Shinjuku\"><i class=\"fas fa-bus\"></i> Busta 新宿</span>（步行約 3–5 分鐘）。</div>\n</div>",
                                                 "alertInnerHtml": "",
                                                 "mapQuery": "Busta Shinjuku",
                                                 "mapLabel": "Busta 新宿導航"
@@ -4464,7 +4552,7 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 17:25 - 19:15",
                                                 "titleHtml": "搭乘 17:25 回程巴士返回新宿",
                                                 "bookingCode": "",
-                                                "descHtml": "搭乘 17:25 班次高速巴士返回新宿（<b>車程約 1 小時 50 分鐘</b>）。抵達 Busta 新宿後，於 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿站</a> 搭乘 <b>JR 山手線（外回：往池袋・上野方向）</b> 返回 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a>（車程約 6 分鐘）。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\">搭乘 17:25 班次高速巴士返回新宿（<b>車程約 1 小時 50 分鐘</b>）。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">回程接駁</span>抵達 Busta 新宿後，於 <span class=\"mrt-badge\" data-map-query=\"Shinjuku Station\"><i class=\"fas fa-subway\"></i> 新宿站</span> 搭乘 <b>JR 山手線（外回：往池袋・上野方向）</b> 返回 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span>（車程約 6 分鐘）。</div>\n</div>",
                                                 "alertInnerHtml": "",
                                                 "mapQuery": "富士急ハイランド 高速バスのりば",
                                                 "mapLabel": "富士急巴士站導航"
@@ -4495,7 +4583,7 @@
                                     },
                                     {
                                                 "kind": "transit",
-                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>前往六本木交通與預計時間（供參考）：</b><br>\n                        \n                        <b>原有路線（新宿轉乘都營大江戶線，約 25–30 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘地鐵至新宿轉 <b>都營大江戶線（往六本木・大門方向）</b> 至 <a data-map-query=\"Roppongi Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Roppongi+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 六本木站</a>；<b>出口提醒：</b>視搭乘路線（日比谷線／都營大江戶線）往六本木站 3 號、7 號或鄰近地面出口出站，晚上進出請留意站內指標並結伴同行，出站後<b>步行約 5–8 分鐘</b>抵達會場。<br>\n                        \n                        <hr class=\"my-2 border-secondary-subtle\">\n                        \n                        <b>建議路線 2（副都心線轉日比谷線／步行少走新宿大站轉乘，約 25–35 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>東京 Metro 副都心線</b> 至 <a data-map-query=\"Higashi-Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Higashi-Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 東新宿站</a> 或 <a data-map-query=\"Naka-meguro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Naka-meguro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 中目黑方向銜接日比谷線</a>（亦可搭副都心線至 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a> 轉乘／視當下即時路線規劃選擇少走站內通道的轉乘站）前往 <a data-map-query=\"Roppongi Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Roppongi+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 六本木站</a>，出站後步行約 5–8 分鐘抵達會場。"
+                                                "html": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><i class=\"fas fa-route me-1 text-primary\"></i> <b>前往六本木交通路線參考</b></div>\n<div class=\"desc-line\"><div class=\"transit-route-block\"><b>路線 1（新宿轉乘都營大江戶線，約 25–30 分鐘）：</b>由 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span> 搭地鐵至新宿轉 <b>都營大江戶線（往六本木・大門方向）</b> 至 <span class=\"mrt-badge\" data-map-query=\"Roppongi Station\"><i class=\"fas fa-subway\"></i> 六本木站</span>。</div></div>\n<div class=\"desc-line\"><div class=\"transit-route-block\"><b>路線 2（副都心線轉日比谷線，約 25–35 分鐘）：</b>由 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span> 搭 <b>東京 Metro 副都心線</b> 至 <span class=\"mrt-badge\" data-map-query=\"Higashi-Shinjuku Station\"><i class=\"fas fa-subway\"></i> 東新宿站</span> 或 <span class=\"mrt-badge\" data-map-query=\"Naka-meguro Station\"><i class=\"fas fa-subway\"></i> 中目黑方向銜接日比谷線</span>（亦可搭副都心線至 <span class=\"mrt-badge\" data-map-query=\"Shibuya Station\"><i class=\"fas fa-subway\"></i> 澀谷站</span> 轉乘，視即時路線選擇少走通道的轉乘站）前往 <span class=\"mrt-badge\" data-map-query=\"Roppongi Station\"><i class=\"fas fa-subway\"></i> 六本木站</span>。</div></div>\n<div class=\"desc-line\"><div class=\"transit-note-line\"><b>出口與步行提醒：</b>視搭乘路線往六本木站 3 號、7 號或鄰近地面出口出站，晚上進出請留意站內指標並結伴同行，出站後<b>步行約 5–8 分鐘</b>抵達會場。</div></div>\n</div>"
                                     },
                                     {
                                                 "kind": "item",
@@ -4538,7 +4626,7 @@
                                                 "timeHtml": "<i class=\"fas fa-hot-tub\"></i> 下午 / 傍晚溫泉二選一（選擇 A）",
                                                 "titleHtml": "選擇 A：豐島園 庭之湯 (Niwa no Yu) — 靜謐日式庭園泡湯",
                                                 "bookingCode": "",
-                                                "descHtml": "<b>特色亮點：</b>位於練馬區，主打靜謐日式庭園景觀露天風呂、地下 1,445 公尺天然溫泉及泳裝共用 Bade 區（可加購岩盤浴），適合想純粹遠離人潮、安靜舒緩前兩天疲勞。<br>\n                                \n                                <b>交通路線（全程約 27 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>西武池袋線</b> 轉 <b>西武豐島線</b> 至 <a data-map-query=\"豊島園駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E8%B1%8A%E5%B3%B6%E5%9C%92%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-train\"></i> 豐島園站</a>，往「庭之湯／向山庭園」方向出站，步行約 3 分鐘即達。<br>\n                                \n                                <b>營業時間與票價參考：</b>10:00–23:00（最終入場 22:00）；週日一般入館 3,300 日圓（18:00 後 2,400 日圓），岩盤浴另加 800 日圓。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><span class=\"desc-pill-label\">特色亮點</span>位於練馬區，主打靜謐日式庭園景觀露天風呂、地下 1,445 公尺天然溫泉及泳裝共用 Bade 區（可加購岩盤浴），適合想純粹遠離人潮、安靜舒緩前兩天疲勞。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">交通路線</span>全程約 27 分鐘。由 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span> 搭乘 <b>西武池袋線</b> 轉 <b>西武豐島線</b> 至 <span class=\"mrt-badge\" data-map-query=\"豊島園駅\"><i class=\"fas fa-train\"></i> 豐島園站</span>，往「庭之湯／向山庭園」方向出站，步行約 3 分鐘即達。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">時間與票價</span>10:00–23:00（最終入場 22:00）；週日一般入館 3,300 日圓（18:00 後 2,400 日圓），岩盤浴另加 800 日圓。</div>\n</div>",
                                                 "alertInnerHtml": "",
                                                 "mapQuery": "Niwa no Yu Toshimaen Tokyo",
                                                 "mapLabel": "豐島園 庭之湯導航"
@@ -4549,7 +4637,7 @@
                                                 "timeHtml": "<i class=\"fas fa-hot-tub\"></i> 下午 / 傍晚溫泉二選一（選擇 B）",
                                                 "titleHtml": "選擇 B：東京巨蛋 Spa LaQua — 都會高空景觀與購物美食一次滿足",
                                                 "bookingCode": "",
-                                                "descHtml": "<b>特色亮點：</b>位於東京巨蛋城 LaQua 大樓 6F，車程最快且周邊機能極強！擁有地下 1,700 公尺天然溫泉、多款桑拿與南國風情 Healing Bade（岩盤浴），泡完可直接於巨蛋城逛街、享用晚餐。<br>\n                                \n                                <b>交通路線（全程約 12 分鐘）：</b>由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>東京 Metro 丸之內線</b> 至 <a data-map-query=\"後楽園駅 東京ドームシティ\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E5%BE%8C%E6%A5%BD%E5%9C%92%E9%A7%85+%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%E3%82%B7%E3%83%86%E3%82%A3\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 後樂園站</a>，往「東京巨蛋城／LaQua（2 號出口或商場連通方向）」出站，步行約 5 分鐘即達（亦可由春日站／水道橋站步行前往）。<br>\n                                \n                                <b>營業時間與票價參考：</b>11:00–翌 09:00（18 歲以上利用）；週日入館約 3,500–4,700 日圓起（19:00 後夜間票折 1,000 日圓），岩盤浴另計。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><span class=\"desc-pill-label\">特色亮點</span>位於東京巨蛋城 LaQua 大樓 6F，車程最快且周邊機能極強！擁有地下 1,700 公尺天然溫泉、多款桑拿與南國風情 Healing Bade（岩盤浴），泡完可直接於巨蛋城逛街、享用晚餐。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">交通路線</span>全程約 12 分鐘。由 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span> 搭乘 <b>東京 Metro 丸之內線</b> 至 <span class=\"mrt-badge\" data-map-query=\"後楽園駅 東京ドームシティ\"><i class=\"fas fa-subway\"></i> 後樂園站</span>，往「東京巨蛋城／LaQua（2 號出口或商場連通方向）」出站，步行約 5 分鐘即達（亦可由春日站／水道橋站步行前往）。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">時間與票價</span>11:00–翌 09:00（18 歲以上利用）；週日入館約 3,500–4,700 日圓起（19:00 後夜間票折 1,000 日圓），岩盤浴另計。</div>\n</div>",
                                                 "alertInnerHtml": "",
                                                 "mapQuery": "Spa LaQua Tokyo Dome City",
                                                 "mapLabel": "水療中心 LaQua 導航"
@@ -4580,7 +4668,7 @@
                                     },
                                     {
                                                 "kind": "transit",
-                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>池袋前往澀谷交通與預計時間（總車程約 11 分鐘）：</b><br>\n                        由 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b>（約 11 分鐘）或搭乘 <b>東京 Metro 副都心線（往元町・中華街方向）</b> 直達 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a>。"
+                                                "html": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><i class=\"fas fa-route me-1 text-primary\"></i> <b>池袋前往澀谷交通路線（總車程約 11 分鐘）</b></div>\n<div class=\"desc-line\"><div class=\"transit-route-block\">由 <span class=\"mrt-badge\" data-map-query=\"Ikebukuro Station\"><i class=\"fas fa-subway\"></i> 池袋站</span> 搭乘 <b>JR 山手線（外回：往新宿・澀谷方向）</b>（約 11 分鐘），或搭乘 <b>東京 Metro 副都心線（往元町・中華街方向）</b> 直達 <span class=\"mrt-badge\" data-map-query=\"Shibuya Station\"><i class=\"fas fa-subway\"></i> 澀谷站</span>。</div></div>\n</div>"
                                     },
                                     {
                                                 "kind": "item",
@@ -4588,14 +4676,14 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 16:00 入場",
                                                 "titleHtml": "THE WORLD OF BIOHAZARD 30周年展",
                                                 "bookingCode": "855809675",
-                                                "descHtml": "<b>超清晰步行指引：</b><br>\n                                1. 從 <a data-map-query=\"Shibuya Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shibuya+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 澀谷站</a> 出站後，走<b>「八公口」(Hachiko Exit)</b>，穿過著名澀谷十字路口。<br>\n                                2. 沿著<b>井之頭通 (Inokashira Dori)</b> 往宇田川町方向直行（往唐吉訶德方向），<b>步行約 6–7 分鐘</b>。<br>\n                                3. 目標大樓：<b>澀谷 BEAM (Shibuya Beam)</b>，展覽位於大樓 <b>4樓 BEAM Gallery</b>。<br>\n                                地址：東京都澀谷區宇田川町31-2 澀谷 BEAM 4F。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><span class=\"desc-pill-label\">展演地址</span>東京都澀谷區宇田川町 31-2 澀谷 BEAM 4F</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">步驟 1</span>從 <span class=\"mrt-badge\" data-map-query=\"Shibuya Station\"><i class=\"fas fa-subway\"></i> 澀谷站</span> 出站後，走<b>「八公口」(Hachiko Exit)</b>，穿過著名澀谷十字路口。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">步驟 2</span>沿著<b>井之頭通 (Inokashira Dori)</b> 往宇田川町方向直行（往唐吉訶德方向），<b>步行約 6–7 分鐘</b>。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">步驟 3</span>抵達目標大樓 <b>澀谷 BEAM (Shibuya Beam)</b>，展覽位於大樓 <b>4樓 BEAM Gallery</b>。</div>\n</div>",
                                                 "alertInnerHtml": "",
                                                 "mapQuery": "東京都渋谷区宇田川町31-2 渋谷BEAM",
                                                 "mapLabel": "澀谷 BEAM 導航"
                                     },
                                     {
                                                 "kind": "transit",
-                                                "html": "<i class=\"fas fa-route me-1 text-primary\"></i> <b>澀谷前往新宿燒肉餐廳交通與預計時間（總車程約 7–12 分鐘）：</b><br>\n                        由澀谷站搭乘 <b>東京 Metro 副都心線（往和光市方向）</b> 至 <a data-map-query=\"Shinjuku-sanchome Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku-sanchome+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿三丁目站</a>（車程約 5 分鐘，<b>建議走 E5 出口</b>），出站後<b>步行約 2 分鐘</b>即達大樓。"
+                                                "html": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><i class=\"fas fa-route me-1 text-primary\"></i> <b>澀谷前往新宿燒肉餐廳交通（總車程約 7–12 分鐘）</b></div>\n<div class=\"desc-line\"><div class=\"transit-route-block\">由澀谷站搭乘 <b>東京 Metro 副都心線（往和光市方向）</b> 至 <span class=\"mrt-badge\" data-map-query=\"Shinjuku-sanchome Station\"><i class=\"fas fa-subway\"></i> 新宿三丁目站</span>（車程約 5 分鐘，<b>建議走 E5 出口</b>），出站後<b>步行約 2 分鐘</b>即達大樓。</div></div>\n</div>"
                                     },
                                     {
                                                 "kind": "item",
@@ -4603,7 +4691,7 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 20:00 (已預訂)",
                                                 "titleHtml": "晚餐：Ushigoro S. Shinjuku (うしごろエス 新宿店)",
                                                 "bookingCode": "JZMGZD",
-                                                "descHtml": "頂級全包廂和牛燒肉盛宴。<br>地址：東京都新宿区新宿3-17-10 HULIC &amp; New SHINJUKU 11F。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\">頂級全包廂和牛燒肉盛宴。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">餐廳地址</span>東京都新宿区新宿 3-17-10 HULIC &amp; New SHINJUKU 11F</div>\n</div>",
                                                 "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-subway\"></i> 回池袋路線重點</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>最快（約 5 分）：</b><a data-map-query=\"Shinjuku-sanchome Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku-sanchome+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿三丁目</a> 搭 <span class=\"kw-hi\">副都心線</span> 直達 <a data-map-query=\"Ikebukuro Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Ikebukuro+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋</a>。</li>\n                                    <li><b>備案（約 6 分）：</b>步行至 <a data-map-query=\"Shinjuku Station\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Shinjuku+Station\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 新宿</a> 搭 <span class=\"kw-hi\">JR 山手線（內回）</span> 回池袋。</li>\n                                </ul>",
                                                 "mapQuery": "うしごろエス 新宿 東京都新宿区新宿3-17-10",
                                                 "mapLabel": "Ushigoro S. 導航"
@@ -4627,7 +4715,7 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 10:30 - 12:30",
                                                 "titleHtml": "退房 ➔ 池袋搭 JR 山手線至日暮里轉京成 Skyliner 往成田機場",
                                                 "bookingCode": "",
-                                                "descHtml": "1. 從 Eisei Stay 步行至 <a data-map-query=\"池袋駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%B1%A0%E8%A2%8B%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 池袋站</a>（約 5–10 分鐘），由 <b>JR 剪票口（中央通路或西口方向）</b>進站，前往 <b>JR 山手線月台</b>搭內回列車（往田端・上野・日暮里方向）至 <a data-map-query=\"日暮里駅\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=%E6%97%A5%E6%9A%AE%E9%87%8C%E9%A7%85\" target=\"_blank\"><i class=\"fas fa-subway\"></i> 日暮里站</a>（車程約 15 分鐘）。<br>\n                                2. 於日暮里站依指標前往 <b>京成電鐵轉乘剪票口</b>，改搭全車指定席 <b>京成 Skyliner</b> 直達 <a data-map-query=\"Narita International Airport\" onclick=\"return handleMapLinkClick(event, this);\" class=\"mrt-badge\" href=\"https://maps.google.com/?q=Narita+International+Airport\" target=\"_blank\"><i class=\"fas fa-plane\"></i> 成田機場</a>（車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\"><span class=\"desc-pill-label\">步驟 1</span>從 Eisei Stay 步行至 <span class=\"mrt-badge\" data-map-query=\"池袋駅\"><i class=\"fas fa-subway\"></i> 池袋站</span>（約 5–10 分鐘），由 <b>JR 剪票口（中央通路或西口方向）</b>進站，前往 <b>JR 山手線月台</b>搭內回列車（往田端・上野・日暮里方向）至 <span class=\"mrt-badge\" data-map-query=\"日暮里駅\"><i class=\"fas fa-subway\"></i> 日暮里站</span>（車程約 15 分鐘）。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">步驟 2</span>於日暮里站依指標前往 <b>京成電鐵轉乘剪票口</b>，改搭全車指定席 <b>京成 Skyliner</b> 直達 <span class=\"mrt-badge\" data-map-query=\"Narita International Airport\"><i class=\"fas fa-plane\"></i> 成田機場</span>（車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。</div>\n</div>",
                                                 "alertInnerHtml": "<div class=\"alert-block-title\"><i class=\"fas fa-ticket-alt\"></i> Skyliner 搭乘重點</div>\n                                \n                                <ul class=\"alert-list\">\n                                    <li><b>建議班次（預 13:00 到機場）：</b>搭乘 <span class=\"kw-hi\">11:40–12:05</span> 左右由日暮里發車的 Skyliner（車程約 36–39 分鐘），可於 <span class=\"kw-hi\">13:00 左右</span> 抵達成田機場。</li>\n                                    <li><b>全車指定席：</b>確認 <span class=\"kw-hi\">3 人連座</span>，日暮里走 <span class=\"kw-hi\">京成轉乘閘門</span>。</li>\n                                </ul>",
                                                 "mapQuery": "Narita International Airport",
                                                 "mapLabel": "成田機場導航"
@@ -4638,7 +4726,7 @@
                                                 "timeHtml": "<i class=\"far fa-clock\"></i> 16:05 起飛 ➔ 預計 20:10 抵達香港",
                                                 "titleHtml": "東京成田機場 (NRT) ✈️ 香港國際機場 (HKG) (HB2327)",
                                                 "bookingCode": "",
-                                                "descHtml": "搭乘<b>大灣區航空 HB2327 班機</b>（表定飛行約 5 小時 05 分鐘，JST 比 HKT 快 1 小時）：16:05 成田<b>第二航廈（T2）</b>起飛，預計香港時間 20:10 抵達香港國際機場（<b>一號客運大樓 T1</b>）。建議提前完成網上預辦登機並預留充足機場通關與登機時間，平安返港！",
+                                                "descHtml": "<div class=\"card-desc-stack\">\n<div class=\"desc-line\">搭乘<b>大灣區航空 HB2327 班機</b>（表定飛行約 5 小時 05 分鐘，JST 比 HKT 快 1 小時）。</div>\n<div class=\"desc-line\"><span class=\"desc-pill-label\">返港時間</span>16:05 成田<b>第二航廈（T2）</b>起飛，預計香港時間 20:10 抵達香港國際機場（<b>一號客運大樓 T1</b>）。</div>\n<div class=\"desc-line\">建議提前完成網上預辦登機並預留充足機場通關與登機時間，平安返港！</div>\n</div>",
                                                 "alertInnerHtml": "",
                                                 "mapQuery": "Hong Kong International Airport",
                                                 "mapLabel": "香港國際機場"
@@ -4685,14 +4773,10 @@
             const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
             const hotel = resolveHotelForDay(activeDay);
             const provider = getEffectiveMapProvider();
-            const mapUrl = buildProviderMapUrl(hotel.query, provider);
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                const providerName = provider === 'apple' ? 'Apple 地圖' : 'Google 地圖';
-                toast.innerHTML = `<i class="fas fa-bed text-warning me-1"></i> 導航至 ${escapeHtmlAttr(hotel.name)}（${providerName}）`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2000);
-            }
+            const mapUrl = buildProviderMapUrl(hotel.query, provider, {
+                directions: true,
+                travelMode: 'transit'
+            });
             window.location.href = mapUrl;
         }
 
