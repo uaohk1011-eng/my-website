@@ -2975,6 +2975,11 @@
                             ? rawSplit
                             : (expType === 'personal' ? [payer] : [...ALL_MEMBERS]);
 
+                        const rawUpdatedAt = (typeof row.updatedAt === 'string' && row.updatedAt.trim())
+                            ? row.updatedAt.trim()
+                            : ((typeof row.updated_at === 'string' && row.updated_at.trim()) ? row.updated_at.trim() : '');
+                        const updatedAt = new Date().toISOString();
+
                         sanitized.push({
                             id,
                             date: dateStr,
@@ -2985,7 +2990,8 @@
                             splitWith,
                             name,
                             currency,
-                            amount: amt
+                            amount: amt,
+                            updatedAt
                         });
                     });
 
@@ -3462,10 +3468,14 @@
             const tomb = tombstoneMap.get(cleanId);
             if (!tomb) return false;
             const itemTs = parseIsoTs(item.updatedAt);
+            const tombTs = (typeof tomb.deletedAtTs === 'number' && !Number.isNaN(tomb.deletedAtTs))
+                ? tomb.deletedAtTs
+                : parseIsoTs(tomb.deletedAt);
+            if (Number.isNaN(tombTs)) return false;
             if (Number.isNaN(itemTs)) {
-                return !getPendingEditedIds().has(cleanId);
+                return false;
             }
-            return itemTs <= tomb.deletedAtTs;
+            return itemTs <= tombTs;
         }
 
         function mergeExpensesLists(localList, cloudList, preferredIds = null, deletedIds = null, tombstoneMapArg = null) {
@@ -3602,7 +3612,7 @@
                 updateCloudSyncBadge('同步比對中...', 'syncing');
                 try {
                     let activeTombMap = getTombstoneMap();
-                    let listToPush = getExpenses().filter(x => !activeTombMap.has(String(x.id)));
+                    let listToPush = getExpenses().filter(x => !isItemDeletedByTombstone(x, activeTombMap));
                     const doMergePull = shouldPerformAutoMergePull(requestedMerge);
 
                     if (doMergePull) {
@@ -3618,7 +3628,7 @@
                                 activeTombMap = combineTombstoneMaps(getTombstoneMap(), cloudTombs);
                                 persistTombstoneMap(activeTombMap);
                                 // 重新抓最新本機清單，避免排隊等待期間發生的後續刪除被舊 listToPush 覆蓋
-                                const latestLocalList = getExpenses().filter(x => !activeTombMap.has(String(x.id)));
+                                const latestLocalList = getExpenses().filter(x => !isItemDeletedByTombstone(x, activeTombMap));
                                 if (Array.isArray(pullData.expenses)) {
                                     const cloudNormalized = normalizeImportedExpenseList(pullData.expenses);
                                     const deletedSet = new Set(activeTombMap.keys());
@@ -3640,7 +3650,7 @@
                     } else {
                         // 冷卻期內或連續操作收斂後：直接以最新本機墓碑與清單推送，減少多餘 GET 往返
                         activeTombMap = getTombstoneMap();
-                        listToPush = getExpenses().filter(x => !activeTombMap.has(String(x.id)));
+                        listToPush = getExpenses().filter(x => !isItemDeletedByTombstone(x, activeTombMap));
                     }
 
                     const currentIdsSet = new Set(listToPush.map(x => String(x.id)));
@@ -3898,10 +3908,7 @@
             editingExpenseIds.delete(targetId);
             markExpensesDeleted([targetId]);
             clearPendingEditedIds([targetId]);
-            let records = getExpenses().filter(item => {
-                const itemId = String(item.id);
-                return itemId !== targetId && !getTombstoneMap().has(itemId);
-            });
+            let records = getExpenses().filter(item => String(item.id) !== targetId);
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([targetId]) });
             updateCalculations();
         }
@@ -3999,17 +4006,21 @@
                 { id: 't_p6_skyliner',date: '8/12', dayLabel: 'Day 6', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Skyliner', currency: 'HKD', amount: 612.00 }
             ];
 
+            const nowIso = new Date().toISOString();
             let current = getExpenses().filter(x => x.id !== 't_p_kaho_air' && x.id !== 't_p_dick_air');
             presets.forEach(p => {
+                const freshItem = { ...p, updatedAt: nowIso };
                 const idx = current.findIndex(x => x.id === p.id);
                 if (idx === -1) {
-                    current.push(p);
+                    current.push(freshItem);
                 } else if (!isAutoMode) {
-                    current[idx] = p;
+                    current[idx] = freshItem;
                 }
             });
 
-            unmarkExpensesDeleted(presets.map(p => p.id));
+            const presetIds = presets.map(p => p.id);
+            unmarkExpensesDeleted(presetIds);
+            markExpensesEdited(presetIds);
             setLocalClearedState(false);
 
             // 載入預設項目時僅寫入本機，不自動推送雲端，避免誤蓋多人資料
@@ -4452,7 +4463,9 @@
                     return;
                 }
                 const snap = JSON.parse(raw);
-                const list = normalizeImportedExpenseList(snap && snap.expenses ? snap.expenses : []);
+                const nowIso = new Date().toISOString();
+                const list = normalizeImportedExpenseList(snap && snap.expenses ? snap.expenses : [])
+                    .map(item => ({ ...item, updatedAt: nowIso }));
                 if (!list.length) {
                     alert('備份內容為空，無法還原。');
                     return;
@@ -4463,6 +4476,9 @@
 還原後僅更新本機紀錄，不會自動覆蓋 Google Sheets（如需同步至雲端，請手動按「整批覆蓋上傳」）。`)) {
                     return;
                 }
+                const restoredIds = list.map(item => String(item.id));
+                unmarkExpensesDeleted(restoredIds);
+                markExpensesEdited(restoredIds);
                 editingExpenseIds.clear();
                 setLocalClearedState(false);
                 isApplyingCloudData = true;
