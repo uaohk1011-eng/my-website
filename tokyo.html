@@ -2084,12 +2084,14 @@
             overflow-y: auto;
             padding-right: 2px;
         }
-        :root[data-theme="dark"] #cloudPullModeModal .modal-content {
+        :root[data-theme="dark"] #cloudPullModeModal .modal-content,
+        :root[data-theme="dark"] #actionConfirmModal .modal-content {
             background-color: var(--surface-card);
             color: var(--ink-primary);
             border: 1px solid var(--line-soft) !important;
         }
-        :root[data-theme="dark"] #cloudPullModeModal .btn-close {
+        :root[data-theme="dark"] #cloudPullModeModal .btn-close,
+        :root[data-theme="dark"] #actionConfirmModal .btn-close {
             filter: invert(1) grayscale(100%) brightness(200%);
         }
 
@@ -2116,9 +2118,25 @@
                         </button>
                         <button type="button" class="btn btn-outline-danger text-start p-2.5" style="border-radius: 12px;" onclick="executeCloudPullWithMode('replace')">
                             <div class="fw-bold small"><i class="fas fa-sync-alt me-1"></i> 完整取代（以雲端為準）</div>
-                            <div style="font-size: 0.74rem;">先讀取雲端資料，確認成功後以 Google Sheet 現有紀錄完整覆蓋本機帳本（覆蓋前會先自動快照進本機保險箱）。</div>
+                            <div style="font-size: 0.74rem;">先讀取雲端資料，確認成功後以 Google Sheet 現有紀錄完整覆蓋本機帳本（覆蓋前會先自動備份進本機資料）。</div>
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通用操作確認視窗（統一樣式） -->
+    <div class="modal fade" id="actionConfirmModal" tabindex="-1" aria-labelledby="actionConfirmModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+                <div class="modal-header border-0 pb-1">
+                    <h6 class="modal-title fw-bold" id="actionConfirmModalTitle">確認操作</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body pt-2 pb-3">
+                    <div class="small text-muted mb-3" id="actionConfirmModalDesc" style="line-height: 1.55;"></div>
+                    <div class="d-grid gap-2" id="actionConfirmModalButtons"></div>
                 </div>
             </div>
         </div>
@@ -2327,10 +2345,10 @@
                 </div>
             </div>
 
-            <!-- 4.5 本機操作保險箱（與雲端完全隔離） -->
+            <!-- 4.5 本機資料（與雲端完全隔離） -->
             <div class="accounting-zone local-vault-zone" id="localVaultZone">
                 <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <div class="accounting-title mb-0"><i class="fas fa-shield-alt me-2 text-success"></i>本機操作保險箱</div>
+                    <div class="accounting-title mb-0"><i class="fas fa-shield-alt me-2 text-success"></i>本機資料</div>
                     <span class="vault-stat-pill" id="localVaultCountBadge">0 筆本機留底</span>
                 </div>
                 <p class="small text-muted mb-2" style="line-height: 1.55;">
@@ -2340,31 +2358,39 @@
                     <span id="localVaultLastUpdatedText">尚無本機操作留底</span>
                 </div>
                 <div class="expense-action-grid">
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="captureFullLedgerToLocalVault()" title="將目前畫面上的全部帳目（包含其他人輸入的項目）手動鎖進本機保險箱">
-                        <i class="fas fa-camera me-1 text-warning"></i>手動全帳本快照
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="captureFullLedgerToLocalVault()" title="將目前畫面上的全部帳目（包含其他人輸入的項目）手動備份至本機資料">
+                        <i class="fas fa-camera me-1 text-warning"></i>手動備份資料
                     </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="toggleLocalVaultDrawer()" id="toggleVaultDrawerBtn" title="檢視保險箱內容、已刪除留底與操作日誌">
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="toggleLocalVaultDrawer()" id="toggleVaultDrawerBtn" title="檢視本機資料內容、已刪除留底與操作日誌">
                         <i class="fas fa-history me-1 text-primary"></i>檢視紀錄／單筆還原
                     </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreFromLocalVault()" title="當雲端資料遺失或異常時，從本機保險箱救回資料">
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreFromLocalVault()" title="當雲端資料遺失或異常時，從本機資料整批救回帳本">
                         <i class="fas fa-life-ring me-1 text-success"></i>整批救回帳本
                     </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportLocalVaultJson()" title="單獨匯出本機保險箱與操作日誌 JSON">
-                        <i class="fas fa-file-export me-1"></i>匯出保險箱 JSON
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportLocalVaultJson()" title="單獨匯出本機資料與操作日誌 JSON">
+                        <i class="fas fa-file-export me-1"></i>匯出本地 JSON
                     </button>
                 </div>
 
-                <!-- 可展開的保險箱檢視抽屜 -->
+                <!-- 可展開的本機資料檢視抽屜 -->
                 <div class="vault-drawer-panel" id="localVaultDrawer">
                     <div class="vault-subtabs">
                         <button type="button" class="vault-subtab-btn active" id="vaultTabBtn-items" onclick="switchLocalVaultSubtab('items')">
-                            保險箱項目 (<span id="vaultItemsTabCount">0</span>)
+                            本機留底項目 (<span id="vaultItemsTabCount">0</span>)
                         </button>
                         <button type="button" class="vault-subtab-btn" id="vaultTabBtn-logs" onclick="switchLocalVaultSubtab('logs')">
                             操作流水日誌 (<span id="vaultLogsTabCount">0</span>)
                         </button>
                     </div>
-                    <div id="vaultSubView-items" class="vault-scroll-list"></div>
+                    <div id="vaultSubView-items-wrap">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <span class="text-muted" style="font-size:0.74rem;">可單筆還原／刪除，或一鍵清空本機留底</span>
+                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 flex-shrink-0" style="font-size:0.74rem;" onclick="clearAllLocalVaultItems()" title="清空所有本機留底項目與操作日誌（需確認）">
+                                <i class="fas fa-trash-alt me-1"></i>清除所有資料
+                            </button>
+                        </div>
+                        <div id="vaultSubView-items" class="vault-scroll-list"></div>
+                    </div>
                     <div id="vaultSubView-logs" class="vault-scroll-list" style="display:none;"></div>
                 </div>
             </div>
@@ -3104,30 +3130,122 @@
             }
         }
 
-        async function pushAllToGoogleSheet(silent = true) {
+        function showActionConfirmModal({ titleHtml, descHtml, buttons = [] }) {
+            const modalEl = document.getElementById('actionConfirmModal');
+            const titleEl = document.getElementById('actionConfirmModalTitle');
+            const descEl = document.getElementById('actionConfirmModalDesc');
+            const btnsEl = document.getElementById('actionConfirmModalButtons');
+
+            if (!modalEl || !titleEl || !descEl || !btnsEl || !(window.bootstrap && window.bootstrap.Modal)) {
+                const plainText = (descHtml || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                const primaryBtn = buttons[0];
+                if (confirm(plainText) && primaryBtn && typeof primaryBtn.onClick === 'function') {
+                    primaryBtn.onClick();
+                }
+                return;
+            }
+
+            titleEl.innerHTML = titleHtml || '確認操作';
+            descEl.innerHTML = descHtml || '';
+            btnsEl.innerHTML = '';
+
+            const instance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+
+            buttons.forEach(btnCfg => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const variant = btnCfg.variant || 'primary';
+                if (variant === 'primary') {
+                    btn.className = 'btn btn-primary text-start p-2.5';
+                    btn.style.cssText = 'border-radius: 12px; background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;';
+                } else if (variant === 'success') {
+                    btn.className = 'btn btn-success text-start p-2.5';
+                    btn.style.cssText = 'border-radius: 12px; background: linear-gradient(135deg, #0D9488, #0F766E); border: none;';
+                } else if (variant === 'danger') {
+                    btn.className = 'btn btn-danger text-start p-2.5';
+                    btn.style.cssText = 'border-radius: 12px; border: none;';
+                } else if (variant === 'outline-danger') {
+                    btn.className = 'btn btn-outline-danger text-start p-2.5';
+                    btn.style.cssText = 'border-radius: 12px;';
+                } else if (variant === 'outline-primary') {
+                    btn.className = 'btn btn-outline-primary text-start p-2.5';
+                    btn.style.cssText = 'border-radius: 12px;';
+                } else {
+                    btn.className = 'btn btn-outline-secondary text-start p-2.5';
+                    btn.style.cssText = 'border-radius: 12px;';
+                }
+
+                const subHtml = btnCfg.sublabel
+                    ? `<div style="font-size: 0.74rem; opacity: ${variant === 'primary' || variant === 'success' || variant === 'danger' ? '0.92' : '0.85'};">${btnCfg.sublabel}</div>`
+                    : '';
+                btn.innerHTML = `<div class="fw-bold small">${btnCfg.label || '確定'}</div>${subHtml}`;
+                btn.onclick = () => {
+                    instance.hide();
+                    if (typeof btnCfg.onClick === 'function') {
+                        setTimeout(() => btnCfg.onClick(), 120);
+                    }
+                };
+                btnsEl.appendChild(btn);
+            });
+
+            instance.show();
+        }
+
+        async function pushAllToGoogleSheet(silent = true, skipConfirm = false) {
             if (!getGasSyncUrl()) {
                 alert('請先貼上 Google Apps Script Web App 網址。');
                 return;
             }
             const localRecords = getExpenses();
             const count = localRecords.length;
-            if (isLocalClearedState() || count === 0) {
-                const ok = confirm(
-                    `⚠️ 警告：目前本機有 ${count} 筆開支紀錄（處於空白／已清空狀態）。\n` +
-                    `確定要用「空白狀態」整批覆蓋 Google Sheet 嗎？此動作會清空雲端目前資料！`
-                );
-                if (!ok) return;
-            } else {
-                const ok = confirm(
-                    `⚠️ 確定要執行「整批覆蓋上傳」嗎？\n\n` +
-                    `• 將以目前本機的 ${count} 筆紀錄直接覆蓋 Google Sheet\n` +
-                    `• 若其他裝置剛剛新增或修改了尚未同步到本機的項目，可能會被覆蓋`
-                );
-                if (!ok) return;
+            const executeUpload = () => {
+                setLocalClearedState(false);
+                const allIds = new Set(localRecords.map(item => String(item.id)));
+                return enqueueCloudSync({ silent: silent, mergeBeforePush: false, touchedIds: allIds });
+            };
+
+            if (skipConfirm) {
+                return executeUpload();
             }
-            setLocalClearedState(false);
-            const allIds = new Set(localRecords.map(item => String(item.id)));
-            return enqueueCloudSync({ silent: silent, mergeBeforePush: false, touchedIds: allIds });
+
+            if (isLocalClearedState() || count === 0) {
+                showActionConfirmModal({
+                    titleHtml: `<i class="fas fa-exclamation-triangle text-danger me-2"></i>警告：空白狀態覆蓋雲端`,
+                    descHtml: `目前本機有 <b>${count} 筆</b>開支紀錄（處於空白／已清空狀態）。<br>確定要用「空白狀態」整批覆蓋 Google Sheet 嗎？此動作會清空雲端目前資料！`,
+                    buttons: [
+                        {
+                            variant: 'danger',
+                            label: `<i class="fas fa-cloud-upload-alt me-1"></i> 確定以空白狀態覆蓋雲端`,
+                            sublabel: `清空 Google Sheet 現有紀錄並同步目前空白狀態。`,
+                            onClick: executeUpload
+                        },
+                        {
+                            variant: 'secondary',
+                            label: `<i class="fas fa-times me-1"></i> 取消`,
+                            sublabel: `保留 Google Sheet 現有資料，不做任何變更。`
+                        }
+                    ]
+                });
+                return;
+            }
+
+            showActionConfirmModal({
+                titleHtml: `<i class="fas fa-cloud-upload-alt text-primary me-2"></i>確認整批覆蓋上傳`,
+                descHtml: `目前本機共有 <b>${count} 筆</b>開支紀錄，請確認是否要直接覆蓋 Google Sheet 雲端資料：`,
+                buttons: [
+                    {
+                        variant: 'primary',
+                        label: `<i class="fas fa-cloud-upload-alt me-1"></i> 確定整批覆蓋上傳（${count} 筆）`,
+                        sublabel: `以目前本機帳本完整覆蓋 Google Sheet（若其他裝置有尚未同步的新增／修改將會被覆蓋）。`,
+                        onClick: executeUpload
+                    },
+                    {
+                        variant: 'secondary',
+                        label: `<i class="fas fa-times me-1"></i> 取消`,
+                        sublabel: `暫不上傳，維持雲端現狀。`
+                    }
+                ]
+            });
         }
 
         function triggerImportExpensesJson() {
@@ -3146,7 +3264,11 @@
                     const parsed = JSON.parse(String(e.target.result || ''));
                     const rawList = Array.isArray(parsed)
                         ? parsed
-                        : (parsed && Array.isArray(parsed.expenses) ? parsed.expenses : null);
+                        : (parsed && Array.isArray(parsed.expenses)
+                            ? parsed.expenses
+                            : (parsed && Array.isArray(parsed.vaultItems)
+                                ? parsed.vaultItems.filter(v => v && !v.deletedInLocal && v.item).map(v => v.item)
+                                : null));
 
                     if (!rawList) {
                         throw new Error('找不到有效的 expenses 陣列');
@@ -3186,9 +3308,6 @@
                             ? rawSplit
                             : (expType === 'personal' ? [payer] : [...ALL_MEMBERS]);
 
-                        const rawUpdatedAt = (typeof row.updatedAt === 'string' && row.updatedAt.trim())
-                            ? row.updatedAt.trim()
-                            : ((typeof row.updated_at === 'string' && row.updated_at.trim()) ? row.updated_at.trim() : '');
                         const updatedAt = new Date().toISOString();
 
                         sanitized.push({
@@ -3211,74 +3330,123 @@
                     }
 
                     const existing = getExpenses();
-                    let finalList = sanitized;
-                    let modeMsg = `已匯入 ${sanitized.length} 筆紀錄並直接覆蓋 Google Sheet`;
 
-                    let mergeMode = false;
-                    if (existing.length > 0) {
-                        mergeMode = confirm(
-                            `偵測到目前已有 ${existing.length} 筆開支紀錄，以及 ${sanitized.length} 筆可匯入項目。\n\n按「確定」＝ 合併（依 ID 去重，保留原有紀錄並加入新項目）\n按「取消」＝ 取代（以匯入檔案完全覆蓋現有紀錄）`
-                        );
-                        if (!mergeMode) { editingExpenseIds.clear(); }
-                        if (mergeMode) {
+                    const executeJsonImport = (mergeMode) => {
+                        const nowIso = new Date().toISOString();
+                        let finalList = sanitized.map(item => ({ ...item, updatedAt: nowIso }));
+                        let modeToastText = `已匯入 ${finalList.length} 筆紀錄至本機帳本！`;
+
+                        if (mergeMode && existing.length > 0) {
                             const mapById = new Map();
                             existing.forEach(item => mapById.set(String(item.id), item));
                             let addedCount = 0;
-                            sanitized.forEach(item => {
+                            finalList.forEach(item => {
                                 const key = String(item.id);
                                 if (!mapById.has(key)) {
-                                    mapById.set(key, item);
                                     addedCount++;
-                                } else {
-                                    mapById.set(key, item);
                                 }
+                                mapById.set(key, item);
                             });
                             finalList = Array.from(mapById.values());
-                            modeMsg = `已合併匯入 ${addedCount} 筆新紀錄（共 ${finalList.length} 筆）並直接覆蓋 Google Sheet`;
+                            modeToastText = `已合併匯入 ${addedCount} 筆新紀錄（共 ${finalList.length} 筆）至本機帳本！`;
+                        } else {
+                            editingExpenseIds.clear();
                         }
-                    }
 
-                    if (parsed && !Array.isArray(parsed) && parsed.exchangeRate && parseFloat(parsed.exchangeRate.jpy100ToHKD) > 0) {
-                        const importedRate = parseFloat(parsed.exchangeRate.jpy100ToHKD);
-                        document.getElementById('rateJPY100').value = importedRate.toFixed(2);
-                        localStorage.setItem('tokyo_rate_jpy100', importedRate.toFixed(2));
-                    }
-
-                    const finalIds = finalList.map(item => String(item.id));
-                    const finalIdSet = new Set(finalIds);
-                    unmarkExpensesDeleted(finalIds);
-                    markExpensesEdited(finalIds);
-
-                    if (!mergeMode && existing.length > 0) {
-                        const removedIds = existing
-                            .map(item => String(item.id))
-                            .filter(id => !finalIdSet.has(id));
-                        if (removedIds.length > 0) {
-                            unmarkExpensesDeleted(removedIds);
-                            clearPendingEditedIds(removedIds);
+                        if (parsed && !Array.isArray(parsed) && parsed.exchangeRate && parseFloat(parsed.exchangeRate.jpy100ToHKD) > 0) {
+                            const importedRate = parseFloat(parsed.exchangeRate.jpy100ToHKD);
+                            document.getElementById('rateJPY100').value = importedRate.toFixed(2);
+                            localStorage.setItem('tokyo_rate_jpy100', importedRate.toFixed(2));
                         }
-                    }
 
-                    isApplyingCloudData = true;
-                    try {
-                        localStorage.setItem('tokyo_expenses_list', JSON.stringify(finalList));
-                    } finally {
-                        isApplyingCloudData = false;
-                    }
-                    updateCalculations(true);
+                        const finalIds = finalList.map(item => String(item.id));
+                        const finalIdSet = new Set(finalIds);
+                        unmarkExpensesDeleted(finalIds);
+                        markExpensesEdited(finalIds);
+                        setLocalClearedState(false);
 
-                    if (getGasSyncUrl()) {
-                        enqueueCloudSync({
-                            silent: true,
-                            mergeBeforePush: false,
-                            touchedIds: new Set(finalIds)
-                        });
-                    }
+                        if (!mergeMode && existing.length > 0) {
+                            const removedIds = existing
+                                .map(item => String(item.id))
+                                .filter(id => !finalIdSet.has(id));
+                            if (removedIds.length > 0) {
+                                unmarkExpensesDeleted(removedIds);
+                                clearPendingEditedIds(removedIds);
+                            }
+                        }
 
-                    const toast = document.getElementById('copyToast');
-                    toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> ${modeMsg}`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2600);
+                        appendLocalOpLog(
+                            'restore',
+                            { id: 'BATCH', name: `JSON 匯入 (${finalList.length} 筆)`, currency: 'HKD', amount: 0 },
+                            mergeMode ? `合併匯入 JSON (${sanitized.length} 筆)` : `覆蓋匯入 JSON (${sanitized.length} 筆)`,
+                            null,
+                            finalList
+                        );
+                        renderLocalVaultUI();
+
+                        isApplyingCloudData = true;
+                        try {
+                            localStorage.setItem('tokyo_expenses_list', JSON.stringify(finalList));
+                            updateCalculations(true);
+                        } finally {
+                            isApplyingCloudData = false;
+                        }
+
+                        const toast = document.getElementById('copyToast');
+                        if (toast) {
+                            toast.innerHTML = `<i class="fas fa-file-import text-success me-1"></i> ${modeToastText}`;
+                            toast.style.display = 'block';
+                            setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                        }
+
+                        if (getGasSyncUrl()) {
+                            setTimeout(() => {
+                                showActionConfirmModal({
+                                    titleHtml: `<i class="fas fa-cloud-upload-alt text-primary me-2"></i>是否立即上傳覆蓋雲端？`,
+                                    descHtml: `已成功將 <b>${finalList.length} 筆</b>紀錄匯入至本機帳本。<br>是否要立即整批上傳並覆蓋 Google Sheet 雲端資料，讓雲端與目前本機完全一致？`,
+                                    buttons: [
+                                        {
+                                            variant: 'primary',
+                                            label: `<i class="fas fa-cloud-upload-alt me-1"></i> 立即上傳並覆蓋雲端（${finalList.length} 筆）`,
+                                            sublabel: `以目前匯入後的 ${finalList.length} 筆本機帳本直接覆蓋 Google Sheet。`,
+                                            onClick: () => {
+                                                pushAllToGoogleSheet(false, true);
+                                            }
+                                        },
+                                        {
+                                            variant: 'secondary',
+                                            label: `<i class="fas fa-clock me-1"></i> 稍後再說（僅保留在本機）`,
+                                            sublabel: `暫不上傳雲端，之後可隨時手動按「整批覆蓋上傳」。`
+                                        }
+                                    ]
+                                });
+                            }, 220);
+                        }
+                    };
+
+                    showActionConfirmModal({
+                        titleHtml: `<i class="fas fa-file-import text-primary me-2"></i>選擇匯入 JSON 方式`,
+                        descHtml: `JSON 檔案內共有 <b>${sanitized.length} 筆</b>有效開支紀錄，目前本機帳本有 <b>${existing.length} 筆</b>：`,
+                        buttons: [
+                            {
+                                variant: 'primary',
+                                label: `<i class="fas fa-code-branch me-1"></i> 合併匯入（建議）`,
+                                sublabel: `保留目前帳本項目，並依 ID 補上／更新 JSON 內的 ${sanitized.length} 筆紀錄。`,
+                                onClick: () => executeJsonImport(true)
+                            },
+                            {
+                                variant: 'outline-danger',
+                                label: `<i class="fas fa-sync-alt me-1"></i> 完整覆蓋本機帳本`,
+                                sublabel: `完全以 JSON 檔案內的這 ${sanitized.length} 筆紀錄取代目前本機帳本。`,
+                                onClick: () => executeJsonImport(false)
+                            },
+                            {
+                                variant: 'secondary',
+                                label: `<i class="fas fa-times me-1"></i> 取消`,
+                                sublabel: `不做任何變更。`
+                            }
+                        ]
+                    });
                 } catch (err) {
                     alert('匯入失敗：請確認選擇的是有效的 JSON 檔案（格式需包含 expenses 陣列或項目清單）。');
                 }
@@ -4416,9 +4584,9 @@
             const map = getLocalVaultMap();
             const entry = map.get(targetId);
             const itemName = (entry && entry.item && entry.item.name) ? entry.item.name : targetId;
-            if (!confirm(`確定要從「本機操作保險箱」徹底移除「${itemName}」嗎？
+            if (!confirm(`確定要從「本機資料」徹底移除「${itemName}」嗎？
 
-移除後將無法再從保險箱救回此筆紀錄（不會影響目前帳本與 Google Sheet）。`)) {
+移除後將無法再從本機資料救回此筆紀錄（不會影響目前帳本與 Google Sheet）。`)) {
                 return;
             }
             map.delete(targetId);
@@ -4431,7 +4599,7 @@
 
             const toast = document.getElementById('copyToast');
             if (toast) {
-                toast.innerHTML = `<i class="fas fa-trash-alt text-danger me-1"></i> 已從本機保險箱徹底移除「${escapeHtmlAttr(itemName)}」`;
+                toast.innerHTML = `<i class="fas fa-trash-alt text-danger me-1"></i> 已從本機資料徹底移除「${escapeHtmlAttr(itemName)}」`;
                 toast.style.display = 'block';
                 setTimeout(() => { toast.style.display = 'none'; }, 2200);
             }
@@ -4440,56 +4608,64 @@
         function captureFullLedgerToLocalVault() {
             const currentRecords = getExpenses();
             if (!currentRecords || currentRecords.length === 0) {
-                alert('目前畫面上沒有任何開支紀錄可建立快照。');
+                alert('目前畫面上沒有任何開支紀錄可建立備份。');
                 return;
             }
-            const ok = confirm(
-                `確定要將目前畫面上全部 ${currentRecords.length} 筆開支（包含其他人輸入、你未曾修改的項目）手動鎖進「本機操作保險箱」嗎？
 
-` +
-                `• 此操作完全存在本機，不會更動 Google Sheet
-` +
-                `• 既有的本機新增／修改留底會一併保留`
-            );
-            if (!ok) return;
+            showActionConfirmModal({
+                titleHtml: `<i class="fas fa-camera text-warning me-2"></i>確認手動備份資料`,
+                descHtml: `目前畫面上共有 <b>${currentRecords.length} 筆</b>開支紀錄（包含旅伴輸入的項目），是否全部備份至「本機資料」？`,
+                buttons: [
+                    {
+                        variant: 'primary',
+                        label: `<i class="fas fa-shield-alt me-1"></i> 確定備份全部 ${currentRecords.length} 筆至本機`,
+                        sublabel: `完全保存在這台裝置，不會更動 Google Sheet，且會保留既有的本機新增／修改留底。`,
+                        onClick: () => {
+                            const map = getLocalVaultMap();
+                            const nowIso = new Date().toISOString();
+                            let addedOrUpdated = 0;
 
-            const map = getLocalVaultMap();
-            const nowIso = new Date().toISOString();
-            let addedOrUpdated = 0;
+                            currentRecords.forEach(rawItem => {
+                                const id = String(rawItem.id);
+                                const existing = map.get(id);
+                                const cloned = {
+                                    ...rawItem,
+                                    id,
+                                    splitWith: normalizeSplitWith(rawItem)
+                                };
+                                const preserveOrigin = (existing && !existing.deletedInLocal && (existing.origin === 'created' || existing.origin === 'edited'))
+                                    ? existing.origin
+                                    : 'snapshot';
+                                map.set(id, {
+                                    id,
+                                    origin: preserveOrigin,
+                                    deletedInLocal: false,
+                                    deletedAt: null,
+                                    savedAt: nowIso,
+                                    item: cloned
+                                });
+                                addedOrUpdated++;
+                            });
 
-            currentRecords.forEach(rawItem => {
-                const id = String(rawItem.id);
-                const existing = map.get(id);
-                const cloned = {
-                    ...rawItem,
-                    id,
-                    splitWith: normalizeSplitWith(rawItem)
-                };
-                // 若保險箱裡原本沒有，或原本標記已刪除但現在帳本上確實存在，則收入快照
-                const preserveOrigin = (existing && !existing.deletedInLocal && (existing.origin === 'created' || existing.origin === 'edited'))
-                    ? existing.origin
-                    : 'snapshot';
-                map.set(id, {
-                    id,
-                    origin: preserveOrigin,
-                    deletedInLocal: false,
-                    deletedAt: null,
-                    savedAt: nowIso,
-                    item: cloned
-                });
-                addedOrUpdated++;
+                            const snapshotBatch = currentRecords.map(r => ({ ...r, id: String(r.id), splitWith: normalizeSplitWith(r) }));
+                            appendLocalOpLog('snapshot', { id: 'ALL', name: `全帳本備份 (${addedOrUpdated} 筆)`, currency: 'HKD', amount: 0 }, `手動收入全部 ${addedOrUpdated} 筆紀錄`, null, snapshotBatch);
+                            saveLocalVaultMap(map, { lastSnapshotAt: nowIso, lastAction: 'snapshot' });
+
+                            const toast = document.getElementById('copyToast');
+                            if (toast) {
+                                toast.innerHTML = `<i class="fas fa-shield-alt text-success me-1"></i> 已將全部 ${addedOrUpdated} 筆帳目備份至本機資料！`;
+                                toast.style.display = 'block';
+                                setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                            }
+                        }
+                    },
+                    {
+                        variant: 'secondary',
+                        label: `<i class="fas fa-times me-1"></i> 取消`,
+                        sublabel: `不執行備份，返回開支紀錄。`
+                    }
+                ]
             });
-
-            const snapshotBatch = currentRecords.map(r => ({ ...r, id: String(r.id), splitWith: normalizeSplitWith(r) }));
-            appendLocalOpLog('snapshot', { id: 'ALL', name: `全帳本快照 (${addedOrUpdated} 筆)`, currency: 'HKD', amount: 0 }, `手動收入全部 ${addedOrUpdated} 筆紀錄`, null, snapshotBatch);
-            saveLocalVaultMap(map, { lastSnapshotAt: nowIso, lastAction: 'snapshot' });
-
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas fa-shield-alt text-success me-1"></i> 已將全部 ${addedOrUpdated} 筆帳目鎖進本機保險箱！`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2400);
-            }
         }
 
         function toggleLocalVaultDrawer() {
@@ -4500,7 +4676,7 @@
             panel.classList.toggle('open', willOpen);
             if (btn) {
                 btn.innerHTML = willOpen
-                    ? `<i class="fas fa-chevron-up me-1 text-primary"></i>收合保險箱明細`
+                    ? `<i class="fas fa-chevron-up me-1 text-primary"></i>收合本機資料明細`
                     : `<i class="fas fa-history me-1 text-primary"></i>檢視紀錄／單筆還原`;
             }
             if (willOpen) renderLocalVaultUI();
@@ -4510,12 +4686,52 @@
             localVaultActiveSubtab = tab === 'logs' ? 'logs' : 'items';
             const btnItems = document.getElementById('vaultTabBtn-items');
             const btnLogs = document.getElementById('vaultTabBtn-logs');
-            const viewItems = document.getElementById('vaultSubView-items');
+            const viewItemsWrap = document.getElementById('vaultSubView-items-wrap');
             const viewLogs = document.getElementById('vaultSubView-logs');
             if (btnItems) btnItems.classList.toggle('active', localVaultActiveSubtab === 'items');
             if (btnLogs) btnLogs.classList.toggle('active', localVaultActiveSubtab === 'logs');
-            if (viewItems) viewItems.style.display = localVaultActiveSubtab === 'items' ? 'block' : 'none';
+            if (viewItemsWrap) viewItemsWrap.style.display = localVaultActiveSubtab === 'items' ? 'block' : 'none';
             if (viewLogs) viewLogs.style.display = localVaultActiveSubtab === 'logs' ? 'block' : 'none';
+        }
+
+        function clearAllLocalVaultItems() {
+            const map = getLocalVaultMap();
+            const logs = getLocalOpLogs();
+            if (map.size === 0 && logs.length === 0) {
+                alert('本機留底項目與操作日誌目前已經是空的。');
+                return;
+            }
+
+            showActionConfirmModal({
+                titleHtml: `<i class="fas fa-exclamation-triangle text-danger me-2"></i>確認清除所有本機留底資料`,
+                descHtml: `目前本機資料中共有 <b>${map.size} 筆</b>留底項目與 <b>${logs.length} 筆</b>操作日誌。<br>清除後將<b>無法再從本機資料單筆還原或整批救回</b>（不會影響目前帳本與 Google Sheet）。確定要全部清除嗎？`,
+                buttons: [
+                    {
+                        variant: 'danger',
+                        label: `<i class="fas fa-trash-alt me-1"></i> 確定清除所有本機留底（共 ${map.size} 筆）`,
+                        sublabel: `永久清空本機留底項目與操作流水日誌，釋放本機留底空間。`,
+                        onClick: () => {
+                            try {
+                                localStorage.removeItem(LOCAL_VAULT_ITEMS_KEY);
+                                localStorage.removeItem(LOCAL_VAULT_LOGS_KEY);
+                                localStorage.removeItem(LOCAL_VAULT_META_KEY);
+                            } catch (e) {}
+                            renderLocalVaultUI();
+                            const toast = document.getElementById('copyToast');
+                            if (toast) {
+                                toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已清除所有本機留底項目與操作日誌！`;
+                                toast.style.display = 'block';
+                                setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                            }
+                        }
+                    },
+                    {
+                        variant: 'secondary',
+                        label: `<i class="fas fa-times me-1"></i> 取消`,
+                        sublabel: `保留現有本機留底資料，不做任何清除。`
+                    }
+                ]
+            });
         }
 
         function restoreSingleItemFromVault(id) {
@@ -4537,7 +4753,7 @@
             entry.savedAt = nowIso;
             entry.origin = entry.origin === 'deleted_local' ? 'edited' : entry.origin;
             map.set(String(id), entry);
-            appendLocalOpLog('restore', restoredItem, '從本機保險箱單筆還原');
+            appendLocalOpLog('restore', restoredItem, '從本機資料單筆還原');
             saveLocalVaultMap(map, { lastAction: 'restore' });
 
             // 寫回目前使用中的帳本並解除墓碑
@@ -4568,73 +4784,112 @@
             const map = getLocalVaultMap();
             const activeEntries = Array.from(map.values()).filter(e => e && !e.deletedInLocal && e.item);
             if (activeEntries.length === 0) {
-                alert('本機保險箱目前沒有可整批還原的有效項目（若要救回已刪除的單筆項目，請按「檢視紀錄／單筆還原」）。');
+                alert('本機資料目前沒有可整批還原的有效項目（若要救回已刪除的單筆項目，請按「檢視紀錄／單筆還原」）。');
                 return;
             }
 
             const currentRecords = getExpenses();
-            const mergeMode = confirm(
-                `本機保險箱共有 ${activeEntries.length} 筆有效留底項目（已自動排除你在本機主動刪除的項目），目前帳本有 ${currentRecords.length} 筆。
 
-` +
-                `按「確定」＝ 合併救回（保留現有帳本項目，並把保險箱中的本機紀錄補回／更新）
-` +
-                `按「取消」＝ 完全以本機保險箱覆蓋目前本機帳本
+            const executeVaultRestore = (mergeMode) => {
+                const nowIso = new Date().toISOString();
+                const restoredIds = [];
+                let finalRecords = [];
 
-` +
-                `⚠️ 同步提醒：此操作僅更新本機，不會自動覆蓋 Google Sheet；若選擇覆蓋且希望雲端完全一致（不把雲端舊項目又合併回來），請於救回後手動按「整批覆蓋上傳」。`
-            );
-
-            const nowIso = new Date().toISOString();
-            const restoredIds = [];
-            let finalRecords = [];
-
-            if (mergeMode) {
-                const byId = new Map();
-                currentRecords.forEach(item => byId.set(String(item.id), item));
-                activeEntries.forEach(entry => {
-                    const id = String(entry.id);
-                    restoredIds.push(id);
-                    byId.set(id, {
-                        ...entry.item,
-                        id,
-                        splitWith: normalizeSplitWith(entry.item),
-                        updatedAt: nowIso
+                if (mergeMode) {
+                    const byId = new Map();
+                    currentRecords.forEach(item => byId.set(String(item.id), item));
+                    activeEntries.forEach(entry => {
+                        const id = String(entry.id);
+                        restoredIds.push(id);
+                        byId.set(id, {
+                            ...entry.item,
+                            id,
+                            splitWith: normalizeSplitWith(entry.item),
+                            updatedAt: nowIso
+                        });
                     });
-                });
-                finalRecords = Array.from(byId.values());
-            } else {
-                finalRecords = activeEntries.map(entry => {
-                    const id = String(entry.id);
-                    restoredIds.push(id);
-                    return {
-                        ...entry.item,
-                        id,
-                        splitWith: normalizeSplitWith(entry.item),
-                        updatedAt: nowIso
-                    };
-                });
-            }
+                    finalRecords = Array.from(byId.values());
+                } else {
+                    finalRecords = activeEntries.map(entry => {
+                        const id = String(entry.id);
+                        restoredIds.push(id);
+                        return {
+                            ...entry.item,
+                            id,
+                            splitWith: normalizeSplitWith(entry.item),
+                            updatedAt: nowIso
+                        };
+                    });
+                }
 
-            unmarkExpensesDeleted(restoredIds);
-            markExpensesEdited(restoredIds);
-            setLocalClearedState(false);
-            appendLocalOpLog('restore', { id: 'BATCH', name: `整批救回 (${restoredIds.length} 筆)`, currency: 'HKD', amount: 0 }, mergeMode ? '合併救回本機帳本' : '覆蓋救回本機帳本（如需同步雲端請按整批覆蓋上傳）', null, finalRecords);
+                unmarkExpensesDeleted(restoredIds);
+                markExpensesEdited(restoredIds);
+                setLocalClearedState(false);
+                appendLocalOpLog('restore', { id: 'BATCH', name: `整批救回 (${restoredIds.length} 筆)`, currency: 'HKD', amount: 0 }, mergeMode ? '合併救回本機帳本' : '覆蓋救回本機帳本', null, finalRecords);
 
-            isApplyingCloudData = true;
-            try {
-                localStorage.setItem('tokyo_expenses_list', JSON.stringify(finalRecords));
-                updateCalculations(true);
-            } finally {
-                isApplyingCloudData = false;
-            }
+                isApplyingCloudData = true;
+                try {
+                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(finalRecords));
+                    updateCalculations(true);
+                } finally {
+                    isApplyingCloudData = false;
+                }
 
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas fa-life-ring text-success me-1"></i> 已從本機保險箱救回 ${restoredIds.length} 筆紀錄！`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2500);
-            }
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-life-ring text-success me-1"></i> 已從本機資料救回 ${restoredIds.length} 筆紀錄！`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                }
+
+                if (getGasSyncUrl()) {
+                    setTimeout(() => {
+                        showActionConfirmModal({
+                            titleHtml: `<i class="fas fa-cloud-upload-alt text-primary me-2"></i>是否立即上傳覆蓋雲端？`,
+                            descHtml: `已成功將 <b>${finalRecords.length} 筆</b>紀錄救回至本機帳本。<br>是否要立即整批上傳並覆蓋 Google Sheet 雲端資料，讓雲端與目前本機完全一致？`,
+                            buttons: [
+                                {
+                                    variant: 'primary',
+                                    label: `<i class="fas fa-cloud-upload-alt me-1"></i> 立即上傳並覆蓋雲端（${finalRecords.length} 筆）`,
+                                    sublabel: `以目前救回後的 ${finalRecords.length} 筆本機帳本直接覆蓋 Google Sheet。`,
+                                    onClick: () => {
+                                        pushAllToGoogleSheet(false, true);
+                                    }
+                                },
+                                {
+                                    variant: 'secondary',
+                                    label: `<i class="fas fa-clock me-1"></i> 稍後再說（僅保留在本機）`,
+                                    sublabel: `暫不上傳雲端，之後可隨時手動按「整批覆蓋上傳」。`
+                                }
+                            ]
+                        });
+                    }, 220);
+                }
+            };
+
+            showActionConfirmModal({
+                titleHtml: `<i class="fas fa-life-ring text-success me-2"></i>選擇整批救回帳本方式`,
+                descHtml: `本機資料共有 <b>${activeEntries.length} 筆</b>有效留底（已排除你在本機主動刪除的項目），目前帳本有 <b>${currentRecords.length} 筆</b>：`,
+                buttons: [
+                    {
+                        variant: 'primary',
+                        label: `<i class="fas fa-code-branch me-1"></i> 合併救回（建議）`,
+                        sublabel: `保留目前帳本項目，並把本機資料中的留底紀錄補回／更新。`,
+                        onClick: () => executeVaultRestore(true)
+                    },
+                    {
+                        variant: 'outline-danger',
+                        label: `<i class="fas fa-sync-alt me-1"></i> 完整覆蓋本機帳本`,
+                        sublabel: `完全以這 ${activeEntries.length} 筆本機留底資料取代目前本機帳本。`,
+                        onClick: () => executeVaultRestore(false)
+                    },
+                    {
+                        variant: 'secondary',
+                        label: `<i class="fas fa-times me-1"></i> 取消`,
+                        sublabel: `不做任何變更。`
+                    }
+                ]
+            });
         }
 
         function exportLocalVaultJson() {
@@ -4665,7 +4920,7 @@
 
             const toast = document.getElementById('copyToast');
             if (toast) {
-                toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已匯出本機保險箱 JSON（含 ${map.size} 筆留底與 ${logs.length} 筆日誌）`;
+                toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已匯出本地 JSON（含 ${map.size} 筆留底與 ${logs.length} 筆日誌）`;
                 toast.style.display = 'block';
                 setTimeout(() => { toast.style.display = 'none'; }, 2400);
             }
@@ -4712,7 +4967,7 @@
             const itemsView = document.getElementById('vaultSubView-items');
             if (itemsView) {
                 if (map.size === 0) {
-                    itemsView.innerHTML = `<div class="text-center text-muted py-3 small">保險箱目前是空的。只要在本機新增、修改或刪除任何一筆開支，就會自動保存在這裡。</div>`;
+                    itemsView.innerHTML = `<div class="text-center text-muted py-3 small">本機資料目前是空的。只要在本機新增、修改或刪除任何一筆開支，就會自動保存在這裡。</div>`;
                 } else {
                     const sortedEntries = Array.from(map.values()).sort((a, b) => {
                         return (Date.parse(b.savedAt || 0) || 0) - (Date.parse(a.savedAt || 0) || 0);
@@ -4741,10 +4996,10 @@
                                     <div class="text-muted" style="font-size:0.73rem;">${escapeHtmlAttr(it.dayLabel || '')} · ${escapeHtmlAttr(it.payer || '')} · ${amtStr} · ${timeStr}</div>
                                 </div>
                                 <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.73rem;" onclick="restoreSingleItemFromVault('${escapeHtmlAttr(entry.id)}')" title="將保險箱此筆紀錄寫回目前帳本">
+                                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.73rem;" onclick="restoreSingleItemFromVault('${escapeHtmlAttr(entry.id)}')" title="將此筆本機留底寫回目前帳本">
                                         <i class="fas fa-undo me-1"></i>還原
                                     </button>
-                                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size:0.73rem;" onclick="permanentlyDeleteFromVault('${escapeHtmlAttr(entry.id)}')" title="從保險箱徹底刪除">
+                                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size:0.73rem;" onclick="permanentlyDeleteFromVault('${escapeHtmlAttr(entry.id)}')" title="從本機資料徹底刪除">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
                                 </div>
@@ -4866,7 +5121,7 @@
             const allRecords = getExpenses();
             const targetItem = allRecords.find(item => String(item.id) === targetId);
             if (targetItem) {
-                recordLocalVaultMutation('delete', targetItem, `本機刪除（已保留於保險箱）`);
+                recordLocalVaultMutation('delete', targetItem, `本機刪除（已保留於本機資料）`);
             }
             editingExpenseIds.delete(id);
             editingExpenseIds.delete(targetId);
@@ -4976,7 +5231,7 @@
                 const ok = confirm(
                     `⚠️ 確定要執行「完整取代」嗎？\n\n` +
                     `• 將先讀取 Google Sheet，確認成功後以雲端資料完全覆蓋目前本機的 ${localCount} 筆紀錄\n` +
-                    `• 覆蓋前會自動將目前本機 ${localCount} 筆紀錄備份進「本機操作保險箱」`
+                    `• 覆蓋前會自動將目前本機 ${localCount} 筆紀錄備份進「本機資料」`
                 );
                 if (!ok) return;
             }
@@ -4992,60 +5247,74 @@
         }
 
         function loadPresetExpenses(isAutoMode = false) {
-            if (!isAutoMode) {
-                const ok = confirm(
-                    '是否僅在「本機」載入預設項目（含各人機票、訂房、門票、Skyliner）？\n\n' +
-                    '防呆說明：此操作只會更新本機紀錄，不會自動覆蓋 Google Sheet 雲端資料（若要同步到雲端，請事後手動按「整批覆蓋上傳」）。'
-                );
-                if (!ok) {
-                    return;
+            const applyPresetsNow = () => {
+                const presets = [
+                    { id: 't_p_kd_air',   date: '3/12', dayLabel: 'Day 1', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken'], name: '大灣區航空機票', currency: 'HKD', amount: 4516.00 },
+                    { id: 't_p_jas_air',  date: '3/12', dayLabel: 'Day 1', payer: 'Jason',  category: '交通', expType: 'personal', splitWith: ['Jason'],          name: '大灣區航空機票 (Jason各自已付)', currency: 'HKD', amount: 2258.00 },
+                    { id: 't_p2',         date: '3/12', dayLabel: 'Day 1', payer: 'Kaho',   category: '其他', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Eisei Stay Ikebukuro Nishi 住宿', currency: 'HKD', amount: 8005.00 },
+                    { id: 't_p3',         date: '7/12', dayLabel: 'Day 5', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '生化危機30周年展 (編號 855809675)', currency: 'HKD', amount: 558.00 },
+                    { id: 't_p4',         date: '4/12', dayLabel: 'Day 2', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急高速巴士 (編號 3374345)', currency: 'HKD', amount: 605.00 },
+                    { id: 't_p5',         date: '4/12', dayLabel: 'Day 2', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急樂園門票 (編號 3374409)', currency: 'HKD', amount: 1450.00 },
+                    { id: 't_p6_skyliner',date: '8/12', dayLabel: 'Day 6', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Skyliner', currency: 'HKD', amount: 612.00 }
+                ];
+
+                const nowIso = new Date().toISOString();
+                let current = getExpenses().filter(x => x.id !== 't_p_kaho_air' && x.id !== 't_p_dick_air');
+                presets.forEach(p => {
+                    const freshItem = { ...p, updatedAt: nowIso };
+                    const idx = current.findIndex(x => x.id === p.id);
+                    if (idx === -1) {
+                        current.push(freshItem);
+                    } else if (!isAutoMode) {
+                        current[idx] = freshItem;
+                    }
+                });
+
+                const presetIds = presets.map(p => p.id);
+                unmarkExpensesDeleted(presetIds);
+                markExpensesEdited(presetIds);
+                setLocalClearedState(false);
+
+                isApplyingCloudData = true;
+                try {
+                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(current));
+                } finally {
+                    isApplyingCloudData = false;
                 }
+                updateCalculations(true);
+
+                if (!isAutoMode) {
+                    const toast = document.getElementById('copyToast');
+                    if (toast) {
+                        toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已載入預設項目至本機（未自動覆蓋 Google Sheet）`;
+                        toast.style.display = 'block';
+                        setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                    }
+                }
+            };
+
+            if (isAutoMode) {
+                applyPresetsNow();
+                return;
             }
 
-            const presets = [
-                { id: 't_p_kd_air',   date: '3/12', dayLabel: 'Day 1', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken'], name: '大灣區航空機票', currency: 'HKD', amount: 4516.00 },
-                { id: 't_p_jas_air',  date: '3/12', dayLabel: 'Day 1', payer: 'Jason',  category: '交通', expType: 'personal', splitWith: ['Jason'],          name: '大灣區航空機票 (Jason各自已付)', currency: 'HKD', amount: 2258.00 },
-                { id: 't_p2',         date: '3/12', dayLabel: 'Day 1', payer: 'Kaho',   category: '其他', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Eisei Stay Ikebukuro Nishi 住宿', currency: 'HKD', amount: 8005.00 },
-                { id: 't_p3',         date: '7/12', dayLabel: 'Day 5', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '生化危機30周年展 (編號 855809675)', currency: 'HKD', amount: 558.00 },
-                { id: 't_p4',         date: '4/12', dayLabel: 'Day 2', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急高速巴士 (編號 3374345)', currency: 'HKD', amount: 605.00 },
-                { id: 't_p5',         date: '4/12', dayLabel: 'Day 2', payer: 'Kaho',   category: '門票', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: '富士急樂園門票 (編號 3374409)', currency: 'HKD', amount: 1450.00 },
-                { id: 't_p6_skyliner',date: '8/12', dayLabel: 'Day 6', payer: 'Kaho',   category: '交通', expType: 'group',    splitWith: ['Kaho', 'Dicken', 'Jason'], name: 'Skyliner', currency: 'HKD', amount: 612.00 }
-            ];
-
-            const nowIso = new Date().toISOString();
-            let current = getExpenses().filter(x => x.id !== 't_p_kaho_air' && x.id !== 't_p_dick_air');
-            presets.forEach(p => {
-                const freshItem = { ...p, updatedAt: nowIso };
-                const idx = current.findIndex(x => x.id === p.id);
-                if (idx === -1) {
-                    current.push(freshItem);
-                } else if (!isAutoMode) {
-                    current[idx] = freshItem;
-                }
+            showActionConfirmModal({
+                titleHtml: `<i class="fas fa-sync-alt text-primary me-2"></i>確認重新載入預設項目`,
+                descHtml: `是否要在「本機」載入／還原 <b>7 筆</b>行程預設項目（含各人機票、訂房、門票、富士急巴士及 Skyliner）？`,
+                buttons: [
+                    {
+                        variant: 'primary',
+                        label: `<i class="fas fa-sync-alt me-1"></i> 確定載入預設項目至本機`,
+                        sublabel: `僅更新本機帳本，不會自動覆蓋 Google Sheet（如需同步雲端請事後按「整批覆蓋上傳」）。`,
+                        onClick: applyPresetsNow
+                    },
+                    {
+                        variant: 'secondary',
+                        label: `<i class="fas fa-times me-1"></i> 取消`,
+                        sublabel: `維持目前帳本不變。`
+                    }
+                ]
             });
-
-            const presetIds = presets.map(p => p.id);
-            unmarkExpensesDeleted(presetIds);
-            markExpensesEdited(presetIds);
-            setLocalClearedState(false);
-
-            // 載入預設項目時僅寫入本機，不自動推送雲端，避免誤蓋多人資料
-            isApplyingCloudData = true;
-            try {
-                localStorage.setItem('tokyo_expenses_list', JSON.stringify(current));
-            } finally {
-                isApplyingCloudData = false;
-            }
-            updateCalculations(true);
-
-            if (!isAutoMode) {
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已載入預設項目至本機（未自動覆蓋 Google Sheet）`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                }
-            }
         }
 
         function escapeHtmlAttr(str) {
@@ -5469,42 +5738,56 @@
                     return;
                 }
                 const snap = JSON.parse(raw);
-                const nowIso = new Date().toISOString();
-                const list = normalizeImportedExpenseList(snap && snap.expenses ? snap.expenses : [])
-                    .map(item => ({ ...item, updatedAt: nowIso }));
-                if (!list.length) {
+                const rawParsed = normalizeImportedExpenseList(snap && snap.expenses ? snap.expenses : []);
+                if (!rawParsed.length) {
                     alert('備份內容為空，無法還原。');
                     return;
                 }
                 const timeStr = snap.savedAt ? new Date(snap.savedAt).toLocaleString('zh-TW', { hour12: false }) : '未知時間';
-                if (!confirm(`確定要還原 ${timeStr} 清空前的 ${list.length} 筆本機備份嗎？
 
-還原後僅更新本機紀錄，不會自動覆蓋 Google Sheets（如需同步至雲端，請手動按「整批覆蓋上傳」）。`)) {
-                    return;
-                }
-                const restoredIds = list.map(item => String(item.id));
-                unmarkExpensesDeleted(restoredIds);
-                markExpensesEdited(restoredIds);
-                editingExpenseIds.clear();
-                setLocalClearedState(false);
-                isApplyingCloudData = true;
-                try {
-                    if (snap.rateJPY100 && parseFloat(snap.rateJPY100) > 0) {
-                        const r = parseFloat(snap.rateJPY100);
-                        document.getElementById('rateJPY100').value = r.toFixed(2);
-                        localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
-                    }
-                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(list));
-                    updateCalculations(true);
-                } finally {
-                    isApplyingCloudData = false;
-                }
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端；如需同步請按「整批覆蓋上傳」）`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2800);
-                }
+                showActionConfirmModal({
+                    titleHtml: `<i class="fas fa-history text-primary me-2"></i>確認還原清空前備份`,
+                    descHtml: `偵測到於 <b>${escapeHtmlAttr(timeStr)}</b> 清空前自動留存的 <b>${rawParsed.length} 筆</b>本機備份，是否還原？`,
+                    buttons: [
+                        {
+                            variant: 'primary',
+                            label: `<i class="fas fa-history me-1"></i> 確定還原 ${rawParsed.length} 筆本機備份`,
+                            sublabel: `僅更新本機紀錄，不會自動覆蓋 Google Sheet（如需同步雲端請手動按「整批覆蓋上傳」）。`,
+                            onClick: () => {
+                                const nowIso = new Date().toISOString();
+                                const list = rawParsed.map(item => ({ ...item, updatedAt: nowIso }));
+                                const restoredIds = list.map(item => String(item.id));
+                                unmarkExpensesDeleted(restoredIds);
+                                markExpensesEdited(restoredIds);
+                                editingExpenseIds.clear();
+                                setLocalClearedState(false);
+                                isApplyingCloudData = true;
+                                try {
+                                    if (snap.rateJPY100 && parseFloat(snap.rateJPY100) > 0) {
+                                        const r = parseFloat(snap.rateJPY100);
+                                        document.getElementById('rateJPY100').value = r.toFixed(2);
+                                        localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
+                                    }
+                                    localStorage.setItem('tokyo_expenses_list', JSON.stringify(list));
+                                    updateCalculations(true);
+                                } finally {
+                                    isApplyingCloudData = false;
+                                }
+                                const toast = document.getElementById('copyToast');
+                                if (toast) {
+                                    toast.innerHTML = `<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端；如需同步請按「整批覆蓋上傳」）`;
+                                    toast.style.display = 'block';
+                                    setTimeout(() => { toast.style.display = 'none'; }, 2800);
+                                }
+                            }
+                        },
+                        {
+                            variant: 'secondary',
+                            label: `<i class="fas fa-times me-1"></i> 取消`,
+                            sublabel: `保留目前帳本狀態，暫不還原。`
+                        }
+                    ]
+                });
             } catch (err) {
                 alert('還原備份失敗：備份資料格式異常。');
             }
