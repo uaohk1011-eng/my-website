@@ -3458,11 +3458,12 @@
 
         function isItemDeletedByTombstone(item, tombstoneMap) {
             if (!item || item.id === undefined || item.id === null || !tombstoneMap) return false;
-            const tomb = tombstoneMap.get(String(item.id).trim());
+            const cleanId = String(item.id).trim();
+            const tomb = tombstoneMap.get(cleanId);
             if (!tomb) return false;
             const itemTs = parseIsoTs(item.updatedAt);
             if (Number.isNaN(itemTs)) {
-                return false;
+                return !getPendingEditedIds().has(cleanId);
             }
             return itemTs <= tomb.deletedAtTs;
         }
@@ -3567,6 +3568,9 @@
         }
 
         let pendingSyncDebounceTimer = null;
+        const SYNC_DEBOUNCE_MS = 750;
+        const AUTO_MERGE_COOLDOWN_MS = 15000;
+        let lastAutoMergePullTimestamp = 0;
         let pendingSyncBatch = {
             silent: true,
             mergeBeforePush: true,
@@ -3575,9 +3579,17 @@
         let lastCloudPullTimestamp = 0;
         const TAB_PULL_COOLDOWN_MS = 20000;
 
+        function shouldPerformAutoMergePull(requestedMerge) {
+            if (!requestedMerge) return false;
+            if (isBrowserOffline()) return false;
+            const now = Date.now();
+            if (!lastAutoMergePullTimestamp) return true;
+            return (now - lastAutoMergePullTimestamp) >= AUTO_MERGE_COOLDOWN_MS;
+        }
+
         function runQueuedCloudSyncTask(batch) {
             const silent = batch.silent !== false;
-            const mergeBeforePush = batch.mergeBeforePush !== false;
+            const requestedMerge = batch.mergeBeforePush !== false;
             const touchedIds = batch.touchedIds && batch.touchedIds.size > 0 ? new Set(batch.touchedIds) : null;
 
             cloudSyncQueue = cloudSyncQueue.then(async () => {
@@ -3589,21 +3601,28 @@
                 }
                 updateCloudSyncBadge('同步比對中...', 'syncing');
                 try {
-                    let listToPush = getExpenses();
                     let activeTombMap = getTombstoneMap();
-                    if (mergeBeforePush) {
+                    let listToPush = getExpenses().filter(x => !activeTombMap.has(String(x.id)));
+                    const doMergePull = shouldPerformAutoMergePull(requestedMerge);
+
+                    if (doMergePull) {
                         const sep = url.includes('?') ? '&' : '?';
                         const pullRes = await fetch(`${url}${sep}action=read&tripId=${encodeURIComponent(TRIP_CONFIG.tripId)}&_t=${Date.now()}`, { method: 'GET' });
                         if (pullRes.ok) {
                             const pullData = await pullRes.json();
                             if (pullData && pullData.ok !== false) {
+                                lastAutoMergePullTimestamp = Date.now();
+                                lastCloudPullTimestamp = lastAutoMergePullTimestamp;
                                 const cloudTombs = normalizeTombstonesFromCloud(pullData.deletedTombstones || pullData.tombstones || []);
-                                activeTombMap = combineTombstoneMaps(activeTombMap, cloudTombs);
+                                // 每次進入佇列任務時重新讀取最新本機墓碑，確保連續刪除時的最新墓碑不被舊快照蓋掉
+                                activeTombMap = combineTombstoneMaps(getTombstoneMap(), cloudTombs);
                                 persistTombstoneMap(activeTombMap);
+                                // 重新抓最新本機清單，避免排隊等待期間發生的後續刪除被舊 listToPush 覆蓋
+                                const latestLocalList = getExpenses().filter(x => !activeTombMap.has(String(x.id)));
                                 if (Array.isArray(pullData.expenses)) {
                                     const cloudNormalized = normalizeImportedExpenseList(pullData.expenses);
                                     const deletedSet = new Set(activeTombMap.keys());
-                                    listToPush = mergeExpensesLists(listToPush, cloudNormalized, touchedIds, deletedSet, activeTombMap);
+                                    listToPush = mergeExpensesLists(latestLocalList, cloudNormalized, touchedIds, deletedSet, activeTombMap);
                                     isApplyingCloudData = true;
                                     try {
                                         localStorage.setItem('tokyo_expenses_list', JSON.stringify(listToPush));
@@ -3613,9 +3632,15 @@
                                     } finally {
                                         isApplyingCloudData = false;
                                     }
+                                } else {
+                                    listToPush = latestLocalList;
                                 }
                             }
                         }
+                    } else {
+                        // 冷卻期內或連續操作收斂後：直接以最新本機墓碑與清單推送，減少多餘 GET 往返
+                        activeTombMap = getTombstoneMap();
+                        listToPush = getExpenses().filter(x => !activeTombMap.has(String(x.id)));
                     }
 
                     const currentIdsSet = new Set(listToPush.map(x => String(x.id)));
@@ -3652,7 +3677,7 @@
                     const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     updateCloudSyncBadge(`已寫入 ${nowTime}`, 'success');
                     const hintEl = document.getElementById('cloudSyncHintText');
-                    if (hintEl) hintEl.textContent = `已合併並同步 ${listToPush.length} 筆開支紀錄至 Google Sheet（最後更新：${nowTime}）。`;
+                    if (hintEl) hintEl.textContent = `已同步 ${listToPush.length} 筆開支紀錄至 Google Sheet（最後更新：${nowTime}）。`;
 
                     if (!silent) {
                         const toast = document.getElementById('copyToast');
@@ -3713,7 +3738,7 @@
                     };
                     pendingSyncDebounceTimer = null;
                     runQueuedCloudSyncTask(snapshot).then(resolve, resolve);
-                }, 400);
+                }, SYNC_DEBOUNCE_MS);
             });
         }
 
@@ -3873,9 +3898,11 @@
             editingExpenseIds.delete(targetId);
             markExpensesDeleted([targetId]);
             clearPendingEditedIds([targetId]);
-            let records = getExpenses();
-            records = records.filter(item => String(item.id) !== targetId);
-            saveExpenses(records, { mergeBeforePush: true });
+            let records = getExpenses().filter(item => {
+                const itemId = String(item.id);
+                return itemId !== targetId && !getTombstoneMap().has(itemId);
+            });
+            saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([targetId]) });
             updateCalculations();
         }
 
