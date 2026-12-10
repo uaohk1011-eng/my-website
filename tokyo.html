@@ -1985,6 +1985,12 @@
         .local-vault-zone .accounting-title {
             border-left-color: var(--accent-teal);
         }
+        .vault-stat-group {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
         .vault-stat-pill {
             display: inline-flex;
             align-items: center;
@@ -1996,11 +2002,23 @@
             padding: 3px 10px;
             font-size: 0.76rem;
             font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         :root[data-theme="dark"] .vault-stat-pill {
             background: rgba(45, 212, 191, 0.16);
             color: #5EEAD4;
             border-color: rgba(45, 212, 191, 0.32);
+        }
+        .vault-stat-pill.is-warning {
+            background: rgba(234, 88, 12, 0.14);
+            color: #C2410C;
+            border-color: rgba(234, 88, 12, 0.45);
+        }
+        :root[data-theme="dark"] .vault-stat-pill.is-warning {
+            background: rgba(251, 146, 60, 0.18);
+            color: #FDBA74;
+            border-color: rgba(251, 146, 60, 0.45);
         }
         .vault-drawer-panel {
             margin-top: 12px;
@@ -2095,6 +2113,343 @@
             filter: invert(1) grayscale(100%) brightness(200%);
         }
 
+        
+        /* 1. Google Sheet 自動同步開關與停用警示橫幅 */
+        .auto-sync-stop-banner {
+            display: none;
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+            border: 1.5px solid #F59E0B;
+            border-left: 5px solid #D97706;
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            color: #78350F;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            box-shadow: 0 4px 12px -4px rgba(217, 119, 6, 0.25);
+        }
+        .auto-sync-stop-banner.is-visible {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            animation: cardReveal 0.2s ease;
+        }
+        .auto-sync-stop-banner .banner-icon {
+            color: #D97706;
+            font-size: 1.05rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .auto-sync-stop-banner .banner-body {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-weight: 600;
+        }
+        .btn-auto-sync-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #F59E0B;
+            background-color: #FFFBEB;
+            color: #92400E;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+        .btn-auto-sync-toggle:hover {
+            background-color: #FEF3C7;
+            color: #78350F;
+            transform: translateY(-1px);
+        }
+        .btn-auto-sync-toggle.is-stopped {
+            background: linear-gradient(135deg, #0D9488, #0F766E);
+            border-color: transparent;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px -3px rgba(13, 148, 136, 0.38);
+        }
+        .btn-auto-sync-toggle.is-stopped:hover {
+            filter: brightness(1.05);
+            color: #FFFFFF;
+        }
+        :root[data-theme="dark"] .auto-sync-stop-banner {
+            background: linear-gradient(135deg, rgba(180, 83, 9, 0.28), rgba(146, 64, 14, 0.22));
+            border-color: rgba(251, 191, 36, 0.5);
+            border-left-color: #FBBF24;
+            color: #FEF3C7;
+        }
+        :root[data-theme="dark"] .auto-sync-stop-banner .banner-icon {
+            color: #FBBF24;
+        }
+        :root[data-theme="dark"] .btn-auto-sync-toggle {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #FDE68A;
+        }
+        :root[data-theme="dark"] .btn-auto-sync-toggle.is-stopped {
+            background: linear-gradient(135deg, #0D9488, #0F766E);
+            border-color: transparent;
+            color: #FFFFFF;
+        }
+
+        /* 停止自動同步時的紅色醒目狀態徽章 */
+        #cloudSyncStatusBadge.is-auto-sync-stopped {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid #991B1B !important;
+            box-shadow: 0 2px 8px -2px rgba(220, 38, 38, 0.55);
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            padding: 0.35em 0.65em;
+        }
+        :root[data-theme="dark"] #cloudSyncStatusBadge.is-auto-sync-stopped {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid #FCA5A5 !important;
+            box-shadow: 0 2px 10px -2px rgba(239, 68, 68, 0.6);
+        }
+
+        /* 修正深夜模式下雲端同步狀態徽章（待觸發 / 同步中 / 已同步 / 錯誤）對比度 */
+        :root[data-theme="dark"] #cloudSyncStatusBadge.bg-secondary-subtle {
+            background-color: #1E293B !important;
+            color: #E2E8F0 !important;
+            border-color: #475569 !important;
+        }
+        :root[data-theme="dark"] #cloudSyncStatusBadge.bg-primary-subtle {
+            background-color: rgba(59, 130, 246, 0.22) !important;
+            color: #BFDBFE !important;
+            border-color: rgba(147, 197, 253, 0.45) !important;
+        }
+        :root[data-theme="dark"] #cloudSyncStatusBadge.bg-success-subtle {
+            background-color: rgba(16, 185, 129, 0.22) !important;
+            color: #A7F3D0 !important;
+            border-color: rgba(110, 231, 183, 0.45) !important;
+        }
+        :root[data-theme="dark"] #cloudSyncStatusBadge.bg-danger-subtle {
+            background-color: rgba(239, 68, 68, 0.22) !important;
+            color: #FECACA !important;
+            border-color: rgba(252, 165, 165, 0.45) !important;
+        }
+
+        /* 2. 本機資料、資料備份與雲端同步 摺疊式大區塊 */
+        .data-suite-zone {
+            border-left: 4px solid var(--accent-blue);
+            padding: 0 !important;
+            overflow: hidden;
+        }
+        .data-suite-header-btn {
+            width: 100%;
+            background: var(--surface-card);
+            border: none;
+            padding: 16px 17px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.16s ease;
+        }
+        .data-suite-header-btn:hover {
+            background: var(--surface-elevated);
+        }
+        .data-suite-header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+        }
+        .data-suite-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .data-suite-title-text {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            line-height: 1.3;
+        }
+        .data-suite-summary-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+            padding-top: 6px;
+            border-top: 1px dashed var(--line-soft);
+            font-size: 0.76rem;
+        }
+        .data-suite-summary-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--ink-secondary);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .data-suite-header-sync-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid #F59E0B;
+            background-color: #FFFBEB;
+            color: #92400E;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+        .data-suite-header-sync-btn:hover {
+            background-color: #FEF3C7;
+            color: #78350F;
+        }
+        .data-suite-header-sync-btn.is-stopped {
+            background: linear-gradient(135deg, #0D9488, #0F766E);
+            border-color: transparent;
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px -2px rgba(13, 148, 136, 0.45);
+        }
+        .data-suite-header-sync-btn.is-stopped:hover {
+            filter: brightness(1.06);
+            color: #FFFFFF;
+        }
+        .data-suite-header-sync-btn.is-armed {
+            background-color: #EFF6FF;
+            border-color: #93C5FD;
+            color: #1D4ED8;
+        }
+        .data-suite-header-sync-btn.is-armed:hover {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+        :root[data-theme="dark"] .data-suite-header-sync-btn {
+            background-color: rgba(245, 158, 11, 0.18);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #FDE68A;
+        }
+        :root[data-theme="dark"] .data-suite-header-sync-btn.is-stopped {
+            background: linear-gradient(135deg, #0D9488, #0F766E);
+            border-color: transparent;
+            color: #FFFFFF;
+        }
+        :root[data-theme="dark"] .data-suite-header-sync-btn.is-armed {
+            background-color: rgba(59, 130, 246, 0.22);
+            border-color: rgba(147, 197, 253, 0.5);
+            color: #BFDBFE;
+        }
+        .data-suite-status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+        .data-suite-status-chip.is-ok {
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .data-suite-status-chip.is-paused {
+            background: rgba(245, 158, 11, 0.18);
+            color: #92400E;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+        .data-suite-status-chip.is-error {
+            background: rgba(220, 38, 38, 0.14);
+            color: #B91C1C;
+            border: 1px solid rgba(220, 38, 38, 0.35);
+        }
+        .data-suite-status-chip.is-neutral {
+            background: rgba(100, 116, 139, 0.14);
+            color: #334155;
+            border: 1px solid rgba(100, 116, 139, 0.25);
+        }
+        .data-suite-body {
+            display: none;
+            padding: 4px 17px 18px 17px;
+            border-top: 1px solid var(--line-hairline);
+            background: var(--surface-card);
+        }
+        .data-suite-body.open {
+            display: block;
+            animation: cardReveal 0.22s ease;
+        }
+        .data-suite-subcard {
+            background: var(--surface-elevated);
+            border: 1px solid var(--line-hairline);
+            border-radius: var(--radius-lg);
+            padding: 14px 13px;
+            margin-top: 12px;
+        }
+        .high-risk-guard-note {
+            background: rgba(220, 38, 38, 0.06);
+            border: 1px solid rgba(220, 38, 38, 0.24);
+            border-left: 4px solid #DC2626;
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            font-size: 0.76rem;
+            color: #991B1B;
+            line-height: 1.5;
+        }
+        :root[data-theme="dark"] .data-suite-header-btn {
+            background: var(--surface-card);
+        }
+        :root[data-theme="dark"] .data-suite-header-btn:hover {
+            background: var(--surface-elevated);
+        }
+        :root[data-theme="dark"] .data-suite-title-text {
+            color: var(--ink-primary);
+        }
+        :root[data-theme="dark"] .data-suite-body {
+            background: var(--surface-card);
+            border-top-color: var(--line-hairline);
+        }
+        :root[data-theme="dark"] .data-suite-subcard {
+            background: var(--surface-elevated);
+            border-color: var(--line-hairline);
+        }
+        :root[data-theme="dark"] .data-suite-status-chip.is-ok {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6EE7B7;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        :root[data-theme="dark"] .data-suite-status-chip.is-paused {
+            background: rgba(245, 158, 11, 0.22);
+            color: #FDE68A;
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+        :root[data-theme="dark"] .data-suite-status-chip.is-error {
+            background: rgba(220, 38, 38, 0.22);
+            color: #FCA5A5;
+            border-color: rgba(248, 113, 113, 0.4);
+        }
+        :root[data-theme="dark"] .data-suite-status-chip.is-neutral {
+            background: rgba(148, 163, 184, 0.16);
+            color: #CBD5E1;
+            border-color: rgba(148, 163, 184, 0.28);
+        }
+        :root[data-theme="dark"] .high-risk-guard-note {
+            background: rgba(220, 38, 38, 0.14);
+            border-color: rgba(248, 113, 113, 0.35);
+            border-left-color: #F87171;
+            color: #FECACA;
+        }
+
         </style>
 </head>
 <body>
@@ -2166,14 +2521,7 @@
 
     <!-- 主行程頁面 Tab 區塊 -->
     <div id="tab-itinerary" class="main-tab-content active">
-        <div class="day-nav" id="dayNav">
-            <button class="day-btn active" onclick="switchDay(1)">Day 1</button>
-            <button class="day-btn" onclick="switchDay(2)">Day 2</button>
-            <button class="day-btn" onclick="switchDay(3)">Day 3</button>
-            <button class="day-btn" onclick="switchDay(4)">Day 4</button>
-            <button class="day-btn" onclick="switchDay(5)">Day 5</button>
-            <button class="day-btn" onclick="switchDay(6)">Day 6</button>
-        </div>
+        <div class="day-nav" id="dayNav"></div>
         
         <div class="container-custom" id="itineraryContainer"></div>
     </div>
@@ -2185,7 +2533,7 @@
             <div class="accounting-zone">
                 <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                     <div class="accounting-title mb-0"><i class="fas fa-calculator me-2"></i>匯率與分帳結算</div>
-                    <span class="badge bg-secondary-subtle text-dark border flex-shrink-0" id="cloudSyncStatusBadge" style="font-size: 0.74rem;">未設定網址</span>
+                    <span class="badge bg-secondary-subtle text-dark border flex-shrink-0 d-none" id="cloudSyncStatusBadge" style="font-size: 0.74rem;"></span>
                 </div>
                 <div class="row g-2 align-items-center mb-3">
                     <div class="col-12">
@@ -2345,102 +2693,169 @@
                 </div>
             </div>
 
-            <!-- 4.5 本機資料（與雲端完全隔離） -->
-            <div class="accounting-zone local-vault-zone" id="localVaultZone">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <div class="accounting-title mb-0"><i class="fas fa-shield-alt me-2 text-success"></i>本機資料</div>
-                    <span class="vault-stat-pill" id="localVaultCountBadge">0 筆本機留底</span>
-                </div>
-                <p class="small text-muted mb-2" style="line-height: 1.55;">
-                    <b>與 Google Sheet 完全隔離：</b>自動只記錄「這台裝置」的新增、修改（含修改他人項目）與刪除留底，雲端同步異常或被誤刪時不會洗掉這裡的資料。
-                </p>
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 small text-secondary">
-                    <span id="localVaultLastUpdatedText">尚無本機操作留底</span>
-                </div>
-                <div class="expense-action-grid">
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="captureFullLedgerToLocalVault()" title="將目前畫面上的全部帳目（包含其他人輸入的項目）手動備份至本機資料">
-                        <i class="fas fa-camera me-1 text-warning"></i>手動備份資料
-                    </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="toggleLocalVaultDrawer()" id="toggleVaultDrawerBtn" title="檢視本機資料內容、已刪除留底與操作日誌">
-                        <i class="fas fa-history me-1 text-primary"></i>檢視紀錄／單筆還原
-                    </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreFromLocalVault()" title="當雲端資料遺失或異常時，從本機資料整批救回帳本">
-                        <i class="fas fa-life-ring me-1 text-success"></i>整批救回帳本
-                    </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportLocalVaultJson()" title="單獨匯出本機資料與操作日誌 JSON">
-                        <i class="fas fa-file-export me-1"></i>匯出本地 JSON
-                    </button>
-                </div>
-
-                <!-- 可展開的本機資料檢視抽屜 -->
-                <div class="vault-drawer-panel" id="localVaultDrawer">
-                    <div class="vault-subtabs">
-                        <button type="button" class="vault-subtab-btn active" id="vaultTabBtn-items" onclick="switchLocalVaultSubtab('items')">
-                            本機留底項目 (<span id="vaultItemsTabCount">0</span>)
-                        </button>
-                        <button type="button" class="vault-subtab-btn" id="vaultTabBtn-logs" onclick="switchLocalVaultSubtab('logs')">
-                            操作流水日誌 (<span id="vaultLogsTabCount">0</span>)
-                        </button>
-                    </div>
-                    <div id="vaultSubView-items-wrap">
-                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                            <span class="text-muted" style="font-size:0.74rem;">可單筆還原／刪除，或一鍵清空本機留底</span>
-                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 flex-shrink-0" style="font-size:0.74rem;" onclick="clearAllLocalVaultItems()" title="清空所有本機留底項目與操作日誌（需確認）">
-                                <i class="fas fa-trash-alt me-1"></i>清除所有資料
-                            </button>
+            <!-- 4.5 & 5. 本機資料、資料備份與雲端同步（預設收合，支援記憶展開狀態） -->
+            <div class="accounting-zone data-suite-zone" id="dataBackupCloudSuite">
+                <button type="button"
+                        class="data-suite-header-btn"
+                        id="dataSuiteToggleBtn"
+                        aria-expanded="false"
+                        aria-controls="dataSuiteCollapsibleBody"
+                        onclick="toggleDataSuiteAccordion()">
+                    <div class="data-suite-header-top">
+                        <div class="data-suite-title-wrap">
+                            <i class="fas fa-database text-primary"></i>
+                            <span class="data-suite-title-text">本機資料、資料備份與雲端同步</span>
                         </div>
-                        <div id="vaultSubView-items" class="vault-scroll-list"></div>
+                        <span class="d-inline-flex align-items-center gap-2 small text-secondary fw-semibold flex-shrink-0">
+                            <span id="dataSuiteExpandHint">已收合 · 點擊展開</span>
+                            <i class="fas fa-chevron-down collapse-chevron" id="dataSuiteChevron"></i>
+                        </span>
                     </div>
-                    <div id="vaultSubView-logs" class="vault-scroll-list" style="display:none;"></div>
-                </div>
-            </div>
+                    <div class="data-suite-summary-strip" onclick="event.stopPropagation();">
+                        <span class="data-suite-summary-item" id="suiteHeaderLastBackup">
+                            <i class="far fa-clock" style="color: var(--accent-teal);"></i>
+                            <span>上次備份：尚未備份</span>
+                        </span>
+                        <span role="button"
+                              tabindex="0"
+                              id="suiteHeaderQuickSyncBtn"
+                              class="data-suite-header-sync-btn"
+                              aria-pressed="true"
+                              onclick="event.stopPropagation(); onAutoSyncToggleButtonClick();"
+                              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();onAutoSyncToggleButtonClick();}">
+                            <i class="fas fa-pause-circle" id="suiteHeaderQuickSyncIcon"></i>
+                            <span id="suiteHeaderQuickSyncLabel">停止自動同步</span>
+                        </span>
+                    </div>
+                </button>
 
-            <!-- 5. 備份工具與 Google 雲端同步 -->
-            <div class="accounting-zone">
-                <div class="accounting-title"><i class="fas fa-tools me-2"></i>資料備份與雲端同步</div>
-                <div class="expense-action-grid">
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportExpensesJson()" title="複製並下載 JSON 備份檔">
-                        <i class="fas fa-code me-1"></i>匯出 JSON
-                    </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="triggerImportExpensesJson()" title="匯入 JSON 並直接覆蓋 Google Sheet">
-                        <i class="fas fa-file-import me-1"></i>匯入 JSON
-                    </button>
-                    <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportExpensesFile(event)">
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreResetBackup()" title="還原清空前的本機備份">
-                        <i class="fas fa-history me-1"></i>還原備份
-                    </button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="loadPresetExpenses(false)" title="重新載入／同步預設已付費用（含各人機票）">
-                        <i class="fas fa-sync-alt me-1"></i>重新載入
-                    </button>
-                </div>
-            </div>
-
-                <!-- Google Sheets + GAS 雲端同步設定 -->
-                <div class="mt-3 text-start" id="cloudSyncPanel">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                        <span class="fw-bold small text-dark"><i class="fas fa-cloud text-primary me-1"></i>Google 雲端同步（Sheets + GAS）</span>
-                    </div>
-                    <div class="input-group input-group-sm mb-2">
-                        <span class="input-group-text">GAS 網址</span>
-                        <input type="url" id="gasSyncUrlInput" class="form-control" placeholder="貼上 Google Apps Script Web App 網址 (https://script.google.com/macros/s/.../exec)" onchange="saveGasSyncUrl(this.value)">
-                    </div>
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <div class="form-check form-switch m-0">
-                            <input class="form-check-input" type="checkbox" role="switch" id="cloudAutoSyncSwitch" checked onchange="toggleCloudAutoSync(this.checked)">
-                            <label class="form-check-label small" for="cloudAutoSyncSwitch">增刪改時自動同步至 Google Sheet</label>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn-subtle-sync" onclick="openCloudPullChoiceModal()">
-                                <i class="fas fa-cloud-download-alt me-1"></i>立即從雲端拉取
-                            </button>
-                            <button type="button" class="btn-subtle-sync" onclick="pushAllToGoogleSheet(false)">
-                                <i class="fas fa-cloud-upload-alt me-1"></i>整批覆蓋上傳
-                            </button>
+                <!-- 停用自動同步時的醒目警示橫幅 -->
+                <div class="px-3">
+                    <div class="auto-sync-stop-banner" id="autoSyncStoppedBanner" role="alert" aria-live="polite">
+                        <i class="fas fa-exclamation-triangle banner-icon"></i>
+                        <div class="banner-body">
+                            目前自動同步已停止：後續的新增、修改與刪除不會自動寫入 Google Sheet。完成操作後請記得點選「恢復自動同步」，並視需要執行一次手動補同步。
                         </div>
                     </div>
-                    <div class="text-muted mt-1" id="cloudSyncHintText" style="font-size: 0.75rem;">
-                        填寫 GAS Web App 網址後，開啟「開支紀錄」或按「立即從雲端拉取」即可同步多人資料。
+                </div>
+
+                <div class="data-suite-body" id="dataSuiteCollapsibleBody">
+                    <!-- 子區塊 A：本機資料（與雲端完全隔離） -->
+                    <div class="data-suite-subcard local-vault-zone" id="localVaultZone">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div class="accounting-title mb-0"><i class="fas fa-shield-alt me-2 text-success"></i>本機資料</div>
+                            <div class="vault-stat-group">
+                                <span class="vault-stat-pill" id="localVaultCountBadge"><i class="fas fa-list-ol" style="font-size:0.7rem; opacity:0.85;"></i><span>0 / 500</span></span>
+                                <span class="vault-stat-pill" id="localVaultStorageBadge"><i class="fas fa-hdd" style="font-size:0.7rem; opacity:0.85;"></i><span>Local 0.00 MB / 5 MB</span></span>
+                            </div>
+                        </div>
+                        <p class="small text-muted mb-2" style="line-height: 1.55;">
+                            <b>與 Google Sheet 完全隔離：</b>自動只記錄「這台裝置」的新增、修改（含修改他人項目）與刪除留底，雲端同步異常或被誤刪時不會洗掉這裡的資料。
+                        </p>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 small text-secondary">
+                            <span id="localVaultLastUpdatedText">尚無本機操作留底</span>
+                        </div>
+                        <div class="high-risk-guard-note">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            <b>高風險操作防呆：</b>「整批救回帳本」若選擇完整覆蓋或「清除所有資料」將異動／清除大量留底，執行前皆會跳出二次確認視窗，請確認後再操作。
+                        </div>
+                        <div class="expense-action-grid">
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="captureFullLedgerToLocalVault()" title="將目前畫面上的全部帳目（包含其他人輸入的項目）手動備份至本機資料">
+                                <i class="fas fa-camera me-1 text-warning"></i>手動備份資料
+                            </button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="toggleLocalVaultDrawer()" id="toggleVaultDrawerBtn" title="檢視本機資料內容、已刪除留底與操作日誌">
+                                <i class="fas fa-history me-1 text-primary"></i>檢視紀錄／單筆還原
+                            </button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreFromLocalVault()" title="當雲端資料遺失或異常時，從本機資料整批救回帳本">
+                                <i class="fas fa-life-ring me-1 text-success"></i>整批救回帳本
+                            </button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportLocalVaultJson()" title="單獨匯出本機資料與操作日誌 JSON">
+                                <i class="fas fa-file-export me-1"></i>匯出本地 JSON
+                            </button>
+                        </div>
+
+                        <!-- 可展開的本機資料檢視抽屜 -->
+                        <div class="vault-drawer-panel" id="localVaultDrawer">
+                            <div class="vault-subtabs">
+                                <button type="button" class="vault-subtab-btn active" id="vaultTabBtn-items" onclick="switchLocalVaultSubtab('items')">
+                                    本機留底項目 (<span id="vaultItemsTabCount">0</span>)
+                                </button>
+                                <button type="button" class="vault-subtab-btn" id="vaultTabBtn-logs" onclick="switchLocalVaultSubtab('logs')">
+                                    操作流水日誌 (<span id="vaultLogsTabCount">0</span>)
+                                </button>
+                            </div>
+                            <div id="vaultSubView-items-wrap">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="text-muted" style="font-size:0.74rem;">可單筆還原／刪除，或一鍵清空本機留底</span>
+                                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 flex-shrink-0" style="font-size:0.74rem;" onclick="clearAllLocalVaultItems()" title="清空所有本機留底項目與操作日誌（需二次確認）">
+                                        <i class="fas fa-trash-alt me-1"></i>清除所有資料
+                                    </button>
+                                </div>
+                                <div id="vaultSubView-items" class="vault-scroll-list"></div>
+                            </div>
+                            <div id="vaultSubView-logs" class="vault-scroll-list" style="display:none;"></div>
+                        </div>
                     </div>
+
+                    <!-- 子區塊 B：資料備份 -->
+                    <div class="data-suite-subcard">
+                        <div class="accounting-title"><i class="fas fa-tools me-2"></i>資料備份</div>
+                        <div class="high-risk-guard-note">
+                            <i class="fas fa-exclamation-circle me-1"></i>
+                            <b>覆蓋提醒：</b>「匯入 JSON（完整覆蓋）」與「還原備份」會覆蓋目前本機帳本，執行時皆提供清楚說明與二次確認，避免誤按覆蓋。
+                        </div>
+                        <div class="expense-action-grid">
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportExpensesJson()" title="複製並下載 JSON 備份檔">
+                                <i class="fas fa-code me-1"></i>匯出 JSON
+                            </button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="triggerImportExpensesJson()" title="匯入 JSON 並提供合併或覆蓋二次確認">
+                                <i class="fas fa-file-import me-1"></i>匯入 JSON
+                            </button>
+                            <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportExpensesFile(event)">
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreResetBackup()" title="還原清空前的本機備份">
+                                <i class="fas fa-history me-1"></i>還原備份
+                            </button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="loadPresetExpenses(false)" title="重新載入／同步預設已付費用（含各人機票）">
+                                <i class="fas fa-sync-alt me-1"></i>重新載入
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 子區塊 C：Google 雲端同步（Sheets + GAS） -->
+                    <div class="data-suite-subcard text-start" id="cloudSyncPanel">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="fw-bold small text-dark"><i class="fas fa-cloud text-primary me-1"></i>Google 雲端同步（Sheets + GAS）</span>
+                        </div>
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text">GAS 網址</span>
+                            <input type="url" id="gasSyncUrlInput" class="form-control" placeholder="貼上 Google Apps Script Web App 網址 (https://script.google.com/macros/s/.../exec)" onchange="saveGasSyncUrl(this.value)">
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="checkbox" id="cloudAutoSyncSwitch" checked style="display:none;">
+                                <button type="button"
+                                        id="autoSyncToggleBtn"
+                                        class="btn-auto-sync-toggle"
+                                        aria-pressed="true"
+                                        onclick="onAutoSyncToggleButtonClick()">
+                                    <i class="fas fa-pause-circle" id="autoSyncToggleIcon"></i>
+                                    <span id="autoSyncToggleLabel">停止 Google Sheet 自動同步</span>
+                                </button>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn-subtle-sync" onclick="openCloudPullChoiceModal()">
+                                    <i class="fas fa-cloud-download-alt me-1"></i>立即從雲端拉取
+                                </button>
+                                <button type="button" class="btn-subtle-sync" onclick="pushAllToGoogleSheet(false)">
+                                    <i class="fas fa-cloud-upload-alt me-1"></i>整批覆蓋上傳
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-muted mt-1" id="cloudSyncHintText" style="font-size: 0.75rem;">
+                            填寫 GAS Web App 網址後，開啟「開支紀錄」或按「立即從雲端拉取」即可同步多人資料。
+                        </div>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -2752,6 +3167,22 @@
             }
         }
 
+        let copyToastTimer = null;
+        function showCopyToast(htmlContent, durationMs = 2200) {
+            const toast = document.getElementById('copyToast');
+            if (!toast) return;
+            if (copyToastTimer) {
+                clearTimeout(copyToastTimer);
+                copyToastTimer = null;
+            }
+            toast.innerHTML = htmlContent;
+            toast.style.display = 'block';
+            copyToastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+                copyToastTimer = null;
+            }, durationMs);
+        }
+
         function exportExpensesJson() {
             const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
             const records = getExpenses();
@@ -2780,7 +3211,7 @@
                         actualShareMap[soloMember] += amountInHKD;
                     }
                 } else {
-                    const share = amountInHKD / splitWith.length;
+                    const share = amountInHKD / (splitWith.length || 1);
                     splitWith.forEach(m => {
                         if (groupShareMap[m] !== undefined) {
                             groupShareMap[m] += share;
@@ -2865,17 +3296,55 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             } catch (err) {}
 
-            const toast = document.getElementById('copyToast');
-            toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已複製 JSON 並下載檔案！`;
-            toast.style.display = 'block';
-            setTimeout(() => { toast.style.display = 'none'; }, 2400);
+            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已複製 JSON 並下載檔案！`, 2400);
         }
 
 
         
         const GAS_URL_STORAGE_KEY = 'tokyo_gas_webapp_url';
         const GAS_AUTO_SYNC_KEY = 'tokyo_gas_auto_sync';
+        const GAS_SYNC_HOLD_KEY = 'tokyo_gas_sync_hold_until_action';
+
+        function isSyncHeldUntilAction() {
+            return localStorage.getItem(GAS_SYNC_HOLD_KEY) === 'true';
+        }
+
+        function setSyncHeldUntilAction(flag) {
+            if (flag) {
+                localStorage.setItem(GAS_SYNC_HOLD_KEY, 'true');
+            } else {
+                localStorage.removeItem(GAS_SYNC_HOLD_KEY);
+            }
+            syncAutoSyncControlsUI();
+        }
+        const LAST_SYNCED_REV_KEY = 'tokyo_last_synced_revision_v1';
+        const LAST_SYNCED_RESET_AT_KEY = 'tokyo_last_synced_reset_at_v1';
         let isApplyingCloudData = false;
+        let lastCloudSyncStatusText = '';
+        let lastCloudSyncStatusType = 'secondary';
+
+        function getLastSyncedRevision() {
+            const n = Number(localStorage.getItem(LAST_SYNCED_REV_KEY) || 0);
+            return Number.isNaN(n) ? 0 : n;
+        }
+
+        function setLastSyncedRevision(rev) {
+            const n = Number(rev || 0);
+            if (!Number.isNaN(n) && n > 0) {
+                localStorage.setItem(LAST_SYNCED_REV_KEY, String(n));
+            }
+        }
+
+        function getLastSyncedResetAt() {
+            return String(localStorage.getItem(LAST_SYNCED_RESET_AT_KEY) || '').trim();
+        }
+
+        function setLastSyncedResetAt(resetAt) {
+            const clean = String(resetAt || '').trim();
+            if (clean) {
+                localStorage.setItem(LAST_SYNCED_RESET_AT_KEY, clean);
+            }
+        }
 
         function getGasSyncUrl() {
             const input = document.getElementById('gasSyncUrlInput');
@@ -2883,49 +3352,265 @@
             return val;
         }
 
-        function updateCloudSyncBadge(text, type = 'secondary') {
+        const DATA_SUITE_OPEN_KEY = 'tokyo_data_suite_expanded_v1';
+
+        function isDataSuiteExpanded() {
+            try {
+                return localStorage.getItem(DATA_SUITE_OPEN_KEY) === 'true';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function applyDataSuiteAccordionState(expanded) {
+            const isOpen = Boolean(expanded);
+            const bodyEl = document.getElementById('dataSuiteCollapsibleBody');
+            const btnEl = document.getElementById('dataSuiteToggleBtn');
+            const hintEl = document.getElementById('dataSuiteExpandHint');
+            const chevEl = document.getElementById('dataSuiteChevron');
+            if (bodyEl) bodyEl.classList.toggle('open', isOpen);
+            if (btnEl) btnEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (hintEl) hintEl.textContent = isOpen ? '展開中 · 點擊收合' : '已收合 · 點擊展開';
+            if (chevEl) chevEl.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function toggleDataSuiteAccordion() {
+            const next = !isDataSuiteExpanded();
+            try {
+                localStorage.setItem(DATA_SUITE_OPEN_KEY, next ? 'true' : 'false');
+            } catch (e) {}
+            applyDataSuiteAccordionState(next);
+            if (next) {
+                renderLocalVaultUI();
+            }
+            syncDataSuiteHeaderSummary();
+        }
+
+        function formatRelativeOrShortTime(isoStr) {
+            if (!isoStr) return '';
+            const ts = Date.parse(isoStr);
+            if (Number.isNaN(ts)) return '';
+            const d = new Date(ts);
+            const now = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const sameDay = d.getFullYear() === now.getFullYear() &&
+                            d.getMonth() === now.getMonth() &&
+                            d.getDate() === now.getDate();
+            if (sameDay) {
+                return `今天 ${hh}:${mm}`;
+            }
+            const mo = String(d.getMonth() + 1).padStart(2, '0');
+            const da = String(d.getDate()).padStart(2, '0');
+            return `${mo}/${da} ${hh}:${mm}`;
+        }
+
+        function syncDataSuiteHeaderSummary(overrideBadgeText = null, overrideBadgeType = null) {
+            const backupEl = document.getElementById('suiteHeaderLastBackup');
+            if (backupEl) {
+                let latestIso = '';
+                try {
+                    const vaultMeta = getLocalVaultMeta();
+                    if (vaultMeta && vaultMeta.lastSnapshotAt) latestIso = vaultMeta.lastSnapshotAt;
+                    if (vaultMeta && vaultMeta.lastUpdatedAt && (!latestIso || Date.parse(vaultMeta.lastUpdatedAt) > Date.parse(latestIso))) {
+                        latestIso = vaultMeta.lastUpdatedAt;
+                    }
+                    const resetRaw = localStorage.getItem(EXPENSES_BACKUP_KEY);
+                    if (resetRaw) {
+                        const resetSnap = JSON.parse(resetRaw);
+                        if (resetSnap && resetSnap.savedAt && (!latestIso || Date.parse(resetSnap.savedAt) > Date.parse(latestIso))) {
+                            latestIso = resetSnap.savedAt;
+                        }
+                    }
+                } catch (e) {}
+                const formatted = formatRelativeOrShortTime(latestIso);
+                const sStats = getLocalStorageUsageStats();
+                backupEl.innerHTML = `<i class="far fa-clock" style="color: var(--accent-teal);"></i><span>上次備份：${formatted ? escapeHtmlAttr(formatted) : '尚未備份'} · 全站 Local ${sStats.totalMBText}/${sStats.quotaText}</span>`;
+            }
+
+            const chipEl = document.getElementById('suiteHeaderSyncChip');
+            if (!chipEl) return;
+        }
+
+        function syncAutoSyncControlsUI() {
+            const enabled = isCloudAutoSyncEnabled();
+            const isArmed = enabled && isSyncHeldUntilAction();
+            const hiddenSw = document.getElementById('cloudAutoSyncSwitch');
+            if (hiddenSw) hiddenSw.checked = enabled;
+
+            const btn = document.getElementById('autoSyncToggleBtn');
+            const icon = document.getElementById('autoSyncToggleIcon');
+            const label = document.getElementById('autoSyncToggleLabel');
+            const banner = document.getElementById('autoSyncStoppedBanner');
+
+            if (btn) {
+                btn.classList.toggle('is-stopped', !enabled);
+                btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+            }
+            if (icon) {
+                icon.className = enabled ? 'fas fa-pause-circle' : 'fas fa-play-circle';
+            }
+            if (label) {
+                label.textContent = enabled ? '停止 Google Sheet 自動同步' : '恢復自動同步';
+            }
+
+            const headerBtn = document.getElementById('suiteHeaderQuickSyncBtn');
+            const headerIcon = document.getElementById('suiteHeaderQuickSyncIcon');
+            const headerLabel = document.getElementById('suiteHeaderQuickSyncLabel');
+            if (headerBtn) {
+                headerBtn.classList.toggle('is-stopped', !enabled);
+                headerBtn.classList.toggle('is-armed', isArmed);
+                headerBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+            }
+            if (headerIcon) {
+                headerIcon.className = !enabled
+                    ? 'fas fa-play-circle'
+                    : (isArmed ? 'fas fa-clock' : 'fas fa-pause-circle');
+            }
+            if (headerLabel) {
+                headerLabel.textContent = !enabled
+                    ? '開啟自動同步'
+                    : (isArmed ? '待機中 · 點擊停止' : '停止自動同步');
+            }
+
+            if (banner) {
+                banner.classList.toggle('is-visible', !enabled);
+            }
+            if (!enabled) {
+                renderCloudSyncBadgeElement('已停止同步', 'stopped');
+            } else if (isArmed && !lastCloudSyncStatusText) {
+                renderCloudSyncBadgeElement('待觸發（有異動或手動才同步）', 'secondary');
+            } else {
+                renderCloudSyncBadgeElement(lastCloudSyncStatusText, lastCloudSyncStatusType);
+            }
+            syncDataSuiteHeaderSummary();
+        }
+
+        function renderCloudSyncBadgeElement(text, type = 'secondary') {
             const badge = document.getElementById('cloudSyncStatusBadge');
             if (!badge) return;
-            badge.textContent = text;
-            badge.className = 'badge border';
-            if (type === 'success') {
+            const cleanText = String(text || '').trim();
+            badge.className = 'badge border flex-shrink-0';
+            if (!cleanText) {
+                badge.textContent = '';
+                badge.classList.add('d-none');
+                return;
+            }
+            if (type === 'stopped') {
+                badge.innerHTML = `<i class="fas fa-pause-circle me-1"></i>${escapeHtmlAttr(cleanText)}`;
+                badge.classList.add('is-auto-sync-stopped');
+            } else if (type === 'success') {
+                badge.textContent = cleanText;
                 badge.classList.add('bg-success-subtle', 'text-success-emphasis');
             } else if (type === 'syncing') {
+                badge.textContent = cleanText;
                 badge.classList.add('bg-primary-subtle', 'text-primary-emphasis');
             } else if (type === 'error') {
+                badge.textContent = cleanText;
                 badge.classList.add('bg-danger-subtle', 'text-danger-emphasis');
             } else {
+                badge.textContent = cleanText;
                 badge.classList.add('bg-secondary-subtle', 'text-dark');
             }
+        }
+
+        function updateCloudSyncBadge(text, type = 'secondary') {
+            lastCloudSyncStatusText = String(text || '').trim();
+            lastCloudSyncStatusType = type || 'secondary';
+            if (!isCloudAutoSyncEnabled()) {
+                renderCloudSyncBadgeElement('已停止同步', 'stopped');
+                syncDataSuiteHeaderSummary('已停止同步', 'error');
+                return;
+            }
+            renderCloudSyncBadgeElement(lastCloudSyncStatusText, lastCloudSyncStatusType);
+            const mappedType = type === 'error' ? 'error' : (type === 'success' ? 'success' : 'neutral');
+            syncDataSuiteHeaderSummary(text, mappedType);
         }
 
         function saveGasSyncUrl(val) {
             const clean = String(val || '').trim();
             localStorage.setItem(GAS_URL_STORAGE_KEY, clean);
             if (!clean) {
-                updateCloudSyncBadge('未設定網址', 'secondary');
+                updateCloudSyncBadge('', 'secondary');
             } else if (!clean.startsWith('https://script.google.com/macros/s/')) {
                 updateCloudSyncBadge('網址格式請確認', 'error');
             } else {
-                updateCloudSyncBadge('已設定網址', 'secondary');
-                syncFromGoogleSheet(true);
+                updateCloudSyncBadge('', 'secondary');
+                if (isCloudAutoSyncEnabled()) {
+                    syncFromGoogleSheet(true);
+                }
             }
         }
 
         function isCloudAutoSyncEnabled() {
-            const sw = document.getElementById('cloudAutoSyncSwitch');
-            if (sw) return Boolean(sw.checked);
             const saved = localStorage.getItem(GAS_AUTO_SYNC_KEY);
-            return saved === null ? true : saved === 'true';
+            if (saved !== null) return saved === 'true';
+            const sw = document.getElementById('cloudAutoSyncSwitch');
+            return sw ? Boolean(sw.checked) : true;
         }
 
         function toggleCloudAutoSync(enabled) {
-            localStorage.setItem(GAS_AUTO_SYNC_KEY, enabled ? 'true' : 'false');
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas fa-cloud text-primary me-1"></i> 已${enabled ? '開啟' : '關閉'}自動同步至 Google Sheet`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 1800);
+            const nextState = Boolean(enabled);
+            localStorage.setItem(GAS_AUTO_SYNC_KEY, nextState ? 'true' : 'false');
+            syncAutoSyncControlsUI();
+
+            showCopyToast(nextState
+                    ? `<i class="fas fa-play-circle text-success me-1"></i> 已恢復 Google Sheet 自動同步`
+                    : `<i class="fas fa-pause-circle text-warning me-1"></i> 已停止所有 Google Sheet 自動同步`, 2200);
+        }
+
+        function onAutoSyncToggleButtonClick() {
+            const currentlyEnabled = isCloudAutoSyncEnabled();
+            if (currentlyEnabled) {
+                setSyncHeldUntilAction(false);
+                toggleCloudAutoSync(false);
+                return;
+            }
+
+            setSyncHeldUntilAction(true);
+            toggleCloudAutoSync(true);
+            updateCloudSyncBadge('待觸發（有異動或手動才同步）', 'secondary');
+            const hintEl = document.getElementById('cloudSyncHintText');
+            if (hintEl) {
+                hintEl.textContent = '目前為待機模式：切換分頁或重整不會自動同步，直到你手動同步或新增／修改／刪除開支為止。';
+            }
+
+            if (getGasSyncUrl()) {
+                const pendingCount = getPendingEditedIds().size;
+                const localCount = getExpenses().length;
+                showActionConfirmModal({
+                    titleHtml: `<i class="fas fa-play-circle text-success me-2"></i>已恢復自動同步`,
+                    descHtml: `目前本機共有 <b>${localCount} 筆</b>紀錄${pendingCount > 0 ? `（含 <b>${pendingCount} 筆</b>停用期間異動）` : ''}，請選擇同步時機：`,
+                    buttons: [
+                        {
+                            variant: 'success',
+                            label: `<i class="fas fa-cloud-upload-alt me-1"></i> 立即同步目前變更`,
+                            sublabel: `合併並推送目前本機變更至 Google Sheet。`,
+                            onClick: () => {
+                                setSyncHeldUntilAction(false);
+                                const touched = getPendingEditedIds();
+                                enqueueCloudSync({
+                                    silent: false,
+                                    mergeBeforePush: true,
+                                    touchedIds: touched.size > 0 ? touched : null
+                                });
+                            }
+                        },
+                        {
+                            variant: 'secondary',
+                            label: `<i class="fas fa-clock me-1"></i> 僅恢復即時監聽（暫不推送）`,
+                            sublabel: `保持不同步（切換分頁或重整也不會自動同步），直到下次手動同步或新增／修改／刪除資料時才觸發。`,
+                            onClick: () => {
+                                setSyncHeldUntilAction(true);
+                                updateCloudSyncBadge('待觸發（有異動或手動才同步）', 'secondary');
+                                const hEl = document.getElementById('cloudSyncHintText');
+                                if (hEl) {
+                                    hEl.textContent = '目前為待機模式：切換分頁或重整不會自動同步，直到你手動同步或新增／修改／刪除開支為止。';
+                                }
+                            }
+                        }
+                    ]
+                });
             }
         }
 
@@ -3029,25 +3714,37 @@
                 }
 
                 const isManualPull = Boolean(options && options.forcePull);
-                const pullMode = (options && options.pullMode === 'replace') ? 'replace' : 'merge';
+                const requestedPullMode = (options && options.pullMode === 'replace') ? 'replace' : 'merge';
+                const cloudRev = Number(data.revision || 0) || 0;
+                const localRev = getLastSyncedRevision();
+                const cloudResetAt = String(data.resetAt || '').trim();
+                const localResetAt = getLastSyncedResetAt();
+                const pendingSet = getPendingEditedIds();
+
+                // 若雲端有更新的整批覆蓋基準（resetAt 變更或 revision 領先）且本機無待上傳修改，自動以雲端為準套用
+                const hasNewCloudReset = Boolean(cloudResetAt && cloudResetAt !== localResetAt);
+                const autoAdoptCloudBaseline = !isManualPull && pendingSet.size === 0 && (hasNewCloudReset || (cloudRev > 0 && cloudRev > localRev));
+                const effectivePullMode = (requestedPullMode === 'replace' || autoAdoptCloudBaseline) ? 'replace' : 'merge';
+
                 const localTombMap = getTombstoneMap();
                 const cloudTombMap = normalizeTombstonesFromCloud(data.deletedTombstones || data.tombstones || []);
-                // 不再於手動拉取時直接抹除墓碑，改以 updatedAt 與 deletedAtTs 時間戳比較決定去留
-                const combinedTombMap = pullMode === 'replace'
+                const combinedTombMap = effectivePullMode === 'replace'
                     ? cloudTombMap
                     : combineTombstoneMaps(localTombMap, cloudTombMap);
                 persistTombstoneMap(combinedTombMap);
 
                 const deletedSet = new Set(combinedTombMap.keys());
-                const pendingSet = getPendingEditedIds();
                 const rawCloudList = normalizeImportedExpenseList(data.expenses || []).filter(item => !isItemDeletedByTombstone(item, combinedTombMap));
                 const localList = getExpenses().filter(item => !isItemDeletedByTombstone(item, combinedTombMap));
 
                 let parsedList = [];
-                if (pullMode === 'replace') {
-                    // 完整取代前：若本機有資料，先自動留一份快照至本機保險箱與操作日誌防呆
+                if (effectivePullMode === 'replace') {
+                    // 完整取代前：若本機有資料且與雲端筆數/內容不同，先自動留一份快照至本機保險箱與操作日誌防呆
                     const beforeReplaceLocal = getExpenses();
-                    if (beforeReplaceLocal.length > 0) {
+                    const differsFromCloud = beforeReplaceLocal.length !== rawCloudList.length ||
+                        JSON.stringify(beforeReplaceLocal.map(x => `${x.id}:${x.amount}:${x.updatedAt || ''}`)) !==
+                        JSON.stringify(rawCloudList.map(x => `${x.id}:${x.amount}:${x.updatedAt || ''}`));
+                    if (beforeReplaceLocal.length > 0 && differsFromCloud) {
                         const map = getLocalVaultMap();
                         const nowIso = new Date().toISOString();
                         beforeReplaceLocal.forEach(rawItem => {
@@ -3068,8 +3765,8 @@
                         });
                         appendLocalOpLog(
                             'snapshot',
-                            { id: 'ALL', name: `雲端完整取代前自動備份 (${beforeReplaceLocal.length} 筆)`, currency: 'HKD', amount: 0 },
-                            `完整取代前自動保留本機 ${beforeReplaceLocal.length} 筆紀錄`,
+                            { id: 'ALL', name: `${autoAdoptCloudBaseline ? '雲端新版套用前自動備份' : '雲端完整取代前自動備份'} (${beforeReplaceLocal.length} 筆)`, currency: 'HKD', amount: 0 },
+                            `套用雲端最新基準前自動保留本機 ${beforeReplaceLocal.length} 筆紀錄`,
                             null,
                             beforeReplaceLocal
                         );
@@ -3092,13 +3789,17 @@
                         document.getElementById('rateJPY100').value = r.toFixed(2);
                         localStorage.setItem('tokyo_rate_jpy100', r.toFixed(2));
                     }
-                    if (parsedList.length > 0 || pendingSet.size > 0 || deletedSet.size > 0) {
+                    if (parsedList.length > 0 || effectivePullMode === 'replace' || pendingSet.size > 0 || deletedSet.size > 0) {
                         localStorage.setItem('tokyo_expenses_list', JSON.stringify(parsedList));
                         updateCalculations(true);
                     }
                 } finally {
                     isApplyingCloudData = false;
                 }
+
+                if (cloudRev > 0) setLastSyncedRevision(cloudRev);
+                if (cloudResetAt) setLastSyncedResetAt(cloudResetAt);
+                const pullMode = effectivePullMode;
 
                 lastCloudPullTimestamp = Date.now();
                 const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -3112,12 +3813,7 @@
                 }
 
                 if (!silent) {
-                    const toast = document.getElementById('copyToast');
-                    if (toast) {
-                        toast.innerHTML = `<i class="fas fa-cloud-download-alt text-success me-1"></i> 已完成「${modeLabel}」：共 ${parsedList.length} 筆資料！`;
-                        toast.style.display = 'block';
-                        setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                    }
+                    showCopyToast(`<i class="fas fa-cloud-download-alt text-success me-1"></i> 已完成「${modeLabel}」：共 ${parsedList.length} 筆資料！`, 2400);
                 }
                 return { ok: true, count: parsedList.length, empty: parsedList.length === 0 };
             } catch (err) {
@@ -3188,6 +3884,9 @@
                 btnsEl.appendChild(btn);
             });
 
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                vaultCapacityPromptOpen = false;
+            }, { once: true });
             instance.show();
         }
 
@@ -3199,9 +3898,15 @@
             const localRecords = getExpenses();
             const count = localRecords.length;
             const executeUpload = () => {
+                setSyncHeldUntilAction(false);
                 setLocalClearedState(false);
                 const allIds = new Set(localRecords.map(item => String(item.id)));
-                return enqueueCloudSync({ silent: silent, mergeBeforePush: false, touchedIds: allIds });
+                return enqueueCloudSync({
+                    silent: silent,
+                    mergeBeforePush: false,
+                    forceOverwrite: true,
+                    touchedIds: allIds
+                });
             };
 
             if (skipConfirm) {
@@ -3392,12 +4097,7 @@
                             isApplyingCloudData = false;
                         }
 
-                        const toast = document.getElementById('copyToast');
-                        if (toast) {
-                            toast.innerHTML = `<i class="fas fa-file-import text-success me-1"></i> ${modeToastText}`;
-                            toast.style.display = 'block';
-                            setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                        }
+                        showCopyToast(`<i class="fas fa-file-import text-success me-1"></i> ${modeToastText}`, 2400);
 
                         if (getGasSyncUrl()) {
                             setTimeout(() => {
@@ -3468,10 +4168,7 @@
                 try { document.execCommand('copy'); } catch (err) {}
                 textArea.remove();
             }
-            const toast = document.getElementById('copyToast');
-            toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已複製編號：${code}`;
-            toast.style.display = 'block';
-            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已複製編號：${code}`, 2000);
         }
 
         function switchMainTab(tabName) {
@@ -3489,14 +4186,14 @@
                 syncDayToAccounting();
                 updateCalculations();
                 renderLocalVaultUI();
-                if (getGasSyncUrl() && (Date.now() - lastCloudPullTimestamp > TAB_PULL_COOLDOWN_MS)) {
+                if (isCloudAutoSyncEnabled() && !isSyncHeldUntilAction() && getGasSyncUrl() && (Date.now() - lastCloudPullTimestamp > 3000)) {
                     syncFromGoogleSheet(true);
                 }
             } else if (tabName === 'preparation') {
                 document.getElementById('tab-preparation').classList.add('active');
                 document.getElementById('navBtn-preparation').classList.add('active');
             }
-            window.scrollTo({ top: 0, behavior: 'instant' });
+            window.scrollTo({ top: 0, behavior: 'auto' });
         }
 
         const expandedMembers = new Set();
@@ -3623,13 +4320,25 @@
             if (expDateSelect) expDateSelect.value = mapping.dateVal;
         }
 
+        function renderDayNavButtons() {
+            const navEl = document.getElementById('dayNav');
+            if (!navEl || !Array.isArray(ITINERARY_DATA)) return;
+            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            navEl.innerHTML = ITINERARY_DATA.map(d => {
+                const dNum = parseInt(d.day, 10);
+                const isActive = dNum === activeDay;
+                return `<button type="button" class="day-btn${isActive ? ' active' : ''}" data-day="${dNum}" onclick="switchDay(${dNum})">Day ${dNum}</button>`;
+            }).join('');
+        }
+
         function switchDay(dayNum) {
             const itTab = document.getElementById('tab-itinerary');
             if (!itTab || !itTab.classList.contains('active')) return;
+            const targetDayNum = parseInt(dayNum, 10) || 1;
             const buttons = document.querySelectorAll('.day-nav .day-btn');
-            const dayMap = [1, 2, 3, 4, 5, 6];
             buttons.forEach((btn, idx) => {
-                if (dayMap[idx] === dayNum) {
+                const btnDay = parseInt(btn.getAttribute('data-day') || (ITINERARY_DATA[idx] && ITINERARY_DATA[idx].day), 10);
+                if (btnDay === targetDayNum) {
                     btn.classList.add('active');
                     btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
                 } else { 
@@ -3637,14 +4346,22 @@
                 }
             });
             document.querySelectorAll('.day-section').forEach(sec => sec.classList.remove('active'));
-            const targetSection = document.getElementById(`daySection-${dayNum}`);
+            const targetSection = document.getElementById(`daySection-${targetDayNum}`);
             if (targetSection) targetSection.classList.add('active');
-            localStorage.setItem('tokyo_selectedDay', dayNum);
-            syncHotelHomeButton(dayNum);
+            localStorage.setItem('tokyo_selectedDay', targetDayNum);
+            syncHotelHomeButton(targetDayNum);
         }
 
         function getExpenses() {
-            return JSON.parse(localStorage.getItem('tokyo_expenses_list')) || [];
+            try {
+                const raw = localStorage.getItem('tokyo_expenses_list');
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                console.error('解析 tokyo_expenses_list 失敗，已自動回退為空陣列:', e);
+                return [];
+            }
         }
 
         let cloudSyncQueue = Promise.resolve();
@@ -3968,6 +4685,7 @@
         let pendingSyncBatch = {
             silent: true,
             mergeBeforePush: true,
+            forceOverwrite: false,
             touchedIds: new Set()
         };
         let lastCloudPullTimestamp = 0;
@@ -3984,6 +4702,7 @@
         function runQueuedCloudSyncTask(batch) {
             const silent = batch.silent !== false;
             const requestedMerge = batch.mergeBeforePush !== false;
+            const forceOverwrite = Boolean(batch.forceOverwrite);
             const touchedIds = batch.touchedIds && batch.touchedIds.size > 0 ? new Set(batch.touchedIds) : null;
 
             cloudSyncQueue = cloudSyncQueue.then(async () => {
@@ -3997,7 +4716,8 @@
                 try {
                     let activeTombMap = getTombstoneMap();
                     let listToPush = getExpenses().filter(x => !isItemDeletedByTombstone(x, activeTombMap));
-                    const doMergePull = shouldPerformAutoMergePull(requestedMerge);
+                    // 每次有本地增刪改準備自動合併上傳時，先向雲端讀取最新狀態，確保若 A 主機剛重設／覆蓋上傳，B 主機能先對齊雲端基準
+                    const doMergePull = !forceOverwrite && requestedMerge && !isBrowserOffline();
 
                     if (doMergePull) {
                         const sep = url.includes('?') ? '&' : '?';
@@ -4007,16 +4727,58 @@
                             if (pullData && pullData.ok !== false) {
                                 lastAutoMergePullTimestamp = Date.now();
                                 lastCloudPullTimestamp = lastAutoMergePullTimestamp;
+                                const cloudRev = Number(pullData.revision || 0) || 0;
+                                const localRev = getLastSyncedRevision();
+                                const cloudResetAt = String(pullData.resetAt || '').trim();
+                                const localResetAt = getLastSyncedResetAt();
+                                const hasNewCloudReset = Boolean(cloudResetAt && cloudResetAt !== localResetAt);
+
                                 const cloudTombs = normalizeTombstonesFromCloud(pullData.deletedTombstones || pullData.tombstones || []);
-                                // 每次進入佇列任務時重新讀取最新本機墓碑，確保連續刪除時的最新墓碑不被舊快照蓋掉
-                                activeTombMap = combineTombstoneMaps(getTombstoneMap(), cloudTombs);
+                                // 若雲端發生過新的重設／整批覆蓋，先以雲端墓碑為準並疊加本機剛剛刪除的項目；否則雙向合併墓碑
+                                activeTombMap = hasNewCloudReset
+                                    ? combineTombstoneMaps(cloudTombs, getTombstoneMap())
+                                    : combineTombstoneMaps(getTombstoneMap(), cloudTombs);
                                 persistTombstoneMap(activeTombMap);
-                                // 重新抓最新本機清單，避免排隊等待期間發生的後續刪除被舊 listToPush 覆蓋
+
                                 const latestLocalList = getExpenses().filter(x => !isItemDeletedByTombstone(x, activeTombMap));
                                 if (Array.isArray(pullData.expenses)) {
-                                    const cloudNormalized = normalizeImportedExpenseList(pullData.expenses);
+                                    const cloudNormalized = normalizeImportedExpenseList(pullData.expenses).filter(x => !isItemDeletedByTombstone(x, activeTombMap));
                                     const deletedSet = new Set(activeTombMap.keys());
-                                    listToPush = mergeExpensesLists(latestLocalList, cloudNormalized, touchedIds, deletedSet, activeTombMap);
+
+                                    if (hasNewCloudReset || (cloudRev > 0 && cloudRev > localRev)) {
+                                        // 雲端已被其他主機重設或更新：以雲端現有清單為底，僅保留本機本次剛新增／修改的 touchedIds（及未被刪除的 pendingEditedIds）
+                                        const localNewOrTouched = new Map();
+                                        const activeTouched = new Set([
+                                            ...(touchedIds ? Array.from(touchedIds) : []),
+                                            ...Array.from(getPendingEditedIds())
+                                        ]);
+                                        latestLocalList.forEach(item => {
+                                            const id = String(item.id);
+                                            if (activeTouched.has(id) && !deletedSet.has(id)) {
+                                                localNewOrTouched.set(id, item);
+                                            }
+                                        });
+                                        const mergedFromCloudBase = [];
+                                        const seenIds = new Set();
+                                        cloudNormalized.forEach(cItem => {
+                                            const id = String(cItem.id);
+                                            if (deletedSet.has(id)) return;
+                                            seenIds.add(id);
+                                            mergedFromCloudBase.push(localNewOrTouched.has(id) ? localNewOrTouched.get(id) : cItem);
+                                        });
+                                        localNewOrTouched.forEach((lItem, id) => {
+                                            if (!seenIds.has(id) && !deletedSet.has(id)) {
+                                                mergedFromCloudBase.push(lItem);
+                                            }
+                                        });
+                                        listToPush = mergedFromCloudBase;
+                                    } else {
+                                        listToPush = mergeExpensesLists(latestLocalList, cloudNormalized, touchedIds, deletedSet, activeTombMap);
+                                    }
+
+                                    if (cloudRev > 0) setLastSyncedRevision(cloudRev);
+                                    if (cloudResetAt) setLastSyncedResetAt(cloudResetAt);
+
                                     isApplyingCloudData = true;
                                     try {
                                         localStorage.setItem('tokyo_expenses_list', JSON.stringify(listToPush));
@@ -4032,7 +4794,6 @@
                             }
                         }
                     } else {
-                        // 冷卻期內或連續操作收斂後：直接以最新本機墓碑與清單推送，減少多餘 GET 往返
                         activeTombMap = getTombstoneMap();
                         listToPush = getExpenses().filter(x => !isItemDeletedByTombstone(x, activeTombMap));
                     }
@@ -4043,6 +4804,7 @@
 
                     updateCloudSyncBadge('寫入雲端中...', 'syncing');
                     const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
+                    const nowIso = new Date().toISOString();
                     const res = await fetch(url, {
                         method: 'POST',
                         keepalive: true,
@@ -4057,13 +4819,22 @@
                             rateJPY100,
                             expenses: listToPush,
                             deletedTombstones: tombstonesArray,
-                            updatedAt: new Date().toISOString()
+                            forceOverwrite: forceOverwrite,
+                            updatedAt: nowIso
                         })
                     });
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const data = await res.json();
                     if (!data || data.ok === false) {
                         throw new Error((data && data.error) || 'GAS 寫入失敗');
+                    }
+                    if (data.revision !== undefined && data.revision !== null) {
+                        setLastSyncedRevision(data.revision);
+                    }
+                    if (data.resetAt) {
+                        setLastSyncedResetAt(data.resetAt);
+                    } else if (forceOverwrite) {
+                        setLastSyncedResetAt(nowIso);
                     }
                     persistTombstoneMap(activeTombMap);
                     setOfflinePendingSync(false);
@@ -4075,12 +4846,7 @@
                     if (hintEl) hintEl.textContent = `已同步 ${listToPush.length} 筆開支紀錄至 Google Sheet（最後更新：${nowTime}）。`;
 
                     if (!silent) {
-                        const toast = document.getElementById('copyToast');
-                        if (toast) {
-                            toast.innerHTML = `<i class="fas fa-cloud-upload-alt text-success me-1"></i> 已將 ${listToPush.length} 筆資料同步至 Google Sheet！`;
-                            toast.style.display = 'block';
-                            setTimeout(() => { toast.style.display = 'none'; }, 2200);
-                        }
+                        showCopyToast(`<i class="fas fa-cloud-upload-alt text-success me-1"></i> 已將 ${listToPush.length} 筆資料同步至 Google Sheet！`, 2200);
                     }
                 } catch (err) {
                     console.error('寫入 Google Sheet 失敗:', err);
@@ -4102,10 +4868,15 @@
             }
 
             pendingSyncBatch.silent = pendingSyncBatch.silent && (options.silent !== false);
-            if (options.mergeBeforePush === false) {
+            if (options.forceOverwrite === true) {
+                pendingSyncBatch.forceOverwrite = true;
                 pendingSyncBatch.mergeBeforePush = false;
-            } else {
-                pendingSyncBatch.mergeBeforePush = pendingSyncBatch.mergeBeforePush || (options.mergeBeforePush === true);
+            } else if (!pendingSyncBatch.forceOverwrite) {
+                if (options.mergeBeforePush === false) {
+                    pendingSyncBatch.mergeBeforePush = false;
+                } else {
+                    pendingSyncBatch.mergeBeforePush = pendingSyncBatch.mergeBeforePush || (options.mergeBeforePush === true);
+                }
             }
             if (options.touchedIds) {
                 Array.from(options.touchedIds).forEach(id => {
@@ -4124,11 +4895,13 @@
                     const snapshot = {
                         silent: pendingSyncBatch.silent,
                         mergeBeforePush: pendingSyncBatch.mergeBeforePush,
+                        forceOverwrite: pendingSyncBatch.forceOverwrite,
                         touchedIds: new Set(pendingSyncBatch.touchedIds)
                     };
                     pendingSyncBatch = {
                         silent: true,
-                        mergeBeforePush: false,
+                        mergeBeforePush: true,
+                        forceOverwrite: false,
                         touchedIds: new Set()
                     };
                     pendingSyncDebounceTimer = null;
@@ -4138,8 +4911,13 @@
         }
 
         function saveExpenses(data, options = {}) {
-            localStorage.setItem('tokyo_expenses_list', JSON.stringify(data));
+            const savedOk = safeSetLocalStorageItem('tokyo_expenses_list', JSON.stringify(data), '儲存開支紀錄');
+            if (!savedOk) return false;
+            checkStorageCapacityWarning();
             if (!isApplyingCloudData) {
+                if (isSyncHeldUntilAction()) {
+                    setSyncHeldUntilAction(false);
+                }
                 if (options.touchedIds) {
                     markExpensesEdited(Array.from(options.touchedIds));
                 }
@@ -4205,10 +4983,7 @@
             const exists = formSplitMembers.includes(member);
             if (exists) {
                 if (formSplitMembers.length <= 1) {
-                    const toast = document.getElementById('copyToast');
-                    toast.innerHTML = `<i class="fas fa-info-circle text-warning me-1"></i> 至少需保留 1 位分攤成員`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 1600);
+                    showCopyToast(`<i class="fas fa-info-circle text-warning me-1"></i> 至少需保留 1 位分攤成員`, 1600);
                     return;
                 }
                 formSplitMembers = formSplitMembers.filter(m => m !== member);
@@ -4227,10 +5002,7 @@
             let current = normalizeSplitWith(item);
             if (current.includes(member)) {
                 if (current.length <= 1) {
-                    const toast = document.getElementById('copyToast');
-                    toast.innerHTML = `<i class="fas fa-info-circle text-warning me-1"></i> 至少需保留 1 位分攤成員`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 1600);
+                    showCopyToast(`<i class="fas fa-info-circle text-warning me-1"></i> 至少需保留 1 位分攤成員`, 1600);
                     return;
                 }
                 current = current.filter(m => m !== member);
@@ -4256,7 +5028,11 @@
         const LOCAL_VAULT_LOGS_KEY  = 'tokyo_local_op_logs_v1';
         const LOCAL_VAULT_META_KEY  = 'tokyo_local_vault_meta_v1';
         const MAX_LOCAL_OP_LOGS     = 120;
+        const MAX_LOCAL_VAULT_ITEMS = 500;
+        const VAULT_WARN_THRESHOLD  = Math.floor(MAX_LOCAL_VAULT_ITEMS * 0.9); // 450 筆 (90%)
+        const VAULT_WARNED_SESSION_KEY = 'tokyo_local_vault_warned_90_v1';
         let localVaultActiveSubtab  = 'items';
+        let vaultCapacityPromptOpen = false;
 
         function getLocalVaultMap() {
             const map = new Map();
@@ -4274,19 +5050,332 @@
             return map;
         }
 
-        function saveLocalVaultMap(map, metaUpdates = {}) {
+        function openVaultManagerDrawerView() {
             try {
-                const arr = Array.from(map.values());
-                localStorage.setItem(LOCAL_VAULT_ITEMS_KEY, JSON.stringify(arr));
-                const prevMeta = getLocalVaultMeta();
-                const nextMeta = {
-                    ...prevMeta,
-                    lastUpdatedAt: new Date().toISOString(),
-                    ...metaUpdates
-                };
-                localStorage.setItem(LOCAL_VAULT_META_KEY, JSON.stringify(nextMeta));
+                const accTab = document.getElementById('tab-accounting');
+                if (accTab && !accTab.classList.contains('active')) {
+                    switchMainTab('accounting');
+                }
+                if (!isDataSuiteExpanded()) {
+                    localStorage.setItem(DATA_SUITE_OPEN_KEY, 'true');
+                    applyDataSuiteAccordionState(true);
+                }
+                const drawer = document.getElementById('localVaultDrawer');
+                const btn = document.getElementById('toggleVaultDrawerBtn');
+                if (drawer && !drawer.classList.contains('open')) {
+                    drawer.classList.add('open');
+                    if (btn) {
+                        btn.innerHTML = `<i class="fas fa-chevron-up me-1 text-primary"></i>收合本機資料明細`;
+                    }
+                }
+                switchLocalVaultSubtab('items');
+                renderLocalVaultUI();
+                const vaultZone = document.getElementById('localVaultZone');
+                if (vaultZone && typeof vaultZone.scrollIntoView === 'function') {
+                    vaultZone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             } catch (e) {}
+        }
+
+        const LOCAL_STORAGE_QUOTA_MB = 5.0;
+        const STORAGE_MB_WARN_THRESHOLD = 4.0;
+        const STORAGE_MB_WARNED_SESSION_KEY = 'tokyo_storage_mb_warned_session_v1';
+        let quotaExceededPromptOpen = false;
+
+        function isQuotaExceededError(err) {
+            if (!err) return false;
+            return (
+                (typeof DOMException !== 'undefined' && err instanceof DOMException && (
+                    err.code === 22 ||
+                    err.code === 1014 ||
+                    err.name === 'QuotaExceededError' ||
+                    err.name === 'NS_ERROR_DOM_QUOTA_REACHED'
+                )) ||
+                err.name === 'QuotaExceededError' ||
+                err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+                err.code === 22 ||
+                err.code === 1014
+            );
+        }
+
+        let cachedOriginEstimateBytes = null;
+
+        function refreshOriginStorageEstimateAsync() {
+            try {
+                if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.estimate === 'function') {
+                    navigator.storage.estimate().then(est => {
+                        if (est && typeof est.usage === 'number' && !Number.isNaN(est.usage)) {
+                            const prev = cachedOriginEstimateBytes;
+                            cachedOriginEstimateBytes = est.usage;
+                            if (prev !== cachedOriginEstimateBytes) {
+                                renderLocalVaultUI();
+                                syncDataSuiteHeaderSummary();
+                            }
+                        }
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function getLocalStorageUsageStats() {
+            let localStorageBytes = 0;
+            let vaultBytes = 0;
+            let ledgerBytes = 0;
+            let keyCount = 0;
+            try {
+                keyCount = localStorage.length;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key) continue;
+                    const val = localStorage.getItem(key) || '';
+                    // 瀏覽器 localStorage 底層以 UTF-16 儲存，每個字元佔 2 Bytes
+                    const pairBytes = (key.length + val.length) * 2;
+                    localStorageBytes += pairBytes;
+                    if (
+                        key === LOCAL_VAULT_ITEMS_KEY ||
+                        key === LOCAL_VAULT_LOGS_KEY ||
+                        key === LOCAL_VAULT_META_KEY ||
+                        key === EXPENSES_BACKUP_KEY
+                    ) {
+                        vaultBytes += pairBytes;
+                    } else if (key === 'tokyo_expenses_list') {
+                        ledgerBytes += pairBytes;
+                    }
+                }
+            } catch (e) {}
+            const totalBytes = localStorageBytes;
+            const totalKB = totalBytes / 1024;
+            const totalMB = totalBytes / (1024 * 1024);
+            const vaultKB = vaultBytes / 1024;
+            const vaultMB = vaultBytes / (1024 * 1024);
+            const ledgerKB = ledgerBytes / 1024;
+            const otherBytes = Math.max(0, totalBytes - vaultBytes - ledgerBytes);
+            const otherKB = otherBytes / 1024;
+            const originBytes = typeof cachedOriginEstimateBytes === 'number' ? cachedOriginEstimateBytes : totalBytes;
+            const originMB = originBytes / (1024 * 1024);
+            return {
+                keyCount,
+                totalBytes,
+                totalKB,
+                totalMB,
+                totalKBText: `${totalKB.toFixed(1)} KB`,
+                totalMBText: `${totalMB.toFixed(2)} MB`,
+                vaultBytes,
+                vaultKB,
+                vaultMB,
+                vaultKBText: `${vaultKB.toFixed(1)} KB`,
+                vaultMBText: `${vaultMB.toFixed(2)} MB`,
+                ledgerKBText: `${ledgerKB.toFixed(1)} KB`,
+                otherKBText: `${otherKB.toFixed(1)} KB`,
+                originBytes,
+                originMBText: `${originMB.toFixed(2)} MB`,
+                quotaMB: LOCAL_STORAGE_QUOTA_MB,
+                quotaText: `${LOCAL_STORAGE_QUOTA_MB.toFixed(0)} MB`
+            };
+        }
+
+        function formatStorageUsageCompact(stats) {
+            const s = stats || getLocalStorageUsageStats();
+            const unitLabel = s.totalMB >= 0.1 ? s.totalMBText : s.totalKBText;
+            return `${unitLabel}（${s.totalMBText} / ${s.quotaText}）`;
+        }
+
+        function triggerQuotaExceededModal(contextLabel = '資料寫入') {
+            if (quotaExceededPromptOpen) return;
+            quotaExceededPromptOpen = true;
+            const stats = getLocalStorageUsageStats();
+            const vaultCount = getLocalVaultMap().size;
+            showActionConfirmModal({
+                titleHtml: `<i class="fas fa-hdd text-danger me-2"></i>儲存空間已滿，請先匯出並清理`,
+                descHtml: `執行「<b>${escapeHtmlAttr(contextLabel)}</b>」時觸發瀏覽器儲存硬上限（<code>QuotaExceededError</code>）！<br>` +
+                          `• 目前本機儲存空間：<b>已使用 ${stats.totalMBText} / ${stats.quotaText}</b>（${stats.totalKBText}）<br>` +
+                          `• 本機留底筆數：<b>${vaultCount} / ${MAX_LOCAL_VAULT_ITEMS} 筆</b><br>` +
+                          `為避免新紀錄無法寫入或遺失，請先匯出備份並清理舊留底紀錄：`,
+                buttons: [
+                    {
+                        variant: 'success',
+                        label: `<i class="fas fa-file-export me-1"></i> 立即匯出完整備份（JSON）`,
+                        sublabel: `下載完整帳本與本機保險箱備份檔，確保資料安全保底。`,
+                        onClick: () => {
+                            quotaExceededPromptOpen = false;
+                            exportLocalVaultJson();
+                            exportExpensesJson();
+                        }
+                    },
+                    {
+                        variant: 'primary',
+                        label: `<i class="fas fa-tasks me-1"></i> 前往管理／清理舊紀錄`,
+                        sublabel: `展開本機資料明細，手動刪除舊留底項目或清空日誌以釋放空間。`,
+                        onClick: () => {
+                            quotaExceededPromptOpen = false;
+                            openVaultManagerDrawerView();
+                        }
+                    },
+                    {
+                        variant: 'secondary',
+                        label: `<i class="fas fa-times me-1"></i> 我知道了`,
+                        sublabel: `關閉此提示視窗。`,
+                        onClick: () => {
+                            quotaExceededPromptOpen = false;
+                        }
+                    }
+                ]
+            });
+            const modalEl = document.getElementById('actionConfirmModal');
+            if (modalEl) {
+                modalEl.addEventListener('hidden.bs.modal', () => {
+                    quotaExceededPromptOpen = false;
+                }, { once: true });
+            }
+        }
+
+        function safeSetLocalStorageItem(key, valueStr, contextLabel = '資料寫入') {
+            try {
+                localStorage.setItem(key, valueStr);
+                return true;
+            } catch (e) {
+                if (isQuotaExceededError(e)) {
+                    triggerQuotaExceededModal(contextLabel);
+                    return false;
+                }
+                throw e;
+            }
+        }
+
+        function checkStorageCapacityWarning() {
+            const stats = getLocalStorageUsageStats();
+            if (stats.totalMB >= STORAGE_MB_WARN_THRESHOLD) {
+                let alreadyWarnedMB = false;
+                try {
+                    alreadyWarnedMB = sessionStorage.getItem(STORAGE_MB_WARNED_SESSION_KEY) === 'true';
+                } catch (e) {}
+                if (!alreadyWarnedMB) {
+                    try {
+                        sessionStorage.setItem(STORAGE_MB_WARNED_SESSION_KEY, 'true');
+                    } catch (e) {}
+                    const vaultCount = getLocalVaultMap().size;
+                    showCopyToast(
+                        `<i class="fas fa-hdd text-warning me-1"></i> 空間預警：已使用 ${stats.totalMBText} / ${stats.quotaText}（${vaultCount}/${MAX_LOCAL_VAULT_ITEMS} 筆），建議先行匯出備份並清理舊紀錄。`,
+                        4500
+                    );
+                }
+            } else {
+                try {
+                    sessionStorage.removeItem(STORAGE_MB_WARNED_SESSION_KEY);
+                } catch (e) {}
+            }
+        }
+
+        function commitLocalVaultMap(map, metaUpdates = {}, trimToLimit = true) {
+            let writeOk = true;
+            try {
+                let arr = Array.from(map.values());
+                if (trimToLimit && arr.length > MAX_LOCAL_VAULT_ITEMS) {
+                    arr.sort((a, b) => (Date.parse(b.savedAt || 0) || 0) - (Date.parse(a.savedAt || 0) || 0));
+                    arr = arr.slice(0, MAX_LOCAL_VAULT_ITEMS);
+                }
+                writeOk = safeSetLocalStorageItem(LOCAL_VAULT_ITEMS_KEY, JSON.stringify(arr), '寫入本機保險箱留底');
+                if (writeOk) {
+                    const prevMeta = getLocalVaultMeta();
+                    const nextMeta = {
+                        ...prevMeta,
+                        lastUpdatedAt: new Date().toISOString(),
+                        ...metaUpdates
+                    };
+                    safeSetLocalStorageItem(LOCAL_VAULT_META_KEY, JSON.stringify(nextMeta), '更新本機保險箱中繼資料');
+                }
+            } catch (e) {
+                if (isQuotaExceededError(e)) {
+                    writeOk = false;
+                    triggerQuotaExceededModal('寫入本機保險箱留底');
+                }
+            }
             renderLocalVaultUI();
+            if (writeOk) {
+                checkStorageCapacityWarning();
+            }
+            return writeOk;
+        }
+
+        function saveLocalVaultMap(map, metaUpdates = {}) {
+            const totalCount = map.size;
+            const stats = getLocalStorageUsageStats();
+
+            // 第二道防線：達到或超過 500 筆上限時攔截，暫停自動刪除最舊紀錄並詢問處理方式
+            if (totalCount > MAX_LOCAL_VAULT_ITEMS) {
+                const overflowCount = totalCount - MAX_LOCAL_VAULT_ITEMS;
+                if (vaultCapacityPromptOpen) {
+                    // 對話框已開啟時不重複彈窗，暫緩自動裁切並先保存現狀
+                    commitLocalVaultMap(map, metaUpdates, false);
+                    return;
+                }
+                vaultCapacityPromptOpen = true;
+                showActionConfirmModal({
+                    titleHtml: `<i class="fas fa-exclamation-triangle text-warning me-2"></i>本機保險箱已達上限 (${MAX_LOCAL_VAULT_ITEMS}/${MAX_LOCAL_VAULT_ITEMS})`,
+                    descHtml: `目前本機留底已滿（準備寫入後將達 <b>${totalCount} 筆</b>｜已使用 <b>${stats.totalMBText} / ${stats.quotaText}</b>），繼續自動覆蓋將會刪除最舊的 <b>${overflowCount} 筆</b>留底紀錄。請選擇處理方式：`,
+                    buttons: [
+                        {
+                            variant: 'success',
+                            label: `<i class="fas fa-file-export me-1"></i> 立即匯出完整備份（JSON）並覆蓋舊檔`,
+                            sublabel: `最推薦：先下載完整本機保險箱 JSON 備份保底，再自動淘汰最舊 ${overflowCount} 筆並寫入新紀錄。`,
+                            onClick: () => {
+                                vaultCapacityPromptOpen = false;
+                                exportLocalVaultJson();
+                                commitLocalVaultMap(map, metaUpdates, true);
+                                showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已匯出完整備份並完成寫入（保留最新 ${MAX_LOCAL_VAULT_ITEMS} 筆）`, 2600);
+                            }
+                        },
+                        {
+                            variant: 'primary',
+                            label: `<i class="fas fa-tasks me-1"></i> 前往管理／手動清理`,
+                            sublabel: `暫不自動覆蓋最舊紀錄，立即展開本機留底清單讓你手動刪除不需要的舊項目。`,
+                            onClick: () => {
+                                vaultCapacityPromptOpen = false;
+                                commitLocalVaultMap(map, metaUpdates, false);
+                                openVaultManagerDrawerView();
+                                showCopyToast(`<i class="fas fa-info-circle text-info me-1"></i> 已暫停自動覆蓋，請手動清理舊留底項目`, 2600);
+                            }
+                        },
+                        {
+                            variant: 'outline-danger',
+                            label: `<i class="fas fa-forward me-1"></i> 忽略並自動覆蓋最舊紀錄`,
+                            sublabel: `維持原本自動裁切機制，直接刪除最舊的 ${overflowCount} 筆並寫入最新紀錄。`,
+                            onClick: () => {
+                                vaultCapacityPromptOpen = false;
+                                commitLocalVaultMap(map, metaUpdates, true);
+                                showCopyToast(`<i class="fas fa-check-circle text-warning me-1"></i> 已自動覆蓋最舊 ${overflowCount} 筆留底紀錄`, 2200);
+                            }
+                        }
+                    ]
+                });
+                return;
+            }
+
+            // 寫入本機保險箱（內含 QuotaExceededError 偵測防呆）
+            const writeSucceeded = commitLocalVaultMap(map, metaUpdates, true);
+            if (!writeSucceeded) return;
+
+            // 第一道防線：達到 450 筆（90%）預警門檻時，跳出非阻斷式提醒（顯示筆數 + 實際佔用 MB）
+            if (totalCount >= VAULT_WARN_THRESHOLD) {
+                let alreadyWarned = false;
+                try {
+                    alreadyWarned = sessionStorage.getItem(VAULT_WARNED_SESSION_KEY) === 'true';
+                } catch (e) {}
+                if (!alreadyWarned) {
+                    try {
+                        sessionStorage.setItem(VAULT_WARNED_SESSION_KEY, 'true');
+                    } catch (e) {}
+                    const latestStats = getLocalStorageUsageStats();
+                    showCopyToast(
+                        `<i class="fas fa-exclamation-circle text-warning me-1"></i> 提醒：本機保險箱已達 ${totalCount}/${MAX_LOCAL_VAULT_ITEMS} 筆（90%｜已使用 ${latestStats.totalMBText} / ${latestStats.quotaText}），建議先行匯出備份或清理舊紀錄。`,
+                        4500
+                    );
+                }
+            } else if (totalCount < VAULT_WARN_THRESHOLD) {
+                try {
+                    sessionStorage.removeItem(VAULT_WARNED_SESSION_KEY);
+                } catch (e) {}
+            }
         }
 
         function getLocalVaultMeta() {
@@ -4342,8 +5431,12 @@
                 if (logs.length > MAX_LOCAL_OP_LOGS) {
                     logs.length = MAX_LOCAL_OP_LOGS;
                 }
-                localStorage.setItem(LOCAL_VAULT_LOGS_KEY, JSON.stringify(logs));
-            } catch (e) {}
+                safeSetLocalStorageItem(LOCAL_VAULT_LOGS_KEY, JSON.stringify(logs), '寫入操作流水日誌');
+            } catch (e) {
+                if (isQuotaExceededError(e)) {
+                    triggerQuotaExceededModal('寫入操作流水日誌');
+                }
+            }
         }
 
         function recordLocalVaultMutation(actionType, itemObj, detailText = '', prevItemObj = null) {
@@ -4468,12 +5561,7 @@
                 saveExpenses(nextRecords, { mergeBeforePush: true, touchedIds: new Set(restoredIds) });
                 updateCalculations(true);
 
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-undo text-success me-1"></i> 已從日誌還原 ${restoredIds.length} 筆項目！`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                }
+                showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已從日誌還原 ${restoredIds.length} 筆項目！`, 2400);
                 return;
             }
 
@@ -4512,12 +5600,7 @@
                 saveExpenses(nextRecords, { mergeBeforePush: true, touchedIds: new Set([id]) });
                 updateCalculations(true);
 
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-undo text-warning me-1"></i> 已復原新增並移除：「${escapeHtmlAttr(targetItem.name)}」`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                }
+                showCopyToast(`<i class="fas fa-undo text-warning me-1"></i> 已復原新增並移除：「${escapeHtmlAttr(targetItem.name)}」`, 2400);
                 return;
             }
 
@@ -4571,12 +5654,7 @@
             expandedDayGroups.add(revertedItem.dayLabel || 'Day 1');
             updateCalculations(true);
 
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas fa-undo text-success me-1"></i> 已從日誌還原：「${escapeHtmlAttr(revertedItem.name)}」`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2400);
-            }
+            showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已從日誌還原：「${escapeHtmlAttr(revertedItem.name)}」`, 2400);
         }
 
         function permanentlyDeleteFromVault(id) {
@@ -4597,12 +5675,7 @@
             } catch (e) {}
             saveLocalVaultMap(map, { lastAction: 'purge' });
 
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas fa-trash-alt text-danger me-1"></i> 已從本機資料徹底移除「${escapeHtmlAttr(itemName)}」`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2200);
-            }
+            showCopyToast(`<i class="fas fa-trash-alt text-danger me-1"></i> 已從本機資料徹底移除「${escapeHtmlAttr(itemName)}」`, 2200);
         }
 
         function captureFullLedgerToLocalVault() {
@@ -4651,12 +5724,7 @@
                             appendLocalOpLog('snapshot', { id: 'ALL', name: `全帳本備份 (${addedOrUpdated} 筆)`, currency: 'HKD', amount: 0 }, `手動收入全部 ${addedOrUpdated} 筆紀錄`, null, snapshotBatch);
                             saveLocalVaultMap(map, { lastSnapshotAt: nowIso, lastAction: 'snapshot' });
 
-                            const toast = document.getElementById('copyToast');
-                            if (toast) {
-                                toast.innerHTML = `<i class="fas fa-shield-alt text-success me-1"></i> 已將全部 ${addedOrUpdated} 筆帳目備份至本機資料！`;
-                                toast.style.display = 'block';
-                                setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                            }
+                            showCopyToast(`<i class="fas fa-shield-alt text-success me-1"></i> 已將全部 ${addedOrUpdated} 筆帳目備份至本機資料！`, 2400);
                         }
                     },
                     {
@@ -4717,12 +5785,7 @@
                                 localStorage.removeItem(LOCAL_VAULT_META_KEY);
                             } catch (e) {}
                             renderLocalVaultUI();
-                            const toast = document.getElementById('copyToast');
-                            if (toast) {
-                                toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已清除所有本機留底項目與操作日誌！`;
-                                toast.style.display = 'block';
-                                setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                            }
+                            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已清除所有本機留底項目與操作日誌！`, 2400);
                         }
                     },
                     {
@@ -4772,12 +5835,7 @@
             expandedDayGroups.add(restoredItem.dayLabel || 'Day 1');
             updateCalculations(true);
 
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas fa-undo text-success me-1"></i> 已還原「${escapeHtmlAttr(restoredItem.name)}」至帳本！`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2200);
-            }
+            showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已還原「${escapeHtmlAttr(restoredItem.name)}」至帳本！`, 2200);
         }
 
         function restoreFromLocalVault() {
@@ -4835,12 +5893,7 @@
                     isApplyingCloudData = false;
                 }
 
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-life-ring text-success me-1"></i> 已從本機資料救回 ${restoredIds.length} 筆紀錄！`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                }
+                showCopyToast(`<i class="fas fa-life-ring text-success me-1"></i> 已從本機資料救回 ${restoredIds.length} 筆紀錄！`, 2400);
 
                 if (getGasSyncUrl()) {
                     setTimeout(() => {
@@ -4918,12 +5971,7 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             } catch (e) {}
 
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已匯出本地 JSON（含 ${map.size} 筆留底與 ${logs.length} 筆日誌）`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2400);
-            }
+            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已匯出本地 JSON（含 ${map.size} 筆留底與 ${logs.length} 筆日誌）`, 2400);
         }
 
         function renderLocalVaultUI() {
@@ -4934,15 +5982,30 @@
             const activeCount = Array.from(map.values()).filter(e => e && !e.deletedInLocal).length;
             const deletedCount = map.size - activeCount;
 
+            refreshOriginStorageEstimateAsync();
+            const storageStats = getLocalStorageUsageStats();
             const badgeEl = document.getElementById('localVaultCountBadge');
             if (badgeEl) {
-                badgeEl.textContent = deletedCount > 0
-                    ? `${activeCount} 筆有效 · ${deletedCount} 筆已刪留底`
-                    : `${activeCount} 筆本機留底`;
+                const countText = `${activeCount} / ${MAX_LOCAL_VAULT_ITEMS}`;
+                badgeEl.innerHTML = `<i class="fas fa-list-ol" style="font-size:0.7rem; opacity:0.85;"></i><span>${countText}</span>`;
+                const countRatio = MAX_LOCAL_VAULT_ITEMS > 0 ? (activeCount / MAX_LOCAL_VAULT_ITEMS) : 0;
+                badgeEl.classList.toggle('is-warning', countRatio >= 0.8);
+                badgeEl.title = deletedCount > 0
+                    ? `本機有效留底：${activeCount} / ${MAX_LOCAL_VAULT_ITEMS}（另含 ${deletedCount} 項已刪留底，總計 ${map.size} / ${MAX_LOCAL_VAULT_ITEMS}）`
+                    : `本機留底筆數：${activeCount} / ${MAX_LOCAL_VAULT_ITEMS}`;
+            }
+
+            const storageBadgeEl = document.getElementById('localVaultStorageBadge');
+            if (storageBadgeEl) {
+                storageBadgeEl.innerHTML = `<i class="fas fa-hdd" style="font-size:0.7rem; opacity:0.85;"></i><span>Local ${storageStats.totalMBText} / ${storageStats.quotaText}</span>`;
+                const storageRatio = storageStats.quotaMB > 0 ? (storageStats.totalMB / storageStats.quotaMB) : 0;
+                storageBadgeEl.classList.toggle('is-warning', storageRatio >= 0.8);
+                storageBadgeEl.title = `整份 LocalStorage 總佔用（共 ${storageStats.keyCount} 項資料）：${storageStats.totalKBText}（${storageStats.totalMBText} / ${storageStats.quotaText}）｜保險箱備份 ${storageStats.vaultKBText} · 帳本 ${storageStats.ledgerKBText} · 其他設定/快取 ${storageStats.otherKBText}`;
             }
 
             const lastTextEl = document.getElementById('localVaultLastUpdatedText');
             if (lastTextEl) {
+                const spaceSummary = `全站 Local 總佔用：${storageStats.totalKBText}（已用 ${storageStats.totalMBText} / ${storageStats.quotaText}｜保險箱 ${storageStats.vaultKBText} · 帳本 ${storageStats.ledgerKBText} · 其他 ${storageStats.otherKBText}）`;
                 if (meta.lastUpdatedAt) {
                     const t = new Date(meta.lastUpdatedAt).toLocaleString('zh-TW', {
                         month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
@@ -4950,9 +6013,9 @@
                     const snapNote = meta.lastSnapshotAt
                         ? ` ｜ 上次全量快照：${new Date(meta.lastSnapshotAt).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}`
                         : '';
-                    lastTextEl.textContent = `最後本機備份：${t}${snapNote}`;
+                    lastTextEl.textContent = `${spaceSummary} ｜ 最後備份：${t}${snapNote}`;
                 } else {
-                    lastTextEl.textContent = '尚無本機操作留底（新增／修改／刪除時自動寫入）';
+                    lastTextEl.textContent = `${spaceSummary} ｜ 尚無本機操作留底（新增／修改／刪除時自動寫入）`;
                 }
             }
 
@@ -5009,7 +6072,8 @@
                 }
             }
 
-            const logsView = document.getElementById('vaultSubView-logs');
+            syncDataSuiteHeaderSummary();
+                        const logsView = document.getElementById('vaultSubView-logs');
             if (logsView) {
                 if (logs.length === 0) {
                     logsView.innerHTML = `<div class="text-center text-muted py-3 small">尚無本機操作流水紀錄。</div>`;
@@ -5236,6 +6300,7 @@
                 if (!ok) return;
             }
 
+            setSyncHeldUntilAction(false);
             if (isLocalClearedState()) {
                 setLocalClearedState(false);
             }
@@ -5284,12 +6349,7 @@
                 updateCalculations(true);
 
                 if (!isAutoMode) {
-                    const toast = document.getElementById('copyToast');
-                    if (toast) {
-                        toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已載入預設項目至本機（未自動覆蓋 Google Sheet）`;
-                        toast.style.display = 'block';
-                        setTimeout(() => { toast.style.display = 'none'; }, 2400);
-                    }
+                    showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已載入預設項目至本機（未自動覆蓋 Google Sheet）`, 2400);
                 }
             };
 
@@ -5540,7 +6600,7 @@
                     paidMap[payer] += amountInHKD;
                 }
 
-                const share = amountInHKD / splitList.length;
+                const share = amountInHKD / (splitList.length || 1);
                 if (splitList.length === 1) {
                     const soloMember = splitList[0];
                     if (personalTotalMap[soloMember] !== undefined) {
@@ -5723,9 +6783,14 @@
                     count: Array.isArray(records) ? records.length : 0,
                     expenses: Array.isArray(records) ? records : []
                 };
-                localStorage.setItem(EXPENSES_BACKUP_KEY, JSON.stringify(snapshot));
+                const ok = safeSetLocalStorageItem(EXPENSES_BACKUP_KEY, JSON.stringify(snapshot), '建立清空前本機備份');
+                if (!ok) return null;
+                syncDataSuiteHeaderSummary();
                 return snapshot;
             } catch (err) {
+                if (isQuotaExceededError(err)) {
+                    triggerQuotaExceededModal('建立清空前本機備份');
+                }
                 return null;
             }
         }
@@ -5773,12 +6838,7 @@
                                 } finally {
                                     isApplyingCloudData = false;
                                 }
-                                const toast = document.getElementById('copyToast');
-                                if (toast) {
-                                    toast.innerHTML = `<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端；如需同步請按「整批覆蓋上傳」）`;
-                                    toast.style.display = 'block';
-                                    setTimeout(() => { toast.style.display = 'none'; }, 2800);
-                                }
+                                showCopyToast(`<i class="fas fa-history text-success me-1"></i> 已還原 ${list.length} 筆本機備份（未自動推送雲端；如需同步請按「整批覆蓋上傳」）`, 2800);
                             }
                         },
                         {
@@ -5824,12 +6884,7 @@
                 }
                 updateCloudSyncBadge('本機已清空（防拉回保護中）', 'secondary');
 
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-shield-alt text-warning me-1"></i> 密碼通過：已清空本機紀錄並留存備份（不會被雲端拉回）`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 3000);
-                }
+                showCopyToast(`<i class="fas fa-shield-alt text-warning me-1"></i> 密碼通過：已清空本機紀錄並留存備份（不會被雲端拉回）`, 3000);
             } else {
                 alert('每日行程已移除完成勾選功能；若需重設開支紀錄，請先切換至「開支紀錄」分頁。');
             }
@@ -5936,12 +6991,7 @@
 
         function toggleMapProvider() {
             if (!isAppleMapDevice()) {
-                const toast = document.getElementById('copyToast');
-                if (toast) {
-                    toast.innerHTML = `<i class="fas fa-info-circle text-info me-1"></i> 此裝置無 Apple 地圖，維持使用 Google 地圖`;
-                    toast.style.display = 'block';
-                    setTimeout(() => { toast.style.display = 'none'; }, 2000);
-                }
+                showCopyToast(`<i class="fas fa-info-circle text-info me-1"></i> 此裝置無 Apple 地圖，維持使用 Google 地圖`, 2000);
                 localStorage.setItem(MAP_PREF_STORAGE_KEY, 'google');
                 refreshAllMapLinks();
                 return;
@@ -5984,12 +7034,7 @@
             const next = current === 'dark' ? 'light' : 'dark';
             localStorage.setItem(THEME_STORAGE_KEY, next);
             applyThemeMode(next);
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = `<i class="fas ${next === 'dark' ? 'fa-moon' : 'fa-sun'} text-warning me-1"></i> 已切換為${next === 'dark' ? '深夜模式' : '日間模式'}`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 1600);
-            }
+            showCopyToast(`<i class="fas ${next === 'dark' ? 'fa-moon' : 'fa-sun'} text-warning me-1"></i> 已切換為${next === 'dark' ? '深夜模式' : '日間模式'}`, 1600);
         }
 
         (function initThemeEarly() {
@@ -6497,17 +7542,12 @@
 
         window.addEventListener('offline', () => {
             syncOfflineStatusUI();
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                toast.innerHTML = '<i class="fas fa-wifi text-secondary me-1"></i> 目前離線：已切換為本機儲存模式';
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2200);
-            }
+            showCopyToast('<i class="fas fa-wifi text-secondary me-1"></i> 目前離線：已切換為本機儲存模式', 2200);
         });
 
         function flushPendingCloudSyncImmediately() {
             if (isApplyingCloudData) return;
-            if (!getGasSyncUrl() || !isCloudAutoSyncEnabled()) return;
+            if (!getGasSyncUrl() || !isCloudAutoSyncEnabled() || isSyncHeldUntilAction()) return;
             if (isBrowserOffline()) return;
 
             const hasTimer = Boolean(pendingSyncDebounceTimer);
@@ -6518,6 +7558,7 @@
             const batchToFlush = {
                 silent: true,
                 mergeBeforePush: hasTimer ? pendingSyncBatch.mergeBeforePush : true,
+                forceOverwrite: hasTimer ? pendingSyncBatch.forceOverwrite : false,
                 touchedIds: new Set([
                     ...(pendingSyncBatch.touchedIds ? Array.from(pendingSyncBatch.touchedIds) : []),
                     ...Array.from(getPendingEditedIds())
@@ -6530,7 +7571,8 @@
             }
             pendingSyncBatch = {
                 silent: true,
-                mergeBeforePush: false,
+                mergeBeforePush: true,
+                forceOverwrite: false,
                 touchedIds: new Set()
             };
 
@@ -6551,10 +7593,39 @@
             checkIconFontFallback();
             fetchRealtimeWeather();
             renderLocalVaultUI();
-            if (hasOfflinePendingSync() && getGasSyncUrl() && isCloudAutoSyncEnabled()) {
+            if (hasOfflinePendingSync() && getGasSyncUrl() && isCloudAutoSyncEnabled() && !isSyncHeldUntilAction()) {
                 enqueueCloudSync({ silent: true, mergeBeforePush: true });
             } else {
                 syncOfflineStatusUI();
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (!e || !e.key) return;
+            if (e.key === 'tokyo_expenses_list' || e.key === 'tokyo_rate_jpy100' || e.key === LOCAL_CLEARED_KEY) {
+                const savedRate = localStorage.getItem('tokyo_rate_jpy100');
+                const rateInput = document.getElementById('rateJPY100');
+                if (savedRate && rateInput && document.activeElement !== rateInput) {
+                    rateInput.value = savedRate;
+                }
+                if (document.getElementById('tab-accounting') && document.getElementById('tab-accounting').classList.contains('active')) {
+                    updateCalculations(true);
+                }
+            } else if (e.key === THEME_STORAGE_KEY) {
+                if (e.newValue === 'dark' || e.newValue === 'light') {
+                    applyThemeMode(e.newValue);
+                }
+            } else if (e.key === MAP_PREF_STORAGE_KEY) {
+                refreshAllMapLinks();
+            } else if (e.key === 'tokyo_selectedDay') {
+                const d = parseInt(e.newValue || '1', 10);
+                if (!Number.isNaN(d)) {
+                    switchDay(d);
+                }
+            } else if (e.key === LOCAL_VAULT_ITEMS_KEY || e.key === LOCAL_VAULT_LOGS_KEY || e.key === LOCAL_VAULT_META_KEY) {
+                renderLocalVaultUI();
+            } else if (e.key === GAS_AUTO_SYNC_KEY || e.key === GAS_SYNC_HOLD_KEY) {
+                syncAutoSyncControlsUI();
             }
         });
 
@@ -6581,13 +7652,11 @@
             }
             const gasInputEl = document.getElementById('gasSyncUrlInput');
             if (gasInputEl && savedGasUrl) gasInputEl.value = savedGasUrl;
-            const savedAutoSync = localStorage.getItem(GAS_AUTO_SYNC_KEY);
-            const autoSwitchEl = document.getElementById('cloudAutoSyncSwitch');
-            if (autoSwitchEl && savedAutoSync !== null) autoSwitchEl.checked = (savedAutoSync === 'true');
-            if (savedGasUrl) {
-                updateCloudSyncBadge('已設定網址', 'secondary');
-            }
+            applyDataSuiteAccordionState(isDataSuiteExpanded());
+            syncAutoSyncControlsUI();
 
+
+            renderDayNavButtons();
             renderItineraryFromData();
             const lastDay = localStorage.getItem('tokyo_selectedDay');
             if (lastDay) {
@@ -6600,7 +7669,7 @@
 
             (async function initExpensesPullFirst() {
                 let cloudCheck = null;
-                if (savedGasUrl && isCloudAutoSyncEnabled()) {
+                if (savedGasUrl && isCloudAutoSyncEnabled() && !isSyncHeldUntilAction()) {
                     cloudCheck = await syncFromGoogleSheet(true);
                 }
 
