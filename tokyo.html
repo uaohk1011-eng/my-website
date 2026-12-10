@@ -1977,11 +1977,152 @@
             color: #FEE2E2;
         }
 
+        
+        /* 本機操作保險箱 (Local Vault) 樣式 */
+        .local-vault-zone {
+            border-left: 4px solid var(--accent-teal);
+        }
+        .local-vault-zone .accounting-title {
+            border-left-color: var(--accent-teal);
+        }
+        .vault-stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(13, 148, 136, 0.12);
+            color: #0F766E;
+            border: 1px solid rgba(13, 148, 136, 0.28);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        :root[data-theme="dark"] .vault-stat-pill {
+            background: rgba(45, 212, 191, 0.16);
+            color: #5EEAD4;
+            border-color: rgba(45, 212, 191, 0.32);
+        }
+        .vault-drawer-panel {
+            margin-top: 12px;
+            border-top: 1px dashed var(--line-soft);
+            padding-top: 12px;
+            display: none;
+        }
+        .vault-drawer-panel.open {
+            display: block;
+        }
+        .vault-subtabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .vault-subtab-btn {
+            border: 1px solid #CBD5E1;
+            background: var(--surface-elevated);
+            color: var(--ink-secondary);
+            border-radius: var(--radius-sm);
+            padding: 6px 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .vault-subtab-btn.active {
+            background: rgba(13, 148, 136, 0.14);
+            border-color: var(--accent-teal);
+            color: #0F766E;
+        }
+        :root[data-theme="dark"] .vault-subtab-btn {
+            background: #0F172A;
+            border-color: var(--line-soft);
+            color: var(--ink-secondary);
+        }
+        :root[data-theme="dark"] .vault-subtab-btn.active {
+            background: rgba(45, 212, 191, 0.18);
+            border-color: #2DD4BF;
+            color: #5EEAD4;
+        }
+        .vault-item-row {
+            background: var(--surface-elevated);
+            border: 1px solid var(--line-hairline);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            margin-bottom: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.82rem;
+        }
+        .vault-item-row.is-deleted {
+            opacity: 0.68;
+            background: rgba(220, 38, 38, 0.05);
+            border-color: rgba(220, 38, 38, 0.22);
+        }
+        .vault-item-row.is-deleted .vault-item-title {
+            text-decoration: line-through;
+            color: var(--ink-muted);
+        }
+        .vault-origin-badge {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+            margin-right: 4px;
+        }
+        .vault-origin-created { background: #DCFCE7; color: #166534; }
+        .vault-origin-edited  { background: #DBEAFE; color: #1E40AF; }
+        .vault-origin-deleted { background: #FEE2E2; color: #991B1B; }
+        .vault-origin-snapshot{ background: #FEF3C7; color: #92400E; }
+        :root[data-theme="dark"] .vault-origin-created { background: rgba(22,101,52,0.35); color: #86EFAC; }
+        :root[data-theme="dark"] .vault-origin-edited  { background: rgba(30,64,175,0.35); color: #93C5FD; }
+        :root[data-theme="dark"] .vault-origin-deleted { background: rgba(153,27,27,0.35); color: #FCA5A5; }
+        :root[data-theme="dark"] .vault-origin-snapshot{ background: rgba(146,64,14,0.35); color: #FDE68A; }
+        .vault-scroll-list {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        :root[data-theme="dark"] #cloudPullModeModal .modal-content {
+            background-color: var(--surface-card);
+            color: var(--ink-primary);
+            border: 1px solid var(--line-soft) !important;
+        }
+        :root[data-theme="dark"] #cloudPullModeModal .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
         </style>
 </head>
 <body>
 
     <div id="copyToast"><i class="fas fa-check-circle text-success me-1"></i> 已更新！</div>
+
+    <!-- 雲端拉取模式選擇視窗 -->
+    <div class="modal fade" id="cloudPullModeModal" tabindex="-1" aria-labelledby="cloudPullModeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+                <div class="modal-header border-0 pb-1">
+                    <h6 class="modal-title fw-bold" id="cloudPullModeModalLabel"><i class="fas fa-cloud-download-alt text-primary me-2"></i>選擇雲端拉取方式</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body pt-2 pb-3">
+                    <p class="small text-muted mb-3" id="cloudPullModalDesc">請選擇如何將 Google Sheet 的開支紀錄同步至這台裝置：</p>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary text-start p-2.5" style="border-radius: 12px; background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;" onclick="executeCloudPullWithMode('merge')">
+                            <div class="fw-bold small"><i class="fas fa-code-branch me-1"></i> 對比補上（安全合併 · 建議）</div>
+                            <div style="font-size: 0.74rem; opacity: 0.92;">保留本機尚未上傳的新增／修改，補上雲端新增項目並依最新時間戳合併，已刪除項目維持刪除。</div>
+                        </button>
+                        <button type="button" class="btn btn-outline-danger text-start p-2.5" style="border-radius: 12px;" onclick="executeCloudPullWithMode('replace')">
+                            <div class="fw-bold small"><i class="fas fa-sync-alt me-1"></i> 完整取代（以雲端為準）</div>
+                            <div style="font-size: 0.74rem;">先讀取雲端資料，確認成功後以 Google Sheet 現有紀錄完整覆蓋本機帳本（覆蓋前會先自動快照進本機保險箱）。</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <header>
         <div class="header-inner">
@@ -2186,6 +2327,48 @@
                 </div>
             </div>
 
+            <!-- 4.5 本機操作保險箱（與雲端完全隔離） -->
+            <div class="accounting-zone local-vault-zone" id="localVaultZone">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div class="accounting-title mb-0"><i class="fas fa-shield-alt me-2 text-success"></i>本機操作保險箱</div>
+                    <span class="vault-stat-pill" id="localVaultCountBadge">0 筆本機留底</span>
+                </div>
+                <p class="small text-muted mb-2" style="line-height: 1.55;">
+                    <b>與 Google Sheet 完全隔離：</b>自動只記錄「這台裝置」的新增、修改（含修改他人項目）與刪除留底，雲端同步異常或被誤刪時不會洗掉這裡的資料。
+                </p>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 small text-secondary">
+                    <span id="localVaultLastUpdatedText">尚無本機操作留底</span>
+                </div>
+                <div class="expense-action-grid">
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="captureFullLedgerToLocalVault()" title="將目前畫面上的全部帳目（包含其他人輸入的項目）手動鎖進本機保險箱">
+                        <i class="fas fa-camera me-1 text-warning"></i>手動全帳本快照
+                    </button>
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="toggleLocalVaultDrawer()" id="toggleVaultDrawerBtn" title="檢視保險箱內容、已刪除留底與操作日誌">
+                        <i class="fas fa-history me-1 text-primary"></i>檢視紀錄／單筆還原
+                    </button>
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreFromLocalVault()" title="當雲端資料遺失或異常時，從本機保險箱救回資料">
+                        <i class="fas fa-life-ring me-1 text-success"></i>整批救回帳本
+                    </button>
+                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportLocalVaultJson()" title="單獨匯出本機保險箱與操作日誌 JSON">
+                        <i class="fas fa-file-export me-1"></i>匯出保險箱 JSON
+                    </button>
+                </div>
+
+                <!-- 可展開的保險箱檢視抽屜 -->
+                <div class="vault-drawer-panel" id="localVaultDrawer">
+                    <div class="vault-subtabs">
+                        <button type="button" class="vault-subtab-btn active" id="vaultTabBtn-items" onclick="switchLocalVaultSubtab('items')">
+                            保險箱項目 (<span id="vaultItemsTabCount">0</span>)
+                        </button>
+                        <button type="button" class="vault-subtab-btn" id="vaultTabBtn-logs" onclick="switchLocalVaultSubtab('logs')">
+                            操作流水日誌 (<span id="vaultLogsTabCount">0</span>)
+                        </button>
+                    </div>
+                    <div id="vaultSubView-items" class="vault-scroll-list"></div>
+                    <div id="vaultSubView-logs" class="vault-scroll-list" style="display:none;"></div>
+                </div>
+            </div>
+
             <!-- 5. 備份工具與 Google 雲端同步 -->
             <div class="accounting-zone">
                 <div class="accounting-title"><i class="fas fa-tools me-2"></i>資料備份與雲端同步</div>
@@ -2221,7 +2404,7 @@
                             <label class="form-check-label small" for="cloudAutoSyncSwitch">增刪改時自動同步至 Google Sheet</label>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn-subtle-sync" onclick="manualPullFromGoogleSheet()">
+                            <button type="button" class="btn-subtle-sync" onclick="openCloudPullChoiceModal()">
                                 <i class="fas fa-cloud-download-alt me-1"></i>立即從雲端拉取
                             </button>
                             <button type="button" class="btn-subtle-sync" onclick="pushAllToGoogleSheet(false)">
@@ -2820,34 +3003,61 @@
                 }
 
                 const isManualPull = Boolean(options && options.forcePull);
-                const normalizedCloudPreview = normalizeImportedExpenseList(data.expenses || []);
-                const cloudIdsSet = new Set(normalizedCloudPreview.map(x => String(x.id)));
-                let localTombMap = getTombstoneMap();
-                let cloudTombMap = normalizeTombstonesFromCloud(data.deletedTombstones || data.tombstones || []);
-                if (isManualPull && cloudIdsSet.size > 0) {
-                    for (const cid of cloudIdsSet) {
-                        localTombMap.delete(cid);
-                        cloudTombMap.delete(cid);
-                    }
-                }
-                const combinedTombMap = combineTombstoneMaps(localTombMap, cloudTombMap);
+                const pullMode = (options && options.pullMode === 'replace') ? 'replace' : 'merge';
+                const localTombMap = getTombstoneMap();
+                const cloudTombMap = normalizeTombstonesFromCloud(data.deletedTombstones || data.tombstones || []);
+                // 不再於手動拉取時直接抹除墓碑，改以 updatedAt 與 deletedAtTs 時間戳比較決定去留
+                const combinedTombMap = pullMode === 'replace'
+                    ? cloudTombMap
+                    : combineTombstoneMaps(localTombMap, cloudTombMap);
                 persistTombstoneMap(combinedTombMap);
 
                 const deletedSet = new Set(combinedTombMap.keys());
                 const pendingSet = getPendingEditedIds();
                 const rawCloudList = normalizeImportedExpenseList(data.expenses || []).filter(item => !isItemDeletedByTombstone(item, combinedTombMap));
                 const localList = getExpenses().filter(item => !isItemDeletedByTombstone(item, combinedTombMap));
-                const parsedList = isManualPull
-                    ? mergeExpensesLists(
-                        localList.filter(item => pendingSet.has(String(item.id))),
-                        rawCloudList,
-                        pendingSet,
-                        deletedSet,
-                        combinedTombMap
-                      )
-                    : ((pendingSet.size > 0 || cloudTombMap.size > 0)
-                        ? mergeExpensesLists(localList, rawCloudList, pendingSet, deletedSet, combinedTombMap)
-                        : rawCloudList);
+
+                let parsedList = [];
+                if (pullMode === 'replace') {
+                    // 完整取代前：若本機有資料，先自動留一份快照至本機保險箱與操作日誌防呆
+                    const beforeReplaceLocal = getExpenses();
+                    if (beforeReplaceLocal.length > 0) {
+                        const map = getLocalVaultMap();
+                        const nowIso = new Date().toISOString();
+                        beforeReplaceLocal.forEach(rawItem => {
+                            const id = String(rawItem.id);
+                            const existing = map.get(id);
+                            const cloned = { ...rawItem, id, splitWith: normalizeSplitWith(rawItem) };
+                            const preserveOrigin = (existing && !existing.deletedInLocal && (existing.origin === 'created' || existing.origin === 'edited'))
+                                ? existing.origin
+                                : 'snapshot';
+                            map.set(id, {
+                                id,
+                                origin: preserveOrigin,
+                                deletedInLocal: false,
+                                deletedAt: null,
+                                savedAt: nowIso,
+                                item: cloned
+                            });
+                        });
+                        appendLocalOpLog(
+                            'snapshot',
+                            { id: 'ALL', name: `雲端完整取代前自動備份 (${beforeReplaceLocal.length} 筆)`, currency: 'HKD', amount: 0 },
+                            `完整取代前自動保留本機 ${beforeReplaceLocal.length} 筆紀錄`,
+                            null,
+                            beforeReplaceLocal
+                        );
+                        saveLocalVaultMap(map, { lastSnapshotAt: nowIso, lastAction: 'snapshot' });
+                    }
+                    // 完整取代：以雲端現有資料為準，並清除本機待推送與編輯中狀態
+                    clearPendingEditedIds(Array.from(pendingSet));
+                    editingExpenseIds.clear();
+                    setOfflinePendingSync(false);
+                    parsedList = rawCloudList;
+                } else {
+                    // 對比補上（安全合併）：保留本機既有與待同步資料，補上雲端新增與較新修改
+                    parsedList = mergeExpensesLists(localList, rawCloudList, pendingSet, deletedSet, combinedTombMap);
+                }
 
                 isApplyingCloudData = true;
                 try {
@@ -2866,20 +3076,21 @@
 
                 lastCloudPullTimestamp = Date.now();
                 const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const modeLabel = pullMode === 'replace' ? '完整取代' : '對比補上';
                 updateCloudSyncBadge(`已同步 ${nowTime}`, 'success');
                 const hintEl = document.getElementById('cloudSyncHintText');
                 if (hintEl) {
                     hintEl.textContent = parsedList.length > 0
-                        ? `已從 Google Sheet 載入 ${parsedList.length} 筆開支紀錄（最後同步：${nowTime}）。`
+                        ? `已從 Google Sheet 載入 ${parsedList.length} 筆開支紀錄（${modeLabel} · ${nowTime}）。`
                         : `Google Sheet 目前無資料（最後檢查：${nowTime}）。`;
                 }
 
                 if (!silent) {
                     const toast = document.getElementById('copyToast');
                     if (toast) {
-                        toast.innerHTML = `<i class="fas fa-cloud-download-alt text-success me-1"></i> 已從 Google Sheet 同步 ${parsedList.length} 筆資料！`;
+                        toast.innerHTML = `<i class="fas fa-cloud-download-alt text-success me-1"></i> 已完成「${modeLabel}」：共 ${parsedList.length} 筆資料！`;
                         toast.style.display = 'block';
-                        setTimeout(() => { toast.style.display = 'none'; }, 2200);
+                        setTimeout(() => { toast.style.display = 'none'; }, 2400);
                     }
                 }
                 return { ok: true, count: parsedList.length, empty: parsedList.length === 0 };
@@ -3109,6 +3320,7 @@
                 document.getElementById('navBtn-accounting').classList.add('active');
                 syncDayToAccounting();
                 updateCalculations();
+                renderLocalVaultUI();
                 if (getGasSyncUrl() && (Date.now() - lastCloudPullTimestamp > TAB_PULL_COOLDOWN_MS)) {
                     syncFromGoogleSheet(true);
                 }
@@ -3197,8 +3409,11 @@
             let records = getExpenses();
             let item = records.find(x => x.id === id);
             if (!item) return;
+            const prevSnapshot = { ...item, splitWith: normalizeSplitWith(item) };
+            const prevCat = item.category || '';
             item.category = target;
             item.updatedAt = new Date().toISOString();
+            recordLocalVaultMutation('update', item, `類別：${prevCat} ➔ ${target}`, prevSnapshot);
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(true);
         }
@@ -3473,7 +3688,8 @@
                 : parseIsoTs(tomb.deletedAt);
             if (Number.isNaN(tombTs)) return false;
             if (Number.isNaN(itemTs)) {
-                return false;
+                // 缺少 updatedAt 的舊資料視為早於刪除時間，避免已刪除項目死灰復燃
+                return true;
             }
             return itemTs <= tombTs;
         }
@@ -3661,6 +3877,7 @@
                     const rateJPY100 = parseFloat(document.getElementById('rateJPY100').value) || 5.10;
                     const res = await fetch(url, {
                         method: 'POST',
+                        keepalive: true,
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             action: 'syncAll',
@@ -3853,11 +4070,751 @@
                 current = ALL_MEMBERS.filter(m => current.includes(m) || m === member);
             }
 
+            const prevSnapshot = { ...item, splitWith: normalizeSplitWith(item) };
+            const prevSplitLabel = formatSplitSummary(normalizeSplitWith(item));
             item.splitWith = current;
             item.expType = current.length === 1 ? 'personal' : 'group';
             item.updatedAt = new Date().toISOString();
+            recordLocalVaultMutation('update', item, `分攤：${prevSplitLabel} ➔ ${formatSplitSummary(current)}`, prevSnapshot);
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(true);
+        }
+
+
+        /* =========================================================
+         * 本機操作保險箱 (Local Shadow Vault) — 與 Google 雲端完全隔離
+         * ========================================================= */
+        const LOCAL_VAULT_ITEMS_KEY = 'tokyo_local_shadow_vault_v1';
+        const LOCAL_VAULT_LOGS_KEY  = 'tokyo_local_op_logs_v1';
+        const LOCAL_VAULT_META_KEY  = 'tokyo_local_vault_meta_v1';
+        const MAX_LOCAL_OP_LOGS     = 120;
+        let localVaultActiveSubtab  = 'items';
+
+        function getLocalVaultMap() {
+            const map = new Map();
+            try {
+                const raw = localStorage.getItem(LOCAL_VAULT_ITEMS_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(arr)) {
+                    arr.forEach(entry => {
+                        if (entry && entry.id !== undefined && entry.id !== null) {
+                            map.set(String(entry.id), entry);
+                        }
+                    });
+                }
+            } catch (e) {}
+            return map;
+        }
+
+        function saveLocalVaultMap(map, metaUpdates = {}) {
+            try {
+                const arr = Array.from(map.values());
+                localStorage.setItem(LOCAL_VAULT_ITEMS_KEY, JSON.stringify(arr));
+                const prevMeta = getLocalVaultMeta();
+                const nextMeta = {
+                    ...prevMeta,
+                    lastUpdatedAt: new Date().toISOString(),
+                    ...metaUpdates
+                };
+                localStorage.setItem(LOCAL_VAULT_META_KEY, JSON.stringify(nextMeta));
+            } catch (e) {}
+            renderLocalVaultUI();
+        }
+
+        function getLocalVaultMeta() {
+            try {
+                const raw = localStorage.getItem(LOCAL_VAULT_META_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function getLocalOpLogs() {
+            try {
+                const raw = localStorage.getItem(LOCAL_VAULT_LOGS_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function appendLocalOpLog(actionType, itemSnapshot, detailText = '', prevItemSnapshot = null, batchSnapshot = null) {
+            try {
+                const logs = getLocalOpLogs();
+                const hasRealItem = itemSnapshot && itemSnapshot.id !== undefined && itemSnapshot.id !== null && itemSnapshot.id !== 'ALL' && itemSnapshot.id !== 'BATCH';
+                logs.unshift({
+                    logId: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    timestamp: new Date().toISOString(),
+                    action: actionType, // 'create' | 'update' | 'delete' | 'snapshot' | 'restore'
+                    itemId: itemSnapshot ? String(itemSnapshot.id || '') : '',
+                    itemName: itemSnapshot ? String(itemSnapshot.name || '') : '',
+                    currency: itemSnapshot ? String(itemSnapshot.currency || 'JPY') : '',
+                    amount: itemSnapshot ? Number(itemSnapshot.amount || 0) : 0,
+                    payer: itemSnapshot ? String(itemSnapshot.payer || '') : '',
+                    dayLabel: itemSnapshot ? String(itemSnapshot.dayLabel || '') : '',
+                    detail: detailText,
+                    currentItem: hasRealItem ? {
+                        ...itemSnapshot,
+                        id: String(itemSnapshot.id),
+                        splitWith: normalizeSplitWith(itemSnapshot)
+                    } : null,
+                    prevItem: prevItemSnapshot ? {
+                        ...prevItemSnapshot,
+                        id: String(prevItemSnapshot.id),
+                        splitWith: normalizeSplitWith(prevItemSnapshot)
+                    } : null,
+                    batchItems: Array.isArray(batchSnapshot) ? batchSnapshot.map(it => ({
+                        ...it,
+                        id: String(it.id),
+                        splitWith: normalizeSplitWith(it)
+                    })) : null
+                });
+                if (logs.length > MAX_LOCAL_OP_LOGS) {
+                    logs.length = MAX_LOCAL_OP_LOGS;
+                }
+                localStorage.setItem(LOCAL_VAULT_LOGS_KEY, JSON.stringify(logs));
+            } catch (e) {}
+        }
+
+        function recordLocalVaultMutation(actionType, itemObj, detailText = '', prevItemObj = null) {
+            if (isApplyingCloudData) return;
+            if (!itemObj || itemObj.id === undefined || itemObj.id === null) return;
+            const id = String(itemObj.id);
+            const map = getLocalVaultMap();
+            const existing = map.get(id);
+            const nowIso = new Date().toISOString();
+
+            const clonedItem = {
+                ...itemObj,
+                id,
+                splitWith: normalizeSplitWith(itemObj)
+            };
+
+            if (actionType === 'delete') {
+                // 選項 A：保留紀錄但標記為本機已刪除，防止誤刪無法找回，同時整批救回時不會自動復活
+                const baseItem = existing ? existing.item : clonedItem;
+                map.set(id, {
+                    id,
+                    origin: existing ? existing.origin : 'deleted_local',
+                    deletedInLocal: true,
+                    deletedAt: nowIso,
+                    savedAt: nowIso,
+                    item: baseItem
+                });
+            } else {
+                const nextOrigin = actionType === 'create'
+                    ? 'created'
+                    : (existing && existing.origin === 'created' ? 'created' : 'edited');
+                map.set(id, {
+                    id,
+                    origin: nextOrigin,
+                    deletedInLocal: false,
+                    deletedAt: null,
+                    savedAt: nowIso,
+                    item: clonedItem
+                });
+            }
+
+            appendLocalOpLog(actionType, clonedItem, detailText, prevItemObj);
+            saveLocalVaultMap(map, { lastAction: actionType });
+        }
+
+        function checkNewerConflictBeforeRestore(itemId, logTimestampIso) {
+            const logTs = parseIsoTs(logTimestampIso);
+            if (Number.isNaN(logTs)) return true;
+            const records = getExpenses();
+            const cur = records.find(x => String(x.id) === String(itemId));
+            if (!cur) return true;
+            const curTs = parseIsoTs(cur.updatedAt);
+            if (!Number.isNaN(curTs) && curTs > logTs + 1000) {
+                const curTimeStr = new Date(curTs).toLocaleString('zh-TW', {
+                    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                });
+                return confirm(
+                    `⚠️ 衝突提醒：目前帳本中的「${cur.name}」在 ${curTimeStr} 曾有較新的更新（可能是旅伴剛剛同步或你之後做的修改）。
+
+` +
+                    `確定要用此筆日誌快照覆蓋目前版本嗎？`
+                );
+            }
+            return true;
+        }
+
+        function restoreFromOpLog(logId) {
+            const logs = getLocalOpLogs();
+            const targetLog = logs.find(l => l && l.logId === logId);
+            if (!targetLog) {
+                alert('找不到指定的日誌紀錄。');
+                return;
+            }
+
+            // 情況 1：批次快照／整批救回日誌
+            if (Array.isArray(targetLog.batchItems) && targetLog.batchItems.length > 0) {
+                const batchCount = targetLog.batchItems.length;
+                const ok = confirm(
+                    `確定要還原此筆日誌中的 ${batchCount} 筆批次快照至目前本機帳本嗎？
+
+` +
+                    `• 將以合併方式寫回目前帳本並解除對應刪除墓碑
+` +
+                    `• 若需讓 Google Sheet 完全一致，請於還原後手動按「整批覆蓋上傳」`
+                );
+                if (!ok) return;
+
+                const nowIso = new Date().toISOString();
+                const map = getLocalVaultMap();
+                const records = getExpenses();
+                const byId = new Map(records.map(r => [String(r.id), r]));
+                const restoredIds = [];
+
+                targetLog.batchItems.forEach(rawIt => {
+                    const id = String(rawIt.id);
+                    const itemCopy = {
+                        ...rawIt,
+                        id,
+                        splitWith: normalizeSplitWith(rawIt),
+                        updatedAt: nowIso
+                    };
+                    restoredIds.push(id);
+                    byId.set(id, itemCopy);
+                    const ex = map.get(id);
+                    map.set(id, {
+                        id,
+                        origin: ex && ex.origin === 'created' ? 'created' : 'snapshot',
+                        deletedInLocal: false,
+                        deletedAt: null,
+                        savedAt: nowIso,
+                        item: itemCopy
+                    });
+                });
+
+                const nextRecords = Array.from(byId.values());
+                appendLocalOpLog('restore', { id: 'BATCH', name: `日誌批次還原 (${restoredIds.length} 筆)`, currency: 'HKD', amount: 0 }, `由日誌還原 ${restoredIds.length} 筆項目`, null, targetLog.batchItems);
+                saveLocalVaultMap(map, { lastAction: 'restore' });
+
+                unmarkExpensesDeleted(restoredIds);
+                markExpensesEdited(restoredIds);
+                setLocalClearedState(false);
+                saveExpenses(nextRecords, { mergeBeforePush: true, touchedIds: new Set(restoredIds) });
+                updateCalculations(true);
+
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-undo text-success me-1"></i> 已從日誌還原 ${restoredIds.length} 筆項目！`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                }
+                return;
+            }
+
+            // 情況 2：單筆操作日誌（create / update / delete / restore）
+            const nowIso = new Date().toISOString();
+            const map = getLocalVaultMap();
+
+            // 2a. 新增日誌：復原代表「撤銷新增（刪除該筆項目）」
+            if (targetLog.action === 'create') {
+                const targetItem = targetLog.currentItem || (map.get(String(targetLog.itemId)) && map.get(String(targetLog.itemId)).item);
+                if (!targetItem) {
+                    alert('此筆新增日誌缺少項目快照，無法復原。');
+                    return;
+                }
+                const id = String(targetItem.id);
+                if (!checkNewerConflictBeforeRestore(id, targetLog.timestamp)) return;
+                if (!confirm(`確定要復原此筆「新增」操作（將「${targetItem.name}」從帳本移除並標記為本機已刪除）嗎？`)) {
+                    return;
+                }
+                const existing = map.get(id);
+                map.set(id, {
+                    id,
+                    origin: existing ? existing.origin : 'deleted_local',
+                    deletedInLocal: true,
+                    deletedAt: nowIso,
+                    savedAt: nowIso,
+                    item: existing ? existing.item : targetItem
+                });
+                appendLocalOpLog('delete', targetItem, `由日誌復原新增（移除項目）`);
+                saveLocalVaultMap(map, { lastAction: 'delete' });
+
+                editingExpenseIds.delete(id);
+                markExpensesDeleted([id], nowIso);
+                clearPendingEditedIds([id]);
+                const nextRecords = getExpenses().filter(x => String(x.id) !== id);
+                saveExpenses(nextRecords, { mergeBeforePush: true, touchedIds: new Set([id]) });
+                updateCalculations(true);
+
+                const toast = document.getElementById('copyToast');
+                if (toast) {
+                    toast.innerHTML = `<i class="fas fa-undo text-warning me-1"></i> 已復原新增並移除：「${escapeHtmlAttr(targetItem.name)}」`;
+                    toast.style.display = 'block';
+                    setTimeout(() => { toast.style.display = 'none'; }, 2400);
+                }
+                return;
+            }
+
+            // 2b. 修改／刪除／還原日誌：復原為 prevItem（修改前）或 currentItem（刪除前／還原當時）
+            const candidate = (targetLog.action === 'update' && targetLog.prevItem)
+                ? targetLog.prevItem
+                : (targetLog.prevItem || targetLog.currentItem || (map.get(String(targetLog.itemId)) && map.get(String(targetLog.itemId)).item));
+
+            if (!candidate || !candidate.id) {
+                alert('此筆日誌沒有可還原的項目快照。');
+                return;
+            }
+
+            const id = String(candidate.id);
+            if (!checkNewerConflictBeforeRestore(id, targetLog.timestamp)) return;
+
+            const revertedItem = {
+                ...candidate,
+                id,
+                splitWith: normalizeSplitWith(candidate),
+                updatedAt: nowIso
+            };
+
+            const existing = map.get(id);
+            map.set(id, {
+                id,
+                origin: existing && existing.origin === 'created' ? 'created' : 'edited',
+                deletedInLocal: false,
+                deletedAt: null,
+                savedAt: nowIso,
+                item: revertedItem
+            });
+            const labelHint = targetLog.action === 'delete'
+                ? `救回已刪除項目（${revertedItem.name}）`
+                : `由日誌還原（${revertedItem.name} / ${revertedItem.currency === 'JPY' ? '¥' + revertedItem.amount : 'HK$' + revertedItem.amount}）`;
+            appendLocalOpLog('restore', revertedItem, labelHint);
+            saveLocalVaultMap(map, { lastAction: 'restore' });
+
+            unmarkExpensesDeleted([id]);
+            markExpensesEdited([id]);
+            setLocalClearedState(false);
+
+            const records = getExpenses();
+            const idx = records.findIndex(x => String(x.id) === id);
+            if (idx === -1) {
+                records.push(revertedItem);
+            } else {
+                records[idx] = revertedItem;
+            }
+            saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([id]) });
+            expandedDayGroups.add(revertedItem.dayLabel || 'Day 1');
+            updateCalculations(true);
+
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-undo text-success me-1"></i> 已從日誌還原：「${escapeHtmlAttr(revertedItem.name)}」`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2400);
+            }
+        }
+
+        function permanentlyDeleteFromVault(id) {
+            const targetId = String(id);
+            const map = getLocalVaultMap();
+            const entry = map.get(targetId);
+            const itemName = (entry && entry.item && entry.item.name) ? entry.item.name : targetId;
+            if (!confirm(`確定要從「本機操作保險箱」徹底移除「${itemName}」嗎？
+
+移除後將無法再從保險箱救回此筆紀錄（不會影響目前帳本與 Google Sheet）。`)) {
+                return;
+            }
+            map.delete(targetId);
+            // 一併清除該筆項目的操作流水日誌，避免佔用紀錄與誤按還原
+            try {
+                const filteredLogs = getLocalOpLogs().filter(lg => String(lg.itemId) !== targetId);
+                localStorage.setItem(LOCAL_VAULT_LOGS_KEY, JSON.stringify(filteredLogs));
+            } catch (e) {}
+            saveLocalVaultMap(map, { lastAction: 'purge' });
+
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-trash-alt text-danger me-1"></i> 已從本機保險箱徹底移除「${escapeHtmlAttr(itemName)}」`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2200);
+            }
+        }
+
+        function captureFullLedgerToLocalVault() {
+            const currentRecords = getExpenses();
+            if (!currentRecords || currentRecords.length === 0) {
+                alert('目前畫面上沒有任何開支紀錄可建立快照。');
+                return;
+            }
+            const ok = confirm(
+                `確定要將目前畫面上全部 ${currentRecords.length} 筆開支（包含其他人輸入、你未曾修改的項目）手動鎖進「本機操作保險箱」嗎？
+
+` +
+                `• 此操作完全存在本機，不會更動 Google Sheet
+` +
+                `• 既有的本機新增／修改留底會一併保留`
+            );
+            if (!ok) return;
+
+            const map = getLocalVaultMap();
+            const nowIso = new Date().toISOString();
+            let addedOrUpdated = 0;
+
+            currentRecords.forEach(rawItem => {
+                const id = String(rawItem.id);
+                const existing = map.get(id);
+                const cloned = {
+                    ...rawItem,
+                    id,
+                    splitWith: normalizeSplitWith(rawItem)
+                };
+                // 若保險箱裡原本沒有，或原本標記已刪除但現在帳本上確實存在，則收入快照
+                const preserveOrigin = (existing && !existing.deletedInLocal && (existing.origin === 'created' || existing.origin === 'edited'))
+                    ? existing.origin
+                    : 'snapshot';
+                map.set(id, {
+                    id,
+                    origin: preserveOrigin,
+                    deletedInLocal: false,
+                    deletedAt: null,
+                    savedAt: nowIso,
+                    item: cloned
+                });
+                addedOrUpdated++;
+            });
+
+            const snapshotBatch = currentRecords.map(r => ({ ...r, id: String(r.id), splitWith: normalizeSplitWith(r) }));
+            appendLocalOpLog('snapshot', { id: 'ALL', name: `全帳本快照 (${addedOrUpdated} 筆)`, currency: 'HKD', amount: 0 }, `手動收入全部 ${addedOrUpdated} 筆紀錄`, null, snapshotBatch);
+            saveLocalVaultMap(map, { lastSnapshotAt: nowIso, lastAction: 'snapshot' });
+
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-shield-alt text-success me-1"></i> 已將全部 ${addedOrUpdated} 筆帳目鎖進本機保險箱！`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2400);
+            }
+        }
+
+        function toggleLocalVaultDrawer() {
+            const panel = document.getElementById('localVaultDrawer');
+            const btn = document.getElementById('toggleVaultDrawerBtn');
+            if (!panel) return;
+            const willOpen = !panel.classList.contains('open');
+            panel.classList.toggle('open', willOpen);
+            if (btn) {
+                btn.innerHTML = willOpen
+                    ? `<i class="fas fa-chevron-up me-1 text-primary"></i>收合保險箱明細`
+                    : `<i class="fas fa-history me-1 text-primary"></i>檢視紀錄／單筆還原`;
+            }
+            if (willOpen) renderLocalVaultUI();
+        }
+
+        function switchLocalVaultSubtab(tab) {
+            localVaultActiveSubtab = tab === 'logs' ? 'logs' : 'items';
+            const btnItems = document.getElementById('vaultTabBtn-items');
+            const btnLogs = document.getElementById('vaultTabBtn-logs');
+            const viewItems = document.getElementById('vaultSubView-items');
+            const viewLogs = document.getElementById('vaultSubView-logs');
+            if (btnItems) btnItems.classList.toggle('active', localVaultActiveSubtab === 'items');
+            if (btnLogs) btnLogs.classList.toggle('active', localVaultActiveSubtab === 'logs');
+            if (viewItems) viewItems.style.display = localVaultActiveSubtab === 'items' ? 'block' : 'none';
+            if (viewLogs) viewLogs.style.display = localVaultActiveSubtab === 'logs' ? 'block' : 'none';
+        }
+
+        function restoreSingleItemFromVault(id) {
+            const map = getLocalVaultMap();
+            const entry = map.get(String(id));
+            if (!entry || !entry.item) return;
+
+            const nowIso = new Date().toISOString();
+            const restoredItem = {
+                ...entry.item,
+                id: String(entry.item.id),
+                splitWith: normalizeSplitWith(entry.item),
+                updatedAt: nowIso
+            };
+
+            // 若原本在保險箱是「已刪除」，改為已還原狀態
+            entry.deletedInLocal = false;
+            entry.deletedAt = null;
+            entry.savedAt = nowIso;
+            entry.origin = entry.origin === 'deleted_local' ? 'edited' : entry.origin;
+            map.set(String(id), entry);
+            appendLocalOpLog('restore', restoredItem, '從本機保險箱單筆還原');
+            saveLocalVaultMap(map, { lastAction: 'restore' });
+
+            // 寫回目前使用中的帳本並解除墓碑
+            unmarkExpensesDeleted([String(id)]);
+            markExpensesEdited([String(id)]);
+            setLocalClearedState(false);
+
+            const records = getExpenses();
+            const idx = records.findIndex(x => String(x.id) === String(id));
+            if (idx === -1) {
+                records.push(restoredItem);
+            } else {
+                records[idx] = restoredItem;
+            }
+            saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
+            expandedDayGroups.add(restoredItem.dayLabel || 'Day 1');
+            updateCalculations(true);
+
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-undo text-success me-1"></i> 已還原「${escapeHtmlAttr(restoredItem.name)}」至帳本！`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2200);
+            }
+        }
+
+        function restoreFromLocalVault() {
+            const map = getLocalVaultMap();
+            const activeEntries = Array.from(map.values()).filter(e => e && !e.deletedInLocal && e.item);
+            if (activeEntries.length === 0) {
+                alert('本機保險箱目前沒有可整批還原的有效項目（若要救回已刪除的單筆項目，請按「檢視紀錄／單筆還原」）。');
+                return;
+            }
+
+            const currentRecords = getExpenses();
+            const mergeMode = confirm(
+                `本機保險箱共有 ${activeEntries.length} 筆有效留底項目（已自動排除你在本機主動刪除的項目），目前帳本有 ${currentRecords.length} 筆。
+
+` +
+                `按「確定」＝ 合併救回（保留現有帳本項目，並把保險箱中的本機紀錄補回／更新）
+` +
+                `按「取消」＝ 完全以本機保險箱覆蓋目前本機帳本
+
+` +
+                `⚠️ 同步提醒：此操作僅更新本機，不會自動覆蓋 Google Sheet；若選擇覆蓋且希望雲端完全一致（不把雲端舊項目又合併回來），請於救回後手動按「整批覆蓋上傳」。`
+            );
+
+            const nowIso = new Date().toISOString();
+            const restoredIds = [];
+            let finalRecords = [];
+
+            if (mergeMode) {
+                const byId = new Map();
+                currentRecords.forEach(item => byId.set(String(item.id), item));
+                activeEntries.forEach(entry => {
+                    const id = String(entry.id);
+                    restoredIds.push(id);
+                    byId.set(id, {
+                        ...entry.item,
+                        id,
+                        splitWith: normalizeSplitWith(entry.item),
+                        updatedAt: nowIso
+                    });
+                });
+                finalRecords = Array.from(byId.values());
+            } else {
+                finalRecords = activeEntries.map(entry => {
+                    const id = String(entry.id);
+                    restoredIds.push(id);
+                    return {
+                        ...entry.item,
+                        id,
+                        splitWith: normalizeSplitWith(entry.item),
+                        updatedAt: nowIso
+                    };
+                });
+            }
+
+            unmarkExpensesDeleted(restoredIds);
+            markExpensesEdited(restoredIds);
+            setLocalClearedState(false);
+            appendLocalOpLog('restore', { id: 'BATCH', name: `整批救回 (${restoredIds.length} 筆)`, currency: 'HKD', amount: 0 }, mergeMode ? '合併救回本機帳本' : '覆蓋救回本機帳本（如需同步雲端請按整批覆蓋上傳）', null, finalRecords);
+
+            isApplyingCloudData = true;
+            try {
+                localStorage.setItem('tokyo_expenses_list', JSON.stringify(finalRecords));
+                updateCalculations(true);
+            } finally {
+                isApplyingCloudData = false;
+            }
+
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-life-ring text-success me-1"></i> 已從本機保險箱救回 ${restoredIds.length} 筆紀錄！`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2500);
+            }
+        }
+
+        function exportLocalVaultJson() {
+            const map = getLocalVaultMap();
+            const logs = getLocalOpLogs();
+            const meta = getLocalVaultMeta();
+            const payload = {
+                type: 'LOCAL_SHADOW_VAULT_BACKUP',
+                trip: TRIP_CONFIG.tripTitle,
+                exportedAt: new Date().toISOString(),
+                meta,
+                vaultItemsCount: map.size,
+                vaultItems: Array.from(map.values()),
+                operationLogs: logs
+            };
+            const jsonStr = JSON.stringify(payload, null, 2);
+            try {
+                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `tokyo-2026-local-vault-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (e) {}
+
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> 已匯出本機保險箱 JSON（含 ${map.size} 筆留底與 ${logs.length} 筆日誌）`;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2400);
+            }
+        }
+
+        function renderLocalVaultUI() {
+            const map = getLocalVaultMap();
+            const logs = getLocalOpLogs();
+            const meta = getLocalVaultMeta();
+
+            const activeCount = Array.from(map.values()).filter(e => e && !e.deletedInLocal).length;
+            const deletedCount = map.size - activeCount;
+
+            const badgeEl = document.getElementById('localVaultCountBadge');
+            if (badgeEl) {
+                badgeEl.textContent = deletedCount > 0
+                    ? `${activeCount} 筆有效 · ${deletedCount} 筆已刪留底`
+                    : `${activeCount} 筆本機留底`;
+            }
+
+            const lastTextEl = document.getElementById('localVaultLastUpdatedText');
+            if (lastTextEl) {
+                if (meta.lastUpdatedAt) {
+                    const t = new Date(meta.lastUpdatedAt).toLocaleString('zh-TW', {
+                        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                    });
+                    const snapNote = meta.lastSnapshotAt
+                        ? ` ｜ 上次全量快照：${new Date(meta.lastSnapshotAt).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}`
+                        : '';
+                    lastTextEl.textContent = `最後本機備份：${t}${snapNote}`;
+                } else {
+                    lastTextEl.textContent = '尚無本機操作留底（新增／修改／刪除時自動寫入）';
+                }
+            }
+
+            const itemsCountEl = document.getElementById('vaultItemsTabCount');
+            const logsCountEl = document.getElementById('vaultLogsTabCount');
+            if (itemsCountEl) itemsCountEl.textContent = String(map.size);
+            if (logsCountEl) logsCountEl.textContent = String(logs.length);
+
+            const drawer = document.getElementById('localVaultDrawer');
+            if (!drawer || !drawer.classList.contains('open')) return;
+
+            const itemsView = document.getElementById('vaultSubView-items');
+            if (itemsView) {
+                if (map.size === 0) {
+                    itemsView.innerHTML = `<div class="text-center text-muted py-3 small">保險箱目前是空的。只要在本機新增、修改或刪除任何一筆開支，就會自動保存在這裡。</div>`;
+                } else {
+                    const sortedEntries = Array.from(map.values()).sort((a, b) => {
+                        return (Date.parse(b.savedAt || 0) || 0) - (Date.parse(a.savedAt || 0) || 0);
+                    });
+                    itemsView.innerHTML = sortedEntries.map(entry => {
+                        const it = entry.item || {};
+                        const isDel = Boolean(entry.deletedInLocal);
+                        let originTag = `<span class="vault-origin-badge vault-origin-created">本機新增</span>`;
+                        if (isDel) {
+                            originTag = `<span class="vault-origin-badge vault-origin-deleted">本機已刪除</span>`;
+                        } else if (entry.origin === 'edited') {
+                            originTag = `<span class="vault-origin-badge vault-origin-edited">本機修改</span>`;
+                        } else if (entry.origin === 'snapshot') {
+                            originTag = `<span class="vault-origin-badge vault-origin-snapshot">全量快照</span>`;
+                        }
+                        const amtStr = it.currency === 'JPY'
+                            ? `¥${Number(it.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`
+                            : `HKD $${Number(it.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                        const timeStr = entry.savedAt
+                            ? new Date(entry.savedAt).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+                            : '';
+                        return `
+                            <div class="vault-item-row ${isDel ? 'is-deleted' : ''}">
+                                <div style="min-width:0; flex:1;">
+                                    <div class="vault-item-title fw-bold text-truncate">${originTag}${escapeHtmlAttr(it.name || '')}</div>
+                                    <div class="text-muted" style="font-size:0.73rem;">${escapeHtmlAttr(it.dayLabel || '')} · ${escapeHtmlAttr(it.payer || '')} · ${amtStr} · ${timeStr}</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.73rem;" onclick="restoreSingleItemFromVault('${escapeHtmlAttr(entry.id)}')" title="將保險箱此筆紀錄寫回目前帳本">
+                                        <i class="fas fa-undo me-1"></i>還原
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size:0.73rem;" onclick="permanentlyDeleteFromVault('${escapeHtmlAttr(entry.id)}')" title="從保險箱徹底刪除">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const logsView = document.getElementById('vaultSubView-logs');
+            if (logsView) {
+                if (logs.length === 0) {
+                    logsView.innerHTML = `<div class="text-center text-muted py-3 small">尚無本機操作流水紀錄。</div>`;
+                } else {
+                    const actionLabels = {
+                        create: { text: '新增', cls: 'vault-origin-created' },
+                        update: { text: '修改', cls: 'vault-origin-edited' },
+                        delete: { text: '刪除', cls: 'vault-origin-deleted' },
+                        snapshot: { text: '快照', cls: 'vault-origin-snapshot' },
+                        restore: { text: '還原', cls: 'vault-origin-created' }
+                    };
+                    logsView.innerHTML = logs.map(lg => {
+                        const metaBadge = actionLabels[lg.action] || { text: lg.action, cls: 'vault-origin-edited' };
+                        const tStr = lg.timestamp
+                            ? new Date(lg.timestamp).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+                            : '';
+                        const amtText = lg.itemId === 'ALL' || lg.itemId === 'BATCH'
+                            ? ''
+                            : (lg.currency === 'JPY' ? ` (¥${Number(lg.amount || 0).toLocaleString('en-US')})` : ` (HK$${Number(lg.amount || 0).toFixed(2)})`);
+                        const detailHtml = lg.detail ? `<div class="text-primary" style="font-size:0.72rem;">${escapeHtmlAttr(lg.detail)}</div>` : '';
+                        const canRestoreLog = Boolean(
+                            (Array.isArray(lg.batchItems) && lg.batchItems.length > 0) ||
+                            lg.prevItem ||
+                            lg.currentItem ||
+                            (lg.itemId && map.has(String(lg.itemId)))
+                        );
+                        let restoreBtnLabel = '復原';
+                        let restoreBtnTitle = '復原此筆操作狀態';
+                        if (lg.action === 'update') {
+                            restoreBtnLabel = '還原修改前';
+                            restoreBtnTitle = '還原到此筆修改前的狀態';
+                        } else if (lg.action === 'delete') {
+                            restoreBtnLabel = '救回項目';
+                            restoreBtnTitle = '救回此筆已刪除的項目';
+                        } else if (lg.action === 'create') {
+                            restoreBtnLabel = '撤銷新增';
+                            restoreBtnTitle = '撤銷此筆新增並移除項目';
+                        } else if (lg.action === 'snapshot' || (Array.isArray(lg.batchItems) && lg.batchItems.length > 0)) {
+                            restoreBtnLabel = '還原快照';
+                            restoreBtnTitle = '還原此批次快照至本機帳本';
+                        } else if (lg.action === 'restore') {
+                            restoreBtnLabel = '再次還原';
+                            restoreBtnTitle = '再次套用此筆還原狀態';
+                        }
+                        const revertBtnHtml = canRestoreLog
+                            ? `<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 flex-shrink-0" style="font-size:0.72rem;" onclick="restoreFromOpLog('${escapeHtmlAttr(lg.logId)}')" title="${restoreBtnTitle}"><i class="fas fa-undo me-1"></i>${restoreBtnLabel}</button>`
+                            : '';
+                        return `
+                            <div class="vault-item-row">
+                                <div style="min-width:0; flex:1;">
+                                    <div class="fw-semibold text-truncate"><span class="vault-origin-badge ${metaBadge.cls}">${metaBadge.text}</span>${escapeHtmlAttr(lg.itemName || '')}${amtText}</div>
+                                    ${detailHtml}
+                                    <div class="text-muted" style="font-size:0.71rem;">${tStr}${lg.dayLabel ? ' · ' + escapeHtmlAttr(lg.dayLabel) : ''}${lg.payer ? ' · ' + escapeHtmlAttr(lg.payer) : ''}</div>
+                                </div>
+                                ${revertBtnHtml}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
         }
 
         function addExpense(e) {
@@ -3879,7 +4836,7 @@
             const nowIso = new Date().toISOString();
             unmarkExpensesDeleted([newId]);
             const records = getExpenses();
-            records.push({
+            const createdItem = {
                 id: newId,
                 date: fullDate.substring(5), 
                 dayLabel: dayLabel,
@@ -3891,7 +4848,9 @@
                 currency: currency,
                 amount: amount,
                 updatedAt: nowIso
-            });
+            };
+            records.push(createdItem);
+            recordLocalVaultMutation('create', createdItem, `新增於 ${dayLabel} (${payer})`);
 
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([newId]) });
             document.getElementById('expName').value = '';
@@ -3904,11 +4863,16 @@
 
         function deleteExpense(id) {
             const targetId = String(id);
+            const allRecords = getExpenses();
+            const targetItem = allRecords.find(item => String(item.id) === targetId);
+            if (targetItem) {
+                recordLocalVaultMutation('delete', targetItem, `本機刪除（已保留於保險箱）`);
+            }
             editingExpenseIds.delete(id);
             editingExpenseIds.delete(targetId);
             markExpensesDeleted([targetId]);
             clearPendingEditedIds([targetId]);
-            let records = getExpenses().filter(item => String(item.id) !== targetId);
+            let records = allRecords.filter(item => String(item.id) !== targetId);
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([targetId]) });
             updateCalculations();
         }
@@ -3919,29 +4883,39 @@
             let item = records.find(x => x.id === id);
             if (!item) return;
 
+            const prevSnapshot = { ...item, splitWith: normalizeSplitWith(item) };
             let needsRebuildList = false;
+            let changeSummary = '';
             if (field === 'amount') {
                 let num = parseFloat(value);
                 if (isNaN(num) || num < 0) return;
+                changeSummary = `金額：${item.amount} ➔ ${num}`;
                 item.amount = num;
             } else if (field === 'name') {
-                item.name = value.trim() || item.category;
+                const nextName = value.trim() || item.category;
+                changeSummary = `名稱：${item.name} ➔ ${nextName}`;
+                item.name = nextName;
             } else if (field === 'payer') {
+                changeSummary = `付款人：${item.payer} ➔ ${value}`;
                 item.payer = value;
             } else if (field === 'currency') {
+                changeSummary = `幣別：${item.currency} ➔ ${value}`;
                 item.currency = value;
                 needsRebuildList = true;
             } else if (field === 'category') {
+                changeSummary = `類別：${item.category} ➔ ${value}`;
                 item.category = value;
                 needsRebuildList = true;
             } else if (field === 'dayLabel') {
                 const meta = dayMetaList.find(d => d.dayLabel === value);
+                changeSummary = `天數：${item.dayLabel} ➔ ${value}`;
                 item.dayLabel = value;
                 if (meta) item.date = meta.date;
                 expandedDayGroups.add(value);
                 needsRebuildList = true;
             }
             item.updatedAt = new Date().toISOString();
+            recordLocalVaultMutation('update', item, changeSummary, prevSnapshot);
 
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
             updateCalculations(needsRebuildList);
@@ -3962,27 +4936,59 @@
             }
         }
 
-        async function manualPullFromGoogleSheet() {
+        function openCloudPullChoiceModal() {
             if (!getGasSyncUrl()) {
                 alert('請先貼上 Google Apps Script Web App 網址。');
                 return;
             }
-            if (isLocalClearedState()) {
-                const proceed = confirm(
-                    '目前處於「本機已清空」保護狀態。\n確定要從 Google Sheet 拉取雲端資料並解除本機清空保護嗎？'
-                );
-                if (!proceed) return;
-                setLocalClearedState(false);
-            } else {
-                const localCount = getExpenses().length;
-                const proceed = confirm(
-                    `確定要「立即從雲端拉取」Google Sheet 的最新開支紀錄嗎？\n\n` +
-                    `• 系統會合併雲端最新資料與墓碑紀錄\n` +
-                    `• 目前本機共有 ${localCount} 筆紀錄（若有未同步修改會一併保留比對）`
-                );
-                if (!proceed) return;
+            const localCount = getExpenses().length;
+            const descEl = document.getElementById('cloudPullModalDesc');
+            if (descEl) {
+                descEl.innerHTML = isLocalClearedState()
+                    ? `目前處於<b>「本機已清空」保護狀態</b>。請選擇拉取方式（執行後將解除清空保護）：`
+                    : `目前本機共有 <b>${localCount} 筆</b>開支紀錄，請選擇與 Google Sheet 的同步方式：`;
             }
-            return syncFromGoogleSheet(false, { forcePull: true });
+            const modalEl = document.getElementById('cloudPullModeModal');
+            if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+                const instance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+                instance.show();
+            } else {
+                // Fallback 若 Bootstrap Modal 尚未載入
+                const useMerge = confirm(
+                    `目前本機共有 ${localCount} 筆紀錄。\n\n` +
+                    `按「確定」＝ 對比補上（保留本機未上傳修改，補上雲端缺漏項目）\n` +
+                    `按「取消」＝ 完整取代（以 Google Sheet 雲端資料完全覆蓋本機）`
+                );
+                executeCloudPullWithMode(useMerge ? 'merge' : 'replace');
+            }
+        }
+
+        async function executeCloudPullWithMode(mode) {
+            const pullMode = mode === 'replace' ? 'replace' : 'merge';
+            const modalEl = document.getElementById('cloudPullModeModal');
+            if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+                const instance = window.bootstrap.Modal.getInstance(modalEl);
+                if (instance) instance.hide();
+            }
+
+            const localCount = getExpenses().length;
+            if (pullMode === 'replace' && localCount > 0) {
+                const ok = confirm(
+                    `⚠️ 確定要執行「完整取代」嗎？\n\n` +
+                    `• 將先讀取 Google Sheet，確認成功後以雲端資料完全覆蓋目前本機的 ${localCount} 筆紀錄\n` +
+                    `• 覆蓋前會自動將目前本機 ${localCount} 筆紀錄備份進「本機操作保險箱」`
+                );
+                if (!ok) return;
+            }
+
+            if (isLocalClearedState()) {
+                setLocalClearedState(false);
+            }
+            return syncFromGoogleSheet(false, { forcePull: true, pullMode });
+        }
+
+        async function manualPullFromGoogleSheet() {
+            openCloudPullChoiceModal();
         }
 
         function loadPresetExpenses(isAutoMode = false) {
@@ -5261,6 +6267,7 @@
         window.addEventListener('online', () => {
             checkIconFontFallback();
             fetchRealtimeWeather();
+            renderLocalVaultUI();
             if (hasOfflinePendingSync() && getGasSyncUrl() && isCloudAutoSyncEnabled()) {
                 enqueueCloudSync({ silent: true, mergeBeforePush: true });
             } else {
@@ -5274,6 +6281,7 @@
             syncDayNavTop();
             checkIconFontFallback();
             syncOfflineStatusUI();
+            renderLocalVaultUI();
             const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
             if (savedTheme === 'dark' || savedTheme === 'light') applyThemeMode(savedTheme);
 
