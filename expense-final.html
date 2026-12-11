@@ -2644,7 +2644,8 @@
             presetExpenses: [],
             resetPasscode: '2658',
             exportFilePrefix: 'trip-expenses',
-            defaultGasWebAppUrl: 'https://script.google.com/macros/s/AKfycbyDdsg1zdJOUc1tp6Cvmmpg0QD5saRE_9FR3x0BDBjlXMHxJZjH8XdnRMFBItVnpJ4bZQ/exec'
+            defaultGasWebAppUrl: 'https://script.google.com/macros/s/AKfycbyDdsg1zdJOUc1tp6Cvmmpg0QD5saRE_9FR3x0BDBjlXMHxJZjH8XdnRMFBItVnpJ4bZQ/exec',
+            configUpdatedAt: ''
         };
 
         const GLOBAL_TRIPS_REGISTRY_KEY = 'universal_expense_trips_registry_v1';
@@ -2741,7 +2742,8 @@
                 presetExpenses: Array.isArray(src.presetExpenses) ? src.presetExpenses : [],
                 resetPasscode: String(src.resetPasscode || '2658').trim() || '2658',
                 exportFilePrefix: String(src.exportFilePrefix || cleanTripId || 'trip-expenses').trim(),
-                defaultGasWebAppUrl: String(src.defaultGasWebAppUrl || '').trim()
+                defaultGasWebAppUrl: String(src.defaultGasWebAppUrl || '').trim(),
+                configUpdatedAt: String(src.configUpdatedAt || '').trim()
             };
         }
 
@@ -3698,6 +3700,21 @@
                     return { ok: true, count: 0, empty: true, localCleared: true };
                 }
 
+                if (data.tripConfig && typeof data.tripConfig === 'object') {
+                    const cloudCfg = sanitizeTripConfig({
+                        ...data.tripConfig,
+                        tripId: TRIP_CONFIG.tripId,
+                        defaultGasWebAppUrl: TRIP_CONFIG.defaultGasWebAppUrl || getGasSyncUrl()
+                    });
+                    const cloudCfgTs = parseIsoTs(cloudCfg.configUpdatedAt);
+                    const localCfgTs = parseIsoTs(TRIP_CONFIG.configUpdatedAt);
+                    const isSettingsTabActive = document.getElementById('tab-settings')?.classList.contains('active');
+
+                    if (!isSettingsTabActive && cloudCfg.configUpdatedAt && (Number.isNaN(localCfgTs) || cloudCfgTs > localCfgTs)) {
+                        applyTripConfigAndReloadState(cloudCfg);
+                    }
+                }
+
                 const isManualPull = Boolean(options && options.forcePull);
                 const requestedPullMode = (options && options.pullMode === 'replace') ? 'replace' : 'merge';
                 const cloudRev = Number(data.revision || 0) || 0;
@@ -4643,6 +4660,7 @@
                             action: 'syncAll',
                             tripId: TRIP_CONFIG.tripId,
                             tripTitle: TRIP_CONFIG.tripTitle,
+                            tripConfig: TRIP_CONFIG,
                             baseCurrency: BASE_CURR,
                             foreignCurrency: HAS_FOREIGN_CURR ? FOREIGN_CURR : BASE_CURR,
                             rate100ToBase: rate100,
@@ -7708,7 +7726,8 @@
                 days: daysList.length > 0 ? daysList : TRIP_CONFIG.days,
                 categories: rawCats.length > 0 ? rawCats : DEFAULT_CATEGORIES,
                 resetPasscode: document.getElementById('cfgResetPasscode')?.value.trim() || '2658',
-                exportFilePrefix: `${newTripId}-expenses`
+                exportFilePrefix: `${newTripId}-expenses`,
+                configUpdatedAt: new Date().toISOString()
             });
 
             if (HAS_FOREIGN_CURR && nextCfg.foreignCurrency === FOREIGN_CURR) {
@@ -7716,6 +7735,10 @@
             }
 
             applyTripConfigAndReloadState(nextCfg, `<i class="fas fa-check-circle text-success me-1"></i> 已儲存並套用「${escapeHtmlAttr(nextCfg.tripTitle)}」設定！`);
+            if (getGasSyncUrl() && isCloudAutoSyncEnabled() && !isBrowserOffline()) {
+                setSyncHeldUntilAction(false);
+                enqueueCloudSync({ silent: true, mergeBeforePush: true });
+            }
             switchMainTab('accounting');
         }
 
