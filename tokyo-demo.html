@@ -4,12 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>東京6日遊</title>
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="東京6日遊">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#0F172A">
-    <link rel="manifest" href="manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Bootstrap 5 CSS -->
@@ -3182,22 +3176,17 @@
             showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已複製編號：${code}`, 2000);
         }
 
-        function getCurrentPageFilename() {
-            const pathPart = (window.location.pathname || '').split('/').pop();
-            return pathPart && pathPart.endsWith('.html') ? pathPart : 'tokyo-demo.html';
-        }
-
         function getExpenseFinalUrl() {
             const params = new URLSearchParams({
-                trip: TRIP_CONFIG.tripId || 'tokyo_2026_12',
-                title: TRIP_CONFIG.tripTitle || '東京6日遊',
-                cur: TRIP_CONFIG.foreignCurrency || 'JPY',
+                trip: 'tokyo_2026_12',
+                title: '東京6日遊',
+                cur: 'JPY',
                 unit: '100',
-                rate: localStorage.getItem('tokyo_rate_jpy100') || String(TRIP_CONFIG.defaultRate100ToBase || '5.10'),
-                days: String(Array.isArray(ITINERARY_DATA) ? ITINERARY_DATA.length : 6),
-                start: (Array.isArray(ITINERARY_DATA) && ITINERARY_DATA[0] && ITINERARY_DATA[0].date) || '2026-12-03',
+                rate: localStorage.getItem('tokyo_rate_jpy100') || '5.10',
+                days: '6',
+                start: '2026-12-03',
                 members: 'Kaho,Dicken,Jason',
-                ret: getCurrentPageFilename()
+                ret: 'tokyo.html'
             });
             return `expense-final.html?${params.toString()}`;
         }
