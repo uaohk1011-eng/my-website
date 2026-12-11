@@ -5,6 +5,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="旅行開支紀錄">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0F172A">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>通用旅行開支紀錄</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -2790,28 +2792,220 @@
             }
         }
 
-        function applyUrlBackOverrideIfPresent(cfg) {
+        function parseCurrencyPairParam(curRaw, fallbackBase, fallbackForeign, fallbackRate) {
+            const cleaned = String(curRaw || '').trim().toUpperCase();
+            if (!cleaned) {
+                return {
+                    baseCurrency: fallbackBase,
+                    foreignCurrency: fallbackForeign,
+                    rate: fallbackRate
+                };
+            }
+            const parts = cleaned.split(/[-_/:,]+/).map(s => s.trim()).filter(Boolean);
+            const symbolMap = {
+                HKD: '$',
+                USD: '$',
+                TWD: 'NT$',
+                JPY: '¥',
+                CNY: '¥',
+                RMB: '¥',
+                EUR: '€',
+                GBP: '£',
+                KRW: '₩',
+                THB: '฿',
+                SGD: 'S$',
+                MOP: 'MOP$'
+            };
+            const defaultRateMap = {
+                JPY: 5.10,
+                CNY: 108.00,
+                RMB: 108.00,
+                TWD: 24.00,
+                KRW: 0.57,
+                THB: 22.00,
+                EUR: 850.00,
+                GBP: 990.00,
+                USD: 780.00,
+                SGD: 580.00,
+                MOP: 97.00
+            };
+
+            let baseCurrency = fallbackBase || 'HKD';
+            let foreignCurrency = '';
+            if (parts.length >= 2) {
+                baseCurrency = parts[0];
+                foreignCurrency = parts[1] === baseCurrency ? '' : parts[1];
+            } else if (parts.length === 1) {
+                if (parts[0] === fallbackBase) {
+                    baseCurrency = parts[0];
+                    foreignCurrency = '';
+                } else if (symbolMap[parts[0]] && parts[0] !== 'HKD' && parts[0] !== 'USD') {
+                    foreignCurrency = parts[0];
+                } else {
+                    baseCurrency = parts[0];
+                    foreignCurrency = '';
+                }
+            }
+
+            let nextRate = fallbackRate;
+            if (foreignCurrency && defaultRateMap[foreignCurrency] && !(Number(fallbackRate) > 0)) {
+                nextRate = defaultRateMap[foreignCurrency];
+            }
+
+            return {
+                baseCurrency,
+                baseCurrencySymbol: symbolMap[baseCurrency] || '$',
+                foreignCurrency,
+                foreignCurrencySymbol: foreignCurrency ? (symbolMap[foreignCurrency] || '') : '',
+                rate: nextRate
+            };
+        }
+
+        function buildGeneratedDays(startStr, daysCount) {
+            const count = Math.max(1, Math.min(60, parseInt(daysCount, 10) || 1));
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(startStr || '').trim());
+            let baseDate = null;
+            if (match) {
+                const y = parseInt(match[1], 10);
+                const m = parseInt(match[2], 10) - 1;
+                const d = parseInt(match[3], 10);
+                const dt = new Date(y, m, d);
+                if (!isNaN(dt.getTime())) baseDate = dt;
+            }
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                const dayLabel = `Day ${i + 1}`;
+                if (baseDate) {
+                    const curDt = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + i);
+                    const yyyy = curDt.getFullYear();
+                    const mm = String(curDt.getMonth() + 1).padStart(2, '0');
+                    const dd = String(curDt.getDate()).padStart(2, '0');
+                    const shortM = curDt.getMonth() + 1;
+                    const shortD = curDt.getDate();
+                    list.push({
+                        dayLabel,
+                        date: `${shortD}/${shortM}`,
+                        fullDate: `${yyyy}-${mm}-${dd}`
+                    });
+                } else {
+                    const dd = String(i + 1).padStart(2, '0');
+                    list.push({
+                        dayLabel,
+                        date: '',
+                        fullDate: `2026-01-${dd}`
+                    });
+                }
+            }
+            return list;
+        }
+
+        function applyUrlQueryOverridesIfPresent(cfg) {
             try {
                 const params = new URLSearchParams(window.location.search);
-                const backParam = (params.get('back') || params.get('itinerary') || '').trim();
-                const backLabelParam = (params.get('backLabel') || '').trim();
-                const tripParam = (params.get('tripId') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+                const tripRaw = (params.get('trip') || params.get('tripId') || '').trim();
+                const titleParam = (params.get('title') || '').trim();
+                const curParam = (params.get('cur') || '').trim();
+                const rateParam = (params.get('rate') || '').trim();
+                const daysParam = (params.get('days') || '').trim();
+                const startParam = (params.get('start') || '').trim();
+                const membersParam = (params.get('members') || '').trim();
+                const retParam = (params.get('ret') || params.get('back') || params.get('itinerary') || '').trim();
+                const backLabelParam = (params.get('backLabel') || params.get('retLabel') || '').trim();
+
+                const cleanTripId = tripRaw.replace(/[^a-zA-Z0-9_-]/g, '_');
                 let next = { ...cfg };
                 let changed = false;
-                if (tripParam && tripParam !== next.tripId) {
+
+                if (cleanTripId && cleanTripId !== next.tripId) {
                     const reg = getTripsRegistry();
-                    if (reg[tripParam]) {
-                        next = sanitizeTripConfig(reg[tripParam]);
+                    if (reg[cleanTripId]) {
+                        next = sanitizeTripConfig(reg[cleanTripId]);
                     } else {
-                        next.tripId = tripParam;
+                        next.tripId = cleanTripId;
                     }
                     changed = true;
                 }
-                if (backParam) {
-                    next.itineraryUrl = backParam;
-                    if (backLabelParam) next.itineraryLabel = backLabelParam;
+
+                if (titleParam) {
+                    next.tripTitle = titleParam;
                     changed = true;
                 }
+
+                if (curParam) {
+                    const parsedCur = parseCurrencyPairParam(
+                        curParam,
+                        next.baseCurrency,
+                        next.foreignCurrency,
+                        next.defaultRate100ToBase
+                    );
+                    next.baseCurrency = parsedCur.baseCurrency;
+                    if (parsedCur.baseCurrencySymbol) next.baseCurrencySymbol = parsedCur.baseCurrencySymbol;
+                    next.foreignCurrency = parsedCur.foreignCurrency;
+                    next.foreignCurrencySymbol = parsedCur.foreignCurrencySymbol;
+                    if (parsedCur.rate && !(Number(rateParam) > 0)) {
+                        next.defaultRate100ToBase = parsedCur.rate;
+                    }
+                    changed = true;
+                }
+
+                if (rateParam !== '') {
+                    const parsedRate = parseFloat(rateParam);
+                    if (Number.isFinite(parsedRate) && parsedRate > 0) {
+                        next.defaultRate100ToBase = parsedRate;
+                        changed = true;
+                    }
+                }
+
+                if (membersParam) {
+                    const parsedMembers = Array.from(new Set(
+                        membersParam.split(/[,|]+/).map(m => decodeURIComponent(m).trim()).filter(Boolean)
+                    ));
+                    if (parsedMembers.length > 0) {
+                        const prevShares = next.memberShares || {};
+                        const nextShares = {};
+                        parsedMembers.forEach(m => {
+                            nextShares[m] = (Number.isFinite(Number(prevShares[m])) && Number(prevShares[m]) > 0)
+                                ? Number(prevShares[m])
+                                : 1;
+                        });
+                        next.members = parsedMembers;
+                        next.memberShares = nextShares;
+                        next.defaultSplitMembers = [...parsedMembers];
+                        if (!parsedMembers.includes(next.defaultPayer)) {
+                            next.defaultPayer = parsedMembers[0];
+                        }
+                        changed = true;
+                    }
+                }
+
+                const parsedDaysCount = daysParam !== '' ? parseInt(daysParam, 10) : NaN;
+                const hasValidDays = Number.isFinite(parsedDaysCount) && parsedDaysCount > 0;
+                const hasValidStart = /^\d{4}-\d{2}-\d{2}$/.test(startParam);
+
+                if (hasValidDays || hasValidStart) {
+                    const effectiveCount = hasValidDays ? parsedDaysCount : (Array.isArray(next.days) && next.days.length > 0 ? next.days.length : 6);
+                    const effectiveStart = hasValidStart
+                        ? startParam
+                        : (Array.isArray(next.days) && next.days[0] && next.days[0].fullDate ? next.days[0].fullDate : '2026-12-03');
+                    const generatedDays = buildGeneratedDays(effectiveStart, effectiveCount);
+                    next.days = generatedDays;
+                    if (generatedDays.length > 0) {
+                        const firstD = generatedDays[0].fullDate;
+                        const lastD = generatedDays[generatedDays.length - 1].fullDate;
+                        next.periodLabel = `${firstD} to ${lastD}`;
+                    }
+                    changed = true;
+                }
+
+                if (retParam) {
+                    next.itineraryUrl = retParam;
+                    if (backLabelParam) next.itineraryLabel = backLabelParam;
+                    changed = true;
+                } else if (backLabelParam) {
+                    next.itineraryLabel = backLabelParam;
+                    changed = true;
+                }
+
                 return changed ? saveTripToRegistry(next) : cfg;
             } catch (e) {
                 return cfg;
@@ -2827,11 +3021,11 @@
                     const cleanUrl = window.location.origin + window.location.pathname;
                     window.history.replaceState({}, document.title, cleanUrl);
                 } catch (e) {}
-                return applyUrlBackOverrideIfPresent(saved);
+                return applyUrlQueryOverridesIfPresent(saved);
             }
             const activeId = localStorage.getItem(GLOBAL_ACTIVE_TRIP_ID_KEY) || DEFAULT_TRIP_CONFIG.tripId;
             const baseCfg = reg[activeId] ? sanitizeTripConfig(reg[activeId]) : saveTripToRegistry(DEFAULT_TRIP_CONFIG);
-            return applyUrlBackOverrideIfPresent(baseCfg);
+            return applyUrlQueryOverridesIfPresent(baseCfg);
         }
 
         let TRIP_CONFIG = loadInitialTripConfig();
@@ -6881,8 +7075,14 @@
             await syncFromGoogleSheet(false, { forcePull: true, pullMode });
         }
 
+        function resolveReturnTargetUrl() {
+            const cfgUrl = String(TRIP_CONFIG.itineraryUrl || '').trim();
+            if (cfgUrl) return cfgUrl;
+            return '__history_back__';
+        }
+
         function handleHeaderItineraryClick(ev) {
-            const targetUrl = String(TRIP_CONFIG.itineraryUrl || '').trim();
+            const targetUrl = resolveReturnTargetUrl();
             if (!targetUrl) {
                 if (ev) ev.preventDefault();
                 return false;
@@ -6891,12 +7091,16 @@
                 if (ev) ev.preventDefault();
                 if (window.history.length > 1) {
                     window.history.back();
+                } else if (document.referrer) {
+                    window.location.href = document.referrer;
                 } else {
                     showCopyToast('<i class="fas fa-info-circle text-warning me-1"></i> 目前已是分頁第一頁，無上一頁可返回', 2200);
                 }
                 return false;
             }
-            return true;
+            if (ev) ev.preventDefault();
+            window.location.href = targetUrl;
+            return false;
         }
 
         function updateItineraryInputVisibility(presetVal) {
