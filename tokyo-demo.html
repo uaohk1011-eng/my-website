@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>東京6日遊 - 純行程版</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f8f9fa; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 85px; }
+        .header-banner { background: linear-gradient(135deg, #1e293b, #334155); color: white; padding: 24px 20px; border-radius: 0 0 24px 24px; }
+        .day-card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #3b82f6; }
+        .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 10px 0; z-index: 1000; }
+        .bar-item { border: none; background: none; color: #64748b; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+        .bar-item.active { color: #2563eb; font-weight: 600; }
+        .bar-item i { font-size: 18px; }
+        .bar-item.expense-btn { color: #059669; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="header-banner">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <span class="badge bg-primary mb-2">純行程輕量版 (已剝離記帳模組)</span>
+            <h4 class="mb-1 fw-bold">東京6日遊 (2026/12)</h4>
+            <p class="mb-0 small text-light opacity-75"><i class="fas fa-users me-1"></i>Kaho / Dicken / Jason · 池袋西口</p>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-3">
+    <div class="alert alert-info small rounded-3">
+        <i class="fas fa-info-circle me-1"></i> 此頁面不再包含幾千行記帳程式碼。點擊下方 <strong>「開支紀錄」</strong> 會自動將本行程的 ID、成員、日圓設定傳送給通用的 <code>expense-final.html</code>。
+    </div>
+
+    <div class="day-card">
+        <div class="fw-bold text-primary mb-1">Day 1 · 12/3 (四) 抵達東京 & 西一番街</div>
+        <div class="small text-muted">14:40 抵達成田 ➔ Skyliner 往日暮里轉山手線 ➔ Eisei Stay 池袋西口 Check-in ➔ 晚餐：西一番街</div>
+    </div>
+    <div class="day-card">
+        <div class="fw-bold text-primary mb-1">Day 2 · 12/4 (五) 富士急樂園</div>
+        <div class="small text-muted">池袋西口高速巴士直達富士急ハイランド ➔ 晚間返回新宿/池袋</div>
+    </div>
+    <div class="day-card">
+        <div class="fw-bold text-primary mb-1">Day 3 · 12/5 (六) 澀谷 & 原宿 & 新宿燒肉</div>
+        <div class="small text-muted">Shibuya BEAM 生化危機 30 週年展 ➔ 原宿逛街 ➔ Ushigoro S. Shinjuku</div>
+    </div>
+    <div class="day-card">
+        <div class="fw-bold text-primary mb-1">Day 4 · 12/6 (日) 池袋 & 溫泉放鬆</div>
+        <div class="small text-muted">Sunshine City ➔ 豊島園 庭の湯 / Spa LaQua 浸溫泉</div>
+    </div>
+    <div class="day-card">
+        <div class="fw-bold text-primary mb-1">Day 5 · 12/7 (一) 自由購物 & 六本木</div>
+        <div class="small text-muted">市區補貨 ➔ 六本木 Angel 63</div>
+    </div>
+    <div class="day-card">
+        <div class="fw-bold text-primary mb-1">Day 6 · 12/8 (二) 返程回港</div>
+        <div class="small text-muted">退房 ➔ JR 山手線至日暮里轉乘 Skyliner 往成田機場</div>
+    </div>
+</div>
+
+<div class="bottom-bar">
+    <button class="bar-item active">
+        <i class="fas fa-map-marked-alt"></i>
+        <span>行程表</span>
+    </button>
+    <button class="bar-item expense-btn" onclick="goToExpense()">
+        <i class="fas fa-wallet"></i>
+        <span>開支紀錄 (跳轉)</span>
+    </button>
+</div>
+
+<script>
+// 將來任何新行程，只需要修改這個設定物件即可連接通用記帳系統！
+const TRIP_CONFIG = {
+    id: 'tokyo_2026_12',
+    title: '東京6日遊 (2026/12)',
+    currency: 'JPY',
+    unit: 100,
+    rate: 5.10,
+    days: 6,
+    startDate: '2026-12-03',
+    members: ['Kaho', 'Dicken', 'Jason'],
+    returnUrl: 'tokyo-demo.html'
+};
+
+function goToExpense() {
+    const params = new URLSearchParams({
+        trip: TRIP_CONFIG.id,
+        title: TRIP_CONFIG.title,
+        cur: TRIP_CONFIG.currency,
+        unit: TRIP_CONFIG.unit,
+        rate: TRIP_CONFIG.rate,
+        days: TRIP_CONFIG.days,
+        start: TRIP_CONFIG.startDate,
+        members: TRIP_CONFIG.members.join(','),
+        ret: TRIP_CONFIG.returnUrl
+    });
+    window.location.href = `expense-final.html?${params.toString()}`;
+}
+</script>
+</body>
+</html>

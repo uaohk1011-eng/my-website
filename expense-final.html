@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>通用多行程開支分帳系統</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 90px; }
+        .top-header { background: linear-gradient(135deg, #065f46, #047857); color: white; padding: 18px 20px; border-radius: 0 0 20px 20px; }
+        .card-box { background: white; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        .member-chip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 20px; font-size: 13px; border: 1px solid #cbd5e1; cursor: pointer; margin: 3px; user-select: none; }
+        .member-chip.selected { background: #dcfce7; border-color: #16a34a; color: #15803d; font-weight: 600; }
+        .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 10px 0; z-index: 1000; }
+        .bar-item { border: none; background: none; color: #64748b; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+        .bar-item i { font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="top-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <div class="small opacity-75">Trip ID: <code class="text-warning" id="uiTripId"></code></div>
+            <h5 class="fw-bold mb-1" id="uiTripTitle">載入中...</h5>
+            <div class="small" id="uiTripMeta"></div>
+        </div>
+        <button class="btn btn-sm btn-outline-light rounded-pill" data-bs-toggle="modal" data-bs-target="#settingsModal">
+            <i class="fas fa-cog"></i> 設定
+        </button>
+    </div>
+</div>
+
+<div class="container mt-3">
+    <!-- 匯率與總覽 -->
+    <div class="card-box">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold text-dark"><i class="fas fa-exchange-alt text-success me-1"></i>即時匯率設定</span>
+            <div class="input-group input-group-sm" style="width: 190px;">
+                <span class="input-group-text" id="uiRateLabel">100 JPY =</span>
+                <input type="number" step="0.01" id="rateInput" class="form-control text-end fw-bold" onchange="saveRate()">
+                <span class="input-group-text">HKD</span>
+            </div>
+        </div>
+        <div class="row text-center mt-3 pt-2 border-top">
+            <div class="col-6 border-end">
+                <div class="small text-muted">總支出 (<span id="uiCurCode">JPY</span>)</div>
+                <div class="fs-5 fw-bold text-dark" id="totalForeign">0</div>
+            </div>
+            <div class="col-6">
+                <div class="small text-muted">折合港幣 (HKD)</div>
+                <div class="fs-5 fw-bold text-success" id="totalHkd">0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增開支表單 -->
+    <div class="card-box">
+        <h6 class="fw-bold mb-3"><i class="fas fa-plus-circle text-success me-1"></i>新增一筆開支</h6>
+        <div class="row g-2 mb-2">
+            <div class="col-5">
+                <select id="daySelect" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-7">
+                <input type="text" id="itemInput" class="form-control form-control-sm" placeholder="項目名稱 (如: 一蘭拉麵)">
+            </div>
+        </div>
+        <div class="row g-2 mb-2">
+            <div class="col-4">
+                <select id="curSelect" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-8">
+                <input type="number" id="amountInput" class="form-control form-control-sm" placeholder="金額">
+            </div>
+        </div>
+        <div class="mb-2">
+            <label class="small text-muted d-block mb-1">誰先墊付 (Payer)：</label>
+            <select id="payerSelect" class="form-select form-select-sm"></select>
+        </div>
+        <div class="mb-3">
+            <label class="small text-muted d-block mb-1">分攤成員 (Split Between)：</label>
+            <div id="splitMembersContainer"></div>
+        </div>
+        <button class="btn btn-success w-100 fw-bold rounded-3" onclick="addExpense()">
+            <i class="fas fa-check me-1"></i> 儲存開支
+        </button>
+    </div>
+
+    <!-- 分帳結算結果 -->
+    <div class="card-box">
+        <h6 class="fw-bold mb-2"><i class="fas fa-balance-scale text-primary me-1"></i>每人淨收支結算 (HKD)</h6>
+        <div id="settlementList" class="small"></div>
+    </div>
+
+    <!-- 開支明細清單 -->
+    <div class="card-box">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0"><i class="fas fa-list text-secondary me-1"></i>開支明細 (<span id="expCount">0</span>)</h6>
+            <button class="btn btn-sm btn-outline-danger py-0" onclick="clearTripData()">清空本行程</button>
+        </div>
+        <div id="expenseList"></div>
+    </div>
+</div>
+
+<!-- 底部導覽列 -->
+<div class="bottom-bar">
+    <button class="bar-item text-primary fw-bold" onclick="returnToItinerary()">
+        <i class="fas fa-arrow-left"></i>
+        <span id="uiReturnLabel">返回行程</span>
+    </button>
+    <button class="bar-item" onclick="switchTestTrip()">
+        <i class="fas fa-random"></i>
+        <span>測試切換另一行程</span>
+    </button>
+</div>
+
+<!-- 行程設定 Modal -->
+<div class="modal fade" id="settingsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold">行程參數設定</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="mb-2">
+                    <label class="form-label fw-bold">行程名稱</label>
+                    <input type="text" id="cfgTitle" class="form-control form-control-sm">
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-4">
+                        <label class="form-label fw-bold">外幣代碼</label>
+                        <input type="text" id="cfgCur" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label fw-bold">匯率基準</label>
+                        <input type="number" id="cfgUnit" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label fw-bold">天數</label>
+                        <input type="number" id="cfgDays" class="form-control form-control-sm">
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-bold">旅伴名單 (用逗號分隔)</label>
+                    <input type="text" id="cfgMembers" class="form-control form-control-sm">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success btn-sm w-100" onclick="saveProfileSettings()">儲存設定並套用</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// 1. 解析 URL 參數
+const urlParams = new URLSearchParams(window.location.search);
+const CURRENT_TRIP_ID = urlParams.get('trip') || 'tokyo_2026_12';
+const RETURN_URL = urlParams.get('ret') || '';
+
+const KEYS = {
+    PROFILE:  `exp_${CURRENT_TRIP_ID}_profile`,
+    EXPENSES: `exp_${CURRENT_TRIP_ID}_list`,
+    RATE:     `exp_${CURRENT_TRIP_ID}_rate`
+};
+
+// 2. 載入或建立行程設定檔
+function loadProfile() {
+    const saved = localStorage.getItem(KEYS.PROFILE);
+    if (saved && !urlParams.get('title')) return JSON.parse(saved);
+    
+    const membersParam = urlParams.get('members');
+    const profile = {
+        id: CURRENT_TRIP_ID,
+        title: urlParams.get('title') || (saved ? JSON.parse(saved).title : '東京6日遊 (預設)'),
+        currency: urlParams.get('cur') || (saved ? JSON.parse(saved).currency : 'JPY'),
+        unit: Number(urlParams.get('unit')) || (saved ? JSON.parse(saved).unit : 100),
+        defaultRate: Number(urlParams.get('rate')) || (saved ? JSON.parse(saved).defaultRate : 5.10),
+        days: Number(urlParams.get('days')) || (saved ? JSON.parse(saved).days : 6),
+        startDate: urlParams.get('start') || (saved ? JSON.parse(saved).startDate : '2026-12-03'),
+        members: membersParam ? membersParam.split(',').map(s => s.trim()) : (saved ? JSON.parse(saved).members : ['Kaho', 'Dicken', 'Jason'])
+    };
+    localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+    return profile;
+}
+
+let PROFILE = loadProfile();
+let EXPENSES = JSON.parse(localStorage.getItem(KEYS.EXPENSES) || '[]');
+let CURRENT_RATE = Number(localStorage.getItem(KEYS.RATE)) || PROFILE.defaultRate;
+
+function initUI() {
+    document.getElementById('uiTripId').innerText = PROFILE.id;
+    document.getElementById('uiTripTitle').innerText = PROFILE.title;
+    document.getElementById('uiTripMeta').innerText = `成員: ${PROFILE.members.join(', ')} · 幣別: ${PROFILE.currency}`;
+    document.getElementById('uiRateLabel').innerText = `${PROFILE.unit} ${PROFILE.currency} =`;
+    document.getElementById('uiCurCode').innerText = PROFILE.currency;
+    document.getElementById('rateInput').value = CURRENT_RATE;
+
+    // 填入設定 Modal
+    document.getElementById('cfgTitle').value = PROFILE.title;
+    document.getElementById('cfgCur').value = PROFILE.currency;
+    document.getElementById('cfgUnit').value = PROFILE.unit;
+    document.getElementById('cfgDays').value = PROFILE.days;
+    document.getElementById('cfgMembers').value = PROFILE.members.join(', ');
+
+    // 幣別選單
+    const curSel = document.getElementById('curSelect');
+    curSel.innerHTML = `<option value="${PROFILE.currency}">${PROFILE.currency} (外幣)</option><option value="HKD">HKD (港幣)</option>`;
+
+    // 天數選單
+    const daySel = document.getElementById('daySelect');
+    daySel.innerHTML = '';
+    const baseDate = PROFILE.startDate ? new Date(PROFILE.startDate) : null;
+    for (let i = 1; i <= PROFILE.days; i++) {
+        let label = `Day ${i}`;
+        if (baseDate && !isNaN(baseDate)) {
+            const d = new Date(baseDate);
+            d.setDate(baseDate.getDate() + (i - 1));
+            label += ` (${d.getDate()}/${d.getMonth() + 1})`;
+        }
+        daySel.innerHTML += `<option value="${label}">${label}</option>`;
+    }
+    daySel.innerHTML += `<option value="行前預訂">行前預訂</option>`;
+
+    // 付款人與分攤人
+    const payerSel = document.getElementById('payerSelect');
+    const splitBox = document.getElementById('splitMembersContainer');
+    payerSel.innerHTML = '';
+    splitBox.innerHTML = '';
+    PROFILE.members.forEach(m => {
+        payerSel.innerHTML += `<option value="${m}">${m}</option>`;
+        splitBox.innerHTML += `<span class="member-chip selected" data-member="${m}" onclick="this.classList.toggle('selected')">${m}</span>`;
+    });
+
+    if (!RETURN_URL) {
+        document.getElementById('uiReturnLabel').innerText = '返回上一頁';
+    }
+    renderAll();
+}
+
+function saveRate() {
+    CURRENT_RATE = Number(document.getElementById('rateInput').value) || PROFILE.defaultRate;
+    localStorage.setItem(KEYS.RATE, CURRENT_RATE);
+    renderAll();
+}
+
+function toHkd(amount, currency) {
+    if (currency === 'HKD') return amount;
+    return (amount / PROFILE.unit) * CURRENT_RATE;
+}
+
+function addExpense() {
+    const day = document.getElementById('daySelect').value;
+    const item = document.getElementById('itemInput').value.trim();
+    const cur = document.getElementById('curSelect').value;
+    const amount = Number(document.getElementById('amountInput').value);
+    const payer = document.getElementById('payerSelect').value;
+    const splitters = Array.from(document.querySelectorAll('#splitMembersContainer .member-chip.selected')).map(el => el.dataset.member);
+
+    if (!item || amount <= 0 || splitters.length === 0) {
+        alert('請填寫項目名稱、大於 0 的金額，並至少選擇一位分攤成員！');
+        return;
+    }
+
+    EXPENSES.unshift({ id: Date.now(), day, item, cur, amount, payer, splitters });
+    localStorage.setItem(KEYS.EXPENSES, JSON.stringify(EXPENSES));
+    document.getElementById('itemInput').value = '';
+    document.getElementById('amountInput').value = '';
+    renderAll();
+}
+
+function deleteExpense(id) {
+    EXPENSES = EXPENSES.filter(e => e.id !== id);
+    localStorage.setItem(KEYS.EXPENSES, JSON.stringify(EXPENSES));
+    renderAll();
+}
+
+function renderAll() {
+    let totalForeign = 0;
+    let totalHkd = 0;
+    const balance = {};
+    PROFILE.members.forEach(m => balance[m] = 0);
+
+    const listEl = document.getElementById('expenseList');
+    listEl.innerHTML = '';
+
+    EXPENSES.forEach(e => {
+        const hkd = toHkd(e.amount, e.cur);
+        if (e.cur === PROFILE.currency) totalForeign += e.amount;
+        totalHkd += hkd;
+
+        if (balance[e.payer] !== undefined) balance[e.payer] += hkd;
+        const share = hkd / e.splitters.length;
+        e.splitters.forEach(s => {
+            if (balance[s] !== undefined) balance[s] -= share;
+        });
+
+        listEl.innerHTML += `
+            <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-light text-dark border me-1">${e.day}</span>
+                    <strong class="small">${e.item}</strong>
+                    <div class="text-muted" style="font-size: 11px;">${e.payer} 先付 · 分攤: ${e.splitters.join(', ')}</div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold small">${e.cur} ${e.amount.toLocaleString()}</div>
+                    <div class="text-success" style="font-size: 11px;">≈ HKD ${hkd.toFixed(1)} <i class="fas fa-trash text-danger ms-2" style="cursor:pointer;" onclick="deleteExpense(${e.id})"></i></div>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById('expCount').innerText = EXPENSES.length;
+    document.getElementById('totalForeign').innerText = totalForeign.toLocaleString();
+    document.getElementById('totalHkd').innerText = totalHkd.toFixed(2);
+
+    const setEl = document.getElementById('settlementList');
+    setEl.innerHTML = PROFILE.members.map(m => {
+        const val = balance[m] || 0;
+        const cls = val >= 0 ? 'text-success' : 'text-danger';
+        const prefix = val >= 0 ? '應收回 +' : '應支付 ';
+        return `<div class="d-flex justify-content-between py-1 border-bottom"><span>${m}</span><span class="fw-bold ${cls}">${prefix}${val.toFixed(2)} HKD</span></div>`;
+    }).join('');
+}
+
+function saveProfileSettings() {
+    PROFILE.title = document.getElementById('cfgTitle').value.trim() || PROFILE.title;
+    PROFILE.currency = document.getElementById('cfgCur').value.trim().toUpperCase() || 'JPY';
+    PROFILE.unit = Number(document.getElementById('cfgUnit').value) || 100;
+    PROFILE.days = Number(document.getElementById('cfgDays').value) || 5;
+    PROFILE.members = document.getElementById('cfgMembers').value.split(',').map(s => s.trim()).filter(Boolean);
+    localStorage.setItem(KEYS.PROFILE, JSON.stringify(PROFILE));
+    bootstrap.Modal.getInstance(document.getElementById('settingsModal')).hide();
+    initUI();
+}
+
+function clearTripData() {
+    if (confirm(`確定要清空「${PROFILE.title}」的所有開支嗎？其他行程不會受影響。`)) {
+        EXPENSES = [];
+        localStorage.setItem(KEYS.EXPENSES, '[]');
+        renderAll();
+    }
+}
+
+function returnToItinerary() {
+    if (RETURN_URL) {
+        window.location.href = RETURN_URL;
+    } else if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = 'tokyo-demo.html';
+    }
+}
+
+function switchTestTrip() {
+    // 示範切換到另一個完全獨立的行程（例如郴州3日遊，人民幣）
+    const nextTrip = CURRENT_TRIP_ID === 'tokyo_2026_12'
+        ? 'expense-final.html?trip=chenzhou_2026_12&title=郴州莽山3日遊&cur=CNY&unit=1&rate=1.08&days=3&start=2026-12-25&members=Kaho,旅伴B'
+        : 'expense-final.html?trip=tokyo_2026_12&title=東京6日遊 (2026/12)&cur=JPY&unit=100&rate=5.10&days=6&start=2026-12-03&members=Kaho,Dicken,Jason&ret=tokyo-demo.html';
+    window.location.href = nextTrip;
+}
+
+initUI();
+</script>
+</body>
+</html>
