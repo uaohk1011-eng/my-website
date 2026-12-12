@@ -111,36 +111,7 @@
             display: flex;
         }
 
-        .expense-iframe-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 14px;
-            background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #2563EB 100%);
-            color: #FFFFFF;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            flex-shrink: 0;
-        }
-
-        .expense-iframe-back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            background: rgba(255, 255, 255, 0.15);
-            color: #FFFFFF;
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.16s ease;
-        }
-
-        .expense-iframe-back-btn:hover {
-            background: rgba(255, 255, 255, 0.25);
-        }
+        
 
         .expense-iframe-frame {
             flex: 1 1 auto;
@@ -1236,16 +1207,7 @@
 
     <!-- 開支紀錄 iframe 覆蓋層 -->
     <div id="expenseIframeOverlay" class="expense-iframe-overlay" aria-hidden="true">
-        <div class="expense-iframe-topbar">
-            <button type="button" class="expense-iframe-back-btn" onclick="closeExpenseIframe()">
-                <i class="fas fa-chevron-left"></i>
-                <span>返回行程</span>
-            </button>
-            <span class="fw-bold small">開支紀錄</span>
-            <button type="button" class="expense-iframe-back-btn" onclick="reloadExpenseIframe()" title="重新載入記帳頁">
-                <i class="fas fa-redo"></i>
-            </button>
-        </div>
+
         <iframe id="expenseIframe" class="expense-iframe-frame" title="開支紀錄" loading="lazy"></iframe>
     </div>
 
@@ -1264,7 +1226,7 @@
             foreignCurrency: 'JPY',
             defaultRate100ToBase: 5.10,
             exportFileName: 'tokyo-2026-expenses.json',
-            defaultGasWebAppUrl: 'https://script.google.com/macros/s/AKfycbyDdsg1zdJOUc1tp6Cvmmpg0QD5saRE_9FR3x0BDBjlXMHxJZjH8XdnRMFBItVnpJ4bZQ/exec'
+            defaultGasWebAppUrl: 'https://script.google.com/macros/s/AKfycbzv-cCIABLSgOWrv3q9LyPrcra63yzWKZH7D7M8F4JLrO8LfogeVPyqJlFNfCM-zHvp8g/exec'
         };
 
         const STORAGE_KEYS = {

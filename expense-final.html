@@ -56,6 +56,14 @@
         }
         .header-settings-icon-btn:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
         .header-settings-icon-btn.is-active { background: #FFF; color: #1E3A8A; border-color: #FFF; }
+        .header-back-btn {
+            flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.16);
+            color: #FFF; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.18s ease;
+        }
+        .header-back-btn:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+        .header-back-btn:active { transform: scale(0.96); }
 
         .accounting-zone {
             background: var(--bg-card); border-radius: var(--r-xl); padding: 18px 16px;
@@ -294,6 +302,82 @@
         :root[data-theme="dark"] .split-quick-pill { background-color: #0F172A !important; color: var(--ink-primary) !important; border-color: var(--line-soft) !important; }
         :root[data-theme="dark"] .share-adjust-chip { background-color: #0F172A !important; border-color: var(--line-soft) !important; color: var(--ink-primary) !important; }
 
+
+        /* ================= 觸控手感與快捷輸入優化 ================= */
+        .category-toggle-btn, .type-toggle-btn, .split-member-btn,
+        .overview-seg-btn, .btn-subtle-sync, .header-back-btn,
+        .header-settings-icon-btn, .day-group-header {
+            touch-action: manipulation;
+        }
+        .category-toggle-btn:active, .type-toggle-btn:active, .split-member-btn:active {
+            transform: scale(0.96);
+        }
+        .split-quick-pill {
+            min-height: 26px;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+            touch-action: manipulation;
+        }
+        .split-quick-pill:active, .btn-rate-refresh:active, .btn-subtle-sync:active {
+            transform: scale(0.96);
+        }
+        .quick-chip-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .quick-chip-btn {
+            border: 1px solid #CBD5E1;
+            background: var(--bg-elevated);
+            color: var(--ink-secondary);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            touch-action: manipulation;
+            line-height: 1.35;
+        }
+        .quick-chip-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent-deep);
+            background: var(--bg-tint);
+        }
+        .quick-chip-btn:active {
+            transform: scale(0.95);
+            background: var(--bg-tint);
+            border-color: var(--accent);
+        }
+        .quick-chip-btn.is-add-amt {
+            border-style: dashed;
+            border-color: #93C5FD;
+            color: var(--accent-deep);
+        }
+        :root[data-theme="dark"] .quick-chip-btn {
+            background-color: #0F172A !important;
+            color: var(--ink-primary) !important;
+            border-color: var(--line-soft) !important;
+        }
+        :root[data-theme="dark"] .quick-chip-btn:hover,
+        :root[data-theme="dark"] .quick-chip-btn:active {
+            border-color: #60A5FA !important;
+            background-color: rgba(59, 130, 246, 0.24) !important;
+        }
+        .form-submit-tactile {
+            min-height: 44px;
+            border-radius: 12px;
+            font-size: 0.94rem;
+            letter-spacing: 0.02em;
+            box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            touch-action: manipulation;
+        }
+        .form-submit-tactile:active {
+            transform: scale(0.985);
+        }
+
         /* ================= 7. 深夜模式統一覆寫 ================= */
         :root[data-theme="dark"] .bg-light, :root[data-theme="dark"] .bg-white,
         :root[data-theme="dark"] .expense-item-card, :root[data-theme="dark"] .day-group-header,
@@ -418,6 +502,9 @@
 
     <header>
         <div class="header-inner">
+            <button type="button" id="headerBackBtn" class="header-back-btn" aria-label="回到上頁" title="回到上頁" onclick="navigateBackToHost()">
+                <i class="fas fa-chevron-left"></i>
+            </button>
             <div class="header-text">
                 <h1 id="headerTripTitle">旅行開支紀錄</h1>
                 <p id="headerTripSubtitle" style="display:none;"></p>
@@ -436,13 +523,16 @@
     <!-- ================= 記帳主畫面 ================= -->
     <div id="tab-accounting" class="main-tab-content active">
         <div class="container-custom">
-            <!-- 1. 匯率與總覽 -->
+            <!-- 1. 新增消費表單 -->
             <div class="accounting-zone">
                 <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                    <div class="accounting-title mb-0"><i class="fas fa-calculator me-2"></i>匯率與分帳結算</div>
+                    <div class="accounting-title mb-0"><i class="fas fa-plus-circle me-2"></i>新增消費紀錄</div>
                     <span class="badge bg-secondary-subtle text-dark border flex-shrink-0 d-none" id="cloudSyncStatusBadge" style="font-size: 0.74rem;"></span>
                 </div>
-                <div class="row g-2 align-items-center mb-3" id="exchangeRateRow">
+                <form id="expenseForm" onsubmit="addExpense(event)">
+                    <div class="row g-2">
+                        <div class="col-12">
+                <div class="row g-2 align-items-center mb-1" id="exchangeRateRow">
                     <div class="col-12">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label class="form-label small text-muted mb-0" id="exchangeRateLabel">100 外幣兌換結算幣別匯率：</label>
@@ -459,32 +549,7 @@
                     </div>
                 </div>
 
-                <div class="p-3 bg-light rounded-3 border text-center">
-                    <div class="overview-mode-bar">
-                        <div class="overview-segmented" id="overviewModeToggle">
-                            <button type="button" class="overview-seg-btn active" data-mode="all" onclick="setOverviewMode('all')">總開支</button>
-                            <button type="button" class="overview-seg-btn" data-mode="group" onclick="setOverviewMode('group')">團體</button>
-                            <button type="button" class="overview-seg-btn" data-mode="personal" onclick="setOverviewMode('personal')">個人</button>
                         </div>
-                        <div id="overviewMemberWrap" style="display: none;">
-                            <select id="overviewMemberSelect" class="overview-member-select" onchange="setOverviewMember(this.value)"></select>
-                        </div>
-                    </div>
-                    <div class="text-secondary mb-1" id="overviewTotalLabel" style="font-size: 0.9rem;">總開支折合 (HKD)</div>
-                    <div class="h3 fw-bold text-danger mb-0 num-tabular" id="grandTotalBase">HKD $0.00</div>
-                    <div class="text-secondary mt-2 d-flex flex-wrap justify-content-around gap-2 num-tabular" style="font-size: 0.9rem;">
-                        <span><span id="baseCurrencyLabel1">HKD</span> 支出: <b id="subTotalBase">$0.00</b></span>
-                        <span id="foreignSubtotalWrap"><span id="foreignCurrencyLabel1">JPY</span> 支出: <b id="subTotalForeign">¥0</b></span>
-                    </div>
-                    <div class="category-breakdown-box" id="categoryBreakdownBox"></div>
-                </div>
-            </div>
-
-            <!-- 2. 新增消費表單 -->
-            <div class="accounting-zone">
-                <div class="accounting-title"><i class="fas fa-plus-circle me-2"></i>新增消費紀錄</div>
-                <form id="expenseForm" onsubmit="addExpense(event)">
-                    <div class="row g-2">
                         <div class="col-6">
                             <label class="form-label small text-muted mb-1">日期天數</label>
                             <select id="expDate" class="form-select form-select-sm" required></select>
@@ -509,8 +574,12 @@
                             <div class="split-members-group" id="expSplitToggle"></div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small text-muted mb-1">消費項目名稱</label>
-                            <input type="text" id="expName" class="form-control form-control-sm mb-1" placeholder="例如：交通卡增值、景點門票、晚餐">
+                            <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                                <label class="form-label small text-muted mb-0">消費項目名稱</label>
+                                <span class="text-muted" id="recentNameHint" style="font-size:0.7rem;">點選快速填入</span>
+                            </div>
+                            <input type="text" id="expName" class="form-control form-control-sm" placeholder="例如：交通卡增值、景點門票、晚餐">
+                            <div class="quick-chip-bar" id="quickNameChips"></div>
                         </div>
                         <div class="col-12">
                             <label class="form-label small text-muted mb-1">幣別與金額</label>
@@ -528,10 +597,34 @@
                             </div>
                         </div>
                         <div class="col-12 mt-3">
-                            <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;">新增開支紀錄</button>
+                            <button type="submit" class="btn btn-primary w-100 fw-bold form-submit-tactile" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;"><i class="fas fa-plus me-1"></i>新增開支紀錄</button>
                         </div>
                     </div>
                 </form>
+            </div>
+
+            <!-- 2. 匯率與總覽 -->
+            <div class="accounting-zone">
+                <div class="accounting-title mb-3"><i class="fas fa-calculator me-2"></i>匯率與分帳結算</div>
+                <div class="p-3 bg-light rounded-3 border text-center">
+                    <div class="overview-mode-bar">
+                        <div class="overview-segmented" id="overviewModeToggle">
+                            <button type="button" class="overview-seg-btn active" data-mode="all" onclick="setOverviewMode('all')">總開支</button>
+                            <button type="button" class="overview-seg-btn" data-mode="group" onclick="setOverviewMode('group')">團體</button>
+                            <button type="button" class="overview-seg-btn" data-mode="personal" onclick="setOverviewMode('personal')">個人</button>
+                        </div>
+                        <div id="overviewMemberWrap" style="display: none;">
+                            <select id="overviewMemberSelect" class="overview-member-select" onchange="setOverviewMember(this.value)"></select>
+                        </div>
+                    </div>
+                    <div class="text-secondary mb-1" id="overviewTotalLabel" style="font-size: 0.9rem;">總開支折合 (HKD)</div>
+                    <div class="h3 fw-bold text-danger mb-0 num-tabular" id="grandTotalBase">HKD $0.00</div>
+                    <div class="text-secondary mt-2 d-flex flex-wrap justify-content-around gap-2 num-tabular" style="font-size: 0.9rem;">
+                        <span><span id="baseCurrencyLabel1">HKD</span> 支出: <b id="subTotalBase">$0.00</b></span>
+                        <span id="foreignSubtotalWrap"><span id="foreignCurrencyLabel1">JPY</span> 支出: <b id="subTotalForeign">¥0</b></span>
+                    </div>
+                    <div class="category-breakdown-box" id="categoryBreakdownBox"></div>
+                </div>
             </div>
 
             <!-- 3. 歷史消費流水帳 -->
@@ -1208,6 +1301,18 @@
                 recordLocalVaultMutation('create', restored, `復原刪除 (${restored.dayLabel})`);
                 saveExpenses(records, { touchedIds: new Set([String(item.id)]) });
                 updateCalculations(false);
+
+            const expForm = document.getElementById('expenseForm');
+            if (expForm && !expForm.dataset.tactileBound) {
+                expForm.dataset.tactileBound = '1';
+                expForm.addEventListener('keydown', (e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        if (typeof expForm.requestSubmit === 'function') expForm.requestSubmit();
+                    }
+                });
+            }
+
             }
             showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已復原「${escapeHtmlAttr(item.name)}」`, 2000);
         }
@@ -1533,7 +1638,6 @@
                 showCopyToast(`<i class="fas fa-pause-circle text-warning me-1"></i> 已停止 Google Sheet 自動同步`);
             } else {
                 localStorage.setItem(SK.gasAutoSync, 'true');
-                // 若非「重置／清空本機」狀態，且暫停／離線期間有做過新增、修改或刪除，開啟自動同步時立即自動上載
                 if (!isLocalClearedState() && hasPendingLocalMutations()) {
                     setSyncHeldUntilAction(false);
                     syncAutoSyncControlsUI();
@@ -1544,7 +1648,6 @@
                         showCopyToast(`<i class="fas fa-wifi text-warning me-1"></i> 已開啟自動同步，將於恢復網路後自動上載變更`);
                     }
                 } else {
-                    // 若為重置／清空本機後，或無任何待上傳變更，維持待機不主動推覆蓋也不主動拉回覆蓋
                     setSyncHeldUntilAction(true);
                     syncAutoSyncControlsUI();
                     updateCloudSyncBadge(isLocalClearedState() ? '已重置（待機中）' : '待觸發（有異動才同步）', 'secondary');
@@ -2034,6 +2137,7 @@
             document.getElementById('expAmount').value = '';
             expandedDayGroups.add(dayLabel);
             updateCalculations();
+            renderQuickInputChips();
             showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已新增：${escapeHtmlAttr(newItem.name)} (${formatItemCurrencyAmount(newItem.currency, newItem.amount)})`, 2200);
         }
 
@@ -2932,6 +3036,44 @@
             catToggle.style.gridTemplateColumns = `repeat(${Math.min(DEFAULT_CATEGORIES.length, 4)}, minmax(0, 1fr))`;
             catToggle.innerHTML = DEFAULT_CATEGORIES.map((c, i) => `<button type="button" class="category-toggle-btn ${i === 0 ? 'active' : ''}" data-category="${escapeHtmlAttr(c)}" onclick="selectFormCategory('${escapeHtmlAttr(c)}')">${escapeHtmlAttr(c)}</button>`).join('');
             selectFormCategory(DEFAULT_CATEGORIES[0]);
+            renderQuickInputChips();
+        }
+
+
+        function getQuickNameSuggestions() {
+            const recent = getExpenses()
+                .map(x => String(x?.name || '').trim())
+                .filter(Boolean);
+            const uniqueRecent = [];
+            for (const n of recent) {
+                if (!uniqueRecent.includes(n)) uniqueRecent.push(n);
+                if (uniqueRecent.length >= 4) break;
+            }
+            const defaults = ['晚餐', '午餐', '交通卡增值', '咖啡／飲品', '門票', '超市／零食'];
+            const combined = [...uniqueRecent];
+            for (const d of defaults) {
+                if (!combined.includes(d)) combined.push(d);
+                if (combined.length >= 6) break;
+            }
+            return combined;
+        }
+
+        function renderQuickInputChips() {
+            const nameBox = document.getElementById('quickNameChips');
+            if (nameBox) {
+                const names = getQuickNameSuggestions();
+                nameBox.innerHTML = names.map(n =>
+                    `<button type="button" class="quick-chip-btn" onclick="applyQuickName('${escapeHtmlAttr(n)}')">${escapeHtmlAttr(n)}</button>`
+                ).join('');
+            }
+        }
+
+        function applyQuickName(name) {
+            const inp = document.getElementById('expName');
+            if (!inp) return;
+            inp.value = name;
+            inp.focus();
+            showCopyToast(`<i class="fas fa-bolt text-primary me-1"></i> 已填入「${escapeHtmlAttr(name)}」`, 1100);
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -2968,6 +3110,64 @@
                 document.getElementById('backToTopBtn')?.classList.toggle('show', window.scrollY > 280);
             });
         });
+        function navigateBackToHost(ev) {
+            if (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+            }
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.closeExpenseIframe === 'function') {
+                        window.parent.closeExpenseIframe();
+                        return;
+                    }
+                    try {
+                        window.parent.postMessage({ type: 'CLOSE_EXPENSE_IFRAME' }, '*');
+                    } catch (e2) {}
+                    try {
+                        if (window.top && window.top.location) {
+                            window.top.location.href = 'tokyo-demo-clean_3-v4.html';
+                            return;
+                        }
+                    } catch (e3) {}
+                }
+            } catch (e) {}
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const ret = params.get('ret');
+                if (ret && !/^https?:\/\//i.test(ret) && !ret.startsWith('//')) {
+                    window.location.href = ret;
+                    return;
+                }
+            } catch (e) {}
+
+            if (window.history && window.history.length > 1) {
+                window.history.back();
+                return;
+            }
+            window.location.href = 'tokyo-demo-clean_3-v4.html';
+        }
+        window.navigateBackToHost = navigateBackToHost;
     </script>
+    <script>
+        (function bindHeaderBackBtn() {
+            function attach() {
+                const btn = document.getElementById('headerBackBtn');
+                if (btn && !btn.dataset.backBound) {
+                    btn.dataset.backBound = '1';
+                    btn.addEventListener('click', function(e) {
+                        navigateBackToHost(e);
+                    }, true);
+                }
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', attach);
+            } else {
+                attach();
+            }
+        })();
+    </script>
+
 </body>
 </html>
