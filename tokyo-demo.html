@@ -8,15 +8,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-        <style>
+    <style>
         :root {
             --surface-canvas: #F3F5F9;
-            --surface-card: #FFFFFF;
+            --surface-card: #FCFDFF;
             --surface-elevated: #F8FAFC;
             --surface-tint: #EEF4FF;
             --ink-primary: #0F172A;
-            --ink-secondary: #334155;
+            --ink-secondary: #1E293B;
             --ink-muted: #475569;
             --accent-blue: #2563EB;
             --accent-blue-deep: #1E40AF;
@@ -36,6 +35,30 @@
             --radius-lg: 18px;
             --radius-md: 14px;
             --radius-sm: 10px;
+        }
+
+        :root[data-theme="dark"] {
+            --surface-canvas: #090D16;
+            --surface-card: #111827;
+            --surface-elevated: #172033;
+            --surface-tint: rgba(59, 130, 246, 0.16);
+            --ink-primary: #F8FAFC;
+            --ink-secondary: #CBD5E1;
+            --ink-muted: #94A3B8;
+            --accent-blue: #3B82F6;
+            --accent-blue-deep: #93C5FD;
+            --accent-blue-soft: rgba(59, 130, 246, 0.22);
+            --accent-amber: #F59E0B;
+            --accent-amber-bg: rgba(245, 158, 11, 0.14);
+            --accent-amber-border: rgba(251, 191, 36, 0.36);
+            --accent-amber-ink: #FDE68A;
+            --accent-teal: #2DD4BF;
+            --accent-violet: #A78BFA;
+            --accent-rose: #F87171;
+            --line-hairline: rgba(148, 163, 184, 0.16);
+            --line-soft: #263349;
+            --shadow-card: 0 10px 26px -8px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-float: 0 12px 28px -6px rgba(37, 99, 235, 0.45);
         }
 
         * {
@@ -59,10 +82,22 @@
             overflow-x: hidden;
         }
 
+        :root[data-theme="dark"] body {
+            background-color: var(--surface-canvas);
+            background-image:
+                radial-gradient(at 12% 0%, rgba(59, 130, 246, 0.14) 0px, transparent 48%),
+                radial-gradient(at 92% 8%, rgba(14, 165, 233, 0.1) 0px, transparent 44%);
+        }
+
         body.expense-iframe-open {
             overflow: hidden;
         }
 
+        .num-tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ================= 記帳 iframe 覆蓋層 ================= */
         .expense-iframe-overlay {
             position: fixed;
             inset: 0;
@@ -115,11 +150,7 @@
             background-color: var(--surface-canvas, #F3F5F9);
         }
 
-        .num-tabular {
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* 現代日系雜誌感 Header（精簡單列左右對齊，減少垂直高度） */
+        /* ================= 頂部 Header 與工具膠囊 ================= */
         header {
             background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #2563EB 100%);
             color: #FFFFFF;
@@ -131,6 +162,12 @@
             top: 0;
             z-index: 1020;
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        :root[data-theme="dark"] header {
+            background: linear-gradient(135deg, #050811 0%, #0F1E46 58%, #1D4ED8 100%);
+            border-bottom-color: rgba(148, 163, 184, 0.16);
+            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.65);
         }
 
         .header-inner {
@@ -151,26 +188,76 @@
         header h1 {
             font-size: 1.06rem;
             font-weight: 700;
-            margin-bottom: 2px;
-            letter-spacing: 0.3px;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        header p {
-            font-size: 0.76rem;
-            color: rgba(255, 255, 255, 0.88);
             margin-bottom: 0;
-            line-height: 1.28;
+            letter-spacing: 0.3px;
+            line-height: 1.25;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            font-weight: 500;
         }
 
-        /* 膠囊式 Day 切換列 */
+        .map-pref-chip,
+        .theme-toggle-chip {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 0;
+            padding: 5px 11px;
+            min-height: 32px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .theme-toggle-chip {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            font-size: 0.88rem;
+        }
+
+        .map-pref-brand {
+            letter-spacing: 0.35px;
+            font-weight: 700;
+        }
+
+        .map-pref-chip:hover,
+        .map-pref-chip:active,
+        .theme-toggle-chip:hover,
+        .theme-toggle-chip:active {
+            background: rgba(255, 255, 255, 0.24);
+            transform: translateY(-1px);
+        }
+
+        .map-pref-chip.is-apple {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0F172A;
+            border-color: rgba(255, 255, 255, 0.92);
+        }
+
+        :root[data-theme="dark"] .map-pref-chip {
+            background: rgba(255, 255, 255, 0.14);
+            color: #F8FAFC;
+            border-color: rgba(148, 163, 184, 0.32);
+        }
+
+        :root[data-theme="dark"] .map-pref-chip.is-apple {
+            background: #E2E8F0;
+            color: #0F172A;
+            border-color: #E2E8F0;
+        }
+
+        /* ================= 膠囊式 Day 切換列 ================= */
         .day-nav {
             display: flex;
             overflow-x: auto;
@@ -181,7 +268,7 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             position: sticky;
-            top: 78px;
+            top: 54px;
             z-index: 1010;
             scrollbar-width: none;
             border-bottom: 1px solid var(--line-hairline);
@@ -189,6 +276,10 @@
 
         .day-nav::-webkit-scrollbar {
             display: none;
+        }
+
+        :root[data-theme="dark"] .day-nav {
+            background: rgba(9, 13, 22, 0.92);
         }
 
         .day-btn {
@@ -209,53 +300,8 @@
             color: var(--accent-blue);
         }
 
-
-        .map-pref-chip {
-            flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            padding: 5px 10px;
-            min-height: 30px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            background: rgba(255, 255, 255, 0.15);
-            color: #FFFFFF;
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            transition: all 0.18s ease;
-            white-space: nowrap;
-        }
-        .map-pref-chip:hover,
-        .map-pref-chip:active {
-            background: rgba(255, 255, 255, 0.24);
-            transform: translateY(-1px);
-        }
-        .map-pref-chip.is-apple {
-            background: rgba(255, 255, 255, 0.92);
-            color: #0F172A;
-            border-color: rgba(255, 255, 255, 0.92);
-        }
-        :root[data-theme="dark"] .map-pref-chip {
-            background: rgba(255, 255, 255, 0.14);
-            color: #F8FAFC;
-            border-color: rgba(148, 163, 184, 0.32);
-        }
-        :root[data-theme="dark"] .map-pref-chip.is-apple {
-            background: #E2E8F0;
-            color: #0F172A;
-            border-color: #E2E8F0;
-        }
-        @media (max-width: 600px) {
-            .map-pref-chip {
-                padding: 5px 9px;
-                min-height: 28px;
-                font-size: 0.72rem;
-            }
+        :root[data-theme="dark"] .day-btn {
+            color: var(--ink-secondary);
         }
 
         .day-btn.active {
@@ -266,22 +312,24 @@
             transform: translateY(-1px);
         }
 
+        :root[data-theme="dark"] .day-btn.active {
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+        }
+
+        /* ================= 主內容容器與分頁切換 ================= */
         .container-custom {
             padding: 16px 15px;
             max-width: 620px;
             margin: 0 auto;
         }
 
-        .main-tab-content {
+        .main-tab-content,
+        .day-section {
             display: none;
         }
 
         .main-tab-content.active {
             display: block;
-        }
-
-        .day-section {
-            display: none;
         }
 
         .day-section.active {
@@ -300,7 +348,7 @@
             }
         }
 
-        /* 每日標題橫幅 */
+        /* ================= 每日標題橫幅與天氣標籤 ================= */
         .day-title-box {
             background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
             color: #FFFFFF;
@@ -312,6 +360,11 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+        }
+
+        :root[data-theme="dark"] .day-title-box {
+            background: linear-gradient(135deg, #131C31 0%, #1B2844 100%);
+            border-color: rgba(148, 163, 184, 0.16);
         }
 
         .day-title-header {
@@ -334,6 +387,14 @@
             color: rgba(255, 255, 255, 0.88);
             margin: 0;
             line-height: 1.45;
+        }
+
+        .weather-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            flex-shrink: 0;
         }
 
         .weather-badge-row {
@@ -374,14 +435,6 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .weather-box {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 4px;
-            flex-shrink: 0;
-        }
-
         .weather-note {
             font-size: 0.72rem;
             color: rgba(255, 255, 255, 0.78);
@@ -389,17 +442,17 @@
             white-space: nowrap;
         }
 
-        /* 時間軸與行程卡片 */
+        /* ================= 時間軸與行程卡片 ================= */
         .timeline {
             position: relative;
-            padding-left: 22px;
+            padding-left: 24px;
             border-left: 2px solid rgba(37, 99, 235, 0.18);
-            margin-left: 9px;
+            margin-left: 10px;
         }
 
         .timeline-item {
             position: relative;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
 
         .timeline-badge {
@@ -417,7 +470,7 @@
         .card-custom {
             background-color: var(--surface-card);
             border-radius: var(--radius-xl);
-            padding: 18px 17px;
+            padding: 20px 18px;
             box-shadow: var(--shadow-card);
             border: 1px solid var(--line-hairline);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -442,23 +495,55 @@
             letter-spacing: 0.2px;
         }
 
+        :root[data-theme="dark"] .time-tag {
+            background-color: rgba(59, 130, 246, 0.18);
+            color: #93C5FD;
+        }
+
         .card-title {
             font-size: 1.06rem;
             font-weight: 700;
             color: var(--ink-primary);
-            margin-bottom: 8px;
-            line-height: 1.42;
+            margin-bottom: 10px;
+            line-height: 1.48;
             letter-spacing: -0.01em;
         }
 
         .card-desc {
-            font-size: 0.91rem;
+            font-size: 0.94rem;
             color: var(--ink-secondary);
-            margin-bottom: 12px;
-            line-height: 1.64;
+            margin-bottom: 14px;
+            line-height: 1.76;
         }
 
-        /* 預約編號膠囊 */
+        .card-desc-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .desc-line {
+            line-height: 1.74;
+        }
+
+        .desc-pill-label {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-blue-deep);
+            background-color: var(--surface-tint);
+            padding: 1px 8px;
+            border-radius: 6px;
+            margin-right: 6px;
+            vertical-align: baseline;
+        }
+
+        :root[data-theme="dark"] .desc-pill-label {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #93C5FD;
+        }
+
+        /* ================= 預約編號與車站徽章 ================= */
         .booking-pill {
             display: inline-flex;
             align-items: center;
@@ -491,7 +576,17 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* 車站／地標徽章 */
+        :root[data-theme="dark"] .booking-pill {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(79, 70, 229, 0.18));
+            border-color: rgba(129, 140, 248, 0.36);
+            color: #E0E7FF;
+        }
+
+        :root[data-theme="dark"] .booking-pill code {
+            background: rgba(15, 23, 42, 0.72);
+            color: #F8FAFC;
+        }
+
         .mrt-badge {
             display: inline-flex;
             align-items: center;
@@ -500,10 +595,11 @@
             color: #FFFFFF !important;
             font-size: 0.82rem;
             font-weight: 600;
+            line-height: 1.38;
             padding: 2px 9px;
             border-radius: 999px;
             text-decoration: none !important;
-            margin: 2px 2px;
+            margin: 2px 3px;
             box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22);
             transition: transform 0.15s ease, background-color 0.15s ease;
             vertical-align: middle;
@@ -520,18 +616,33 @@
             font-size: 0.74rem;
         }
 
-        /* 交通接駁區塊與提示區塊 */
+        /* ================= 交通接駁與重點提醒區塊 ================= */
         .transit-time-block {
-            background-color: #FFFFFF;
+            background-color: var(--surface-card);
             border: 1px solid var(--line-hairline);
             border-left: 4px solid #0284C7;
             border-radius: var(--radius-lg);
-            padding: 14px 15px;
-            margin: 14px 0 16px 0;
+            padding: 16px 17px;
+            margin: 16px 0 18px 0;
             font-size: 0.88rem;
             color: var(--ink-secondary);
-            line-height: 1.6;
+            line-height: 1.74;
             box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.05);
+        }
+
+        .transit-note-line {
+            margin-top: 6px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background-color: var(--surface-elevated);
+            border: 1px solid var(--line-hairline);
+            font-size: 0.86rem;
+            line-height: 1.65;
+        }
+
+        :root[data-theme="dark"] .transit-note-line {
+            background-color: #0F172A;
+            border-color: var(--line-soft);
         }
 
         .alert-block {
@@ -547,6 +658,14 @@
             box-shadow: 0 3px 10px -4px rgba(217, 119, 6, 0.22);
         }
 
+        :root[data-theme="dark"] .alert-block {
+            background-color: rgba(245, 158, 11, 0.15);
+            border-color: rgba(251, 191, 36, 0.45);
+            border-left-color: #FBBF24;
+            color: #FEF3C7;
+            box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+        }
+
         .alert-block-title {
             font-weight: 800;
             margin-bottom: 6px;
@@ -556,6 +675,10 @@
             color: #92400E;
             font-size: 0.88rem;
             letter-spacing: 0.2px;
+        }
+
+        :root[data-theme="dark"] .alert-block-title {
+            color: #FDE047;
         }
 
         .alert-list {
@@ -581,6 +704,10 @@
             color: #D97706;
         }
 
+        :root[data-theme="dark"] .alert-list li::before {
+            color: #FBBF24;
+        }
+
         .kw-hi {
             display: inline-block;
             background-color: #FEF08A;
@@ -590,6 +717,12 @@
             border-radius: 5px;
             border: 1px solid rgba(217, 119, 6, 0.35);
             font-variant-numeric: tabular-nums;
+        }
+
+        :root[data-theme="dark"] .kw-hi {
+            background-color: rgba(250, 204, 21, 0.24);
+            color: #FEF08A;
+            border-color: rgba(250, 204, 21, 0.45);
         }
 
         .alert-address-box {
@@ -603,7 +736,13 @@
             font-size: 0.9rem;
         }
 
-        /* 卡片底部操作列 */
+        :root[data-theme="dark"] .alert-address-box {
+            background-color: #0F172A;
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #F8FAFC;
+        }
+
+        /* ================= 卡片操作按鈕 ================= */
         .card-actions {
             display: flex;
             gap: 10px;
@@ -634,14 +773,14 @@
             transform: translateY(-1px);
         }
 
-        /* 底部導覽列 */
+        /* ================= 底部導覽列 ================= */
         .bottom-bar {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
             min-height: 68px;
-            background-color: rgba(255, 255, 255, 0.92);
+            background-color: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border-top: 1px solid var(--line-hairline);
@@ -650,54 +789,72 @@
             justify-content: space-around;
             align-items: center;
             z-index: 1000;
-            padding-bottom: env(safe-area-inset-bottom);
+            padding: 0 6px env(safe-area-inset-bottom) 6px;
         }
 
-        .bar-item {
+        :root[data-theme="dark"] .bottom-bar {
+            background-color: rgba(13, 19, 34, 0.94);
+            box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
+        }
+
+        .bottom-bar .bar-item {
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             color: var(--ink-muted);
+            background-color: transparent;
             font-size: 0.82rem;
             font-weight: 500;
             line-height: 1.25;
             text-decoration: none;
-            background: none;
             border: none;
             cursor: pointer;
-            width: 25%;
+            flex: 1 1 0;
+            min-width: 0;
             min-height: 62px;
             padding: 7px 4px;
-            justify-content: center;
             white-space: nowrap;
-            transition: color 0.15s ease, transform 0.15s ease;
+            transition: color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
             border-radius: 14px;
         }
 
-        .bar-item.active {
+        .bottom-bar .bar-item i {
+            font-size: 1.12rem;
+            margin-bottom: 3px;
+        }
+
+        .bottom-bar .bar-item.active {
             color: var(--accent-blue);
             font-weight: 700;
             background-color: rgba(37, 99, 235, 0.08);
         }
 
-        .bar-item i {
-            font-size: 1.12rem;
-            margin-bottom: 3px;
+        :root[data-theme="dark"] .bottom-bar .bar-item.active {
+            color: #93C5FD;
+            background-color: rgba(59, 130, 246, 0.16);
         }
 
-        .bar-item.reset-danger {
-            color: #B91C1C;
-            background-color: #FEF2F2;
-            border: 1px solid #FECACA;
+        .bottom-bar .bar-item.hotel-action {
+            color: var(--accent-blue-deep);
             font-weight: 600;
         }
 
-        .bar-item.reset-danger:hover {
-            background-color: #FEE2E2;
-            color: #991B1B;
+        .bottom-bar .bar-item.hotel-action:hover {
+            background-color: var(--surface-tint);
+            color: var(--accent-blue);
         }
 
-        /* 重點提示頁卡片 */
+        :root[data-theme="dark"] .bottom-bar .bar-item.hotel-action {
+            color: #93C5FD;
+        }
+
+        :root[data-theme="dark"] .bottom-bar .bar-item.hotel-action:hover {
+            background-color: rgba(59, 130, 246, 0.16);
+            color: #BFDBFE;
+        }
+
+        /* ================= 重點提示頁卡片與按鈕 ================= */
         .tip-card {
             background: var(--surface-card);
             border-radius: var(--radius-xl);
@@ -709,21 +866,10 @@
             font-size: 0.9rem;
         }
 
-        .tip-card.flight {
-            border-left-color: #2563EB;
-        }
-
-        .tip-card.emergency {
-            border-left-color: #DC2626;
-        }
-
-        .tip-card.booking {
-            border-left-color: #7C3AED;
-        }
-
-        .tip-card.gear {
-            border-left-color: #0D9488;
-        }
+        .tip-card.flight { border-left-color: #2563EB; }
+        .tip-card.emergency { border-left-color: #DC2626; }
+        .tip-card.booking { border-left-color: #7C3AED; }
+        .tip-card.gear { border-left-color: #0D9488; }
 
         .tip-card-title {
             font-size: 1.03rem;
@@ -751,6 +897,12 @@
         .ticket-row:hover {
             background: #F1F5F9;
             border-color: #CBD5E1;
+        }
+
+        :root[data-theme="dark"] .ticket-row {
+            background-color: var(--surface-elevated) !important;
+            color: var(--ink-secondary) !important;
+            border-color: var(--line-hairline) !important;
         }
 
         .emergency-btn-grid {
@@ -787,6 +939,23 @@
             grid-column: span 2;
         }
 
+        :root[data-theme="dark"] .emergency-btn {
+            background-color: rgba(185, 28, 28, 0.2);
+            border-color: rgba(248, 113, 113, 0.38);
+            color: #FECACA;
+        }
+
+        :root[data-theme="dark"] .emergency-btn:hover {
+            background-color: rgba(185, 28, 28, 0.32);
+            color: #FFFFFF;
+        }
+
+        /* Bootstrap 文字輔助類主題適配 */
+        .text-muted { color: var(--ink-muted) !important; }
+        .text-secondary { color: var(--ink-secondary) !important; }
+        :root[data-theme="dark"] .text-dark { color: var(--ink-secondary) !important; }
+
+        /* ================= 浮動工具（回到頂部 / Toast） ================= */
         #backToTopBtn {
             position: fixed;
             bottom: 84px;
@@ -831,6 +1000,7 @@
             white-space: nowrap;
         }
 
+        /* ================= 手機版響應式微調 ================= */
         @media (max-width: 600px) {
             body {
                 font-size: 15px;
@@ -844,376 +1014,45 @@
             header h1 {
                 font-size: 1.0rem;
             }
-            header p {
+            .map-pref-chip {
+                padding: 5px 10px;
+                min-height: 30px;
                 font-size: 0.72rem;
-                line-height: 1.25;
-                display: block;
+            }
+            .theme-toggle-chip {
+                width: 30px;
+                height: 30px;
+                font-size: 0.82rem;
             }
             .day-nav {
-                top: 78px;
+                top: 52px;
                 padding: 10px 13px;
                 gap: 7px;
             }
             .container-custom {
                 padding: 14px 13px;
             }
-            .tip-card,
-            .card-custom {
-                padding: 16px 15px;
-                margin-bottom: 14px;
-                border-radius: 18px;
-            }
-            .bar-item {
-                font-size: 0.82rem;
-                padding: 6px 2px;
-            }
-            .bar-item i {
-                font-size: 1.04rem;
-            }
-        }
-        
-        :root:not([data-theme="dark"]) .card-custom,
-        :root:not([data-theme="dark"]) .tip-card {
-            background-color: #FCFDFF;
-        }
-        :root:not([data-theme="dark"]) .text-muted {
-            color: #475569 !important;
-        }
-        :root:not([data-theme="dark"]) .text-secondary {
-            color: #334155 !important;
-        }
-        :root:not([data-theme="dark"]) .card-desc {
-            color: #1E293B;
-        }
-
-        /* 深夜模式 (Dark Mode) 主題變數與手機友善適配 */
-        :root[data-theme="dark"] {
-            --surface-canvas: #090D16;
-            --surface-card: #111827;
-            --surface-elevated: #172033;
-            --surface-tint: rgba(59, 130, 246, 0.16);
-            --ink-primary: #F8FAFC;
-            --ink-secondary: #CBD5E1;
-            --ink-muted: #94A3B8;
-            --accent-blue: #3B82F6;
-            --accent-blue-deep: #93C5FD;
-            --accent-blue-soft: rgba(59, 130, 246, 0.22);
-            --accent-amber: #F59E0B;
-            --accent-amber-bg: rgba(245, 158, 11, 0.14);
-            --accent-amber-border: rgba(251, 191, 36, 0.36);
-            --accent-amber-ink: #FDE68A;
-            --accent-teal: #2DD4BF;
-            --accent-violet: #A78BFA;
-            --accent-rose: #F87171;
-            --line-hairline: rgba(148, 163, 184, 0.16);
-            --line-soft: #263349;
-            --shadow-card: 0 10px 26px -8px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.4);
-            --shadow-float: 0 12px 28px -6px rgba(37, 99, 235, 0.45);
-        }
-
-        :root[data-theme="dark"] body {
-            background-color: var(--surface-canvas);
-            background-image:
-                radial-gradient(at 12% 0%, rgba(59, 130, 246, 0.14) 0px, transparent 48%),
-                radial-gradient(at 92% 8%, rgba(14, 165, 233, 0.1) 0px, transparent 44%);
-            color: var(--ink-secondary);
-        }
-
-        :root[data-theme="dark"] header {
-            background: linear-gradient(135deg, #050811 0%, #0F1E46 58%, #1D4ED8 100%);
-            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.65);
-        }
-
-        .theme-toggle-chip {
-            flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            margin-top: 0;
-            padding: 5px 10px;
-            min-height: 30px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            background: rgba(255, 255, 255, 0.15);
-            color: #FFFFFF;
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            transition: all 0.18s ease;
-            white-space: nowrap;
-        }
-
-        .theme-toggle-chip:hover,
-        .theme-toggle-chip:active {
-            background: rgba(255, 255, 255, 0.24);
-            transform: translateY(-1px);
-        }
-
-        :root[data-theme="dark"] .day-nav {
-            background: rgba(9, 13, 22, 0.92);
-            border-bottom: 1px solid var(--line-hairline);
-        }
-
-        :root[data-theme="dark"] .day-btn {
-            background-color: var(--surface-card);
-            color: var(--ink-secondary);
-            border-color: var(--line-hairline);
-        }
-
-        :root[data-theme="dark"] .day-btn.active {
-            background: linear-gradient(135deg, #3B82F6, #2563EB);
-            color: #FFFFFF;
-            border-color: transparent;
-        }
-
-        :root[data-theme="dark"] .day-title-box {
-            background: linear-gradient(135deg, #131C31 0%, #1B2844 100%);
-            border: 1px solid rgba(148, 163, 184, 0.16);
-        }
-
-        :root[data-theme="dark"] .card-custom,
-        :root[data-theme="dark"] .transit-time-block,
-        :root[data-theme="dark"] .tip-card {
-            background-color: var(--surface-card);
-            border-color: var(--line-hairline);
-            color: var(--ink-secondary);
-        }
-
-        :root[data-theme="dark"] .time-tag {
-            background-color: rgba(59, 130, 246, 0.18);
-            color: #93C5FD;
-        }
-
-        :root[data-theme="dark"] .card-title,
-        :root[data-theme="dark"] .tip-card-title {
-            color: var(--ink-primary);
-        }
-
-        :root[data-theme="dark"] .booking-pill {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(79, 70, 229, 0.18));
-            border-color: rgba(129, 140, 248, 0.36);
-            color: #E0E7FF;
-        }
-
-        :root[data-theme="dark"] .booking-pill code {
-            background: rgba(15, 23, 42, 0.72);
-            color: #F8FAFC;
-        }
-
-        :root[data-theme="dark"] .alert-block {
-            background-color: rgba(245, 158, 11, 0.15);
-            border-color: rgba(251, 191, 36, 0.45);
-            border-left: 5px solid #FBBF24;
-            color: #FEF3C7;
-            box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
-        }
-
-        :root[data-theme="dark"] .alert-block-title {
-            color: #FDE047;
-        }
-
-        :root[data-theme="dark"] .alert-list li::before {
-            color: #FBBF24;
-        }
-
-        :root[data-theme="dark"] .kw-hi {
-            background-color: rgba(250, 204, 21, 0.24);
-            color: #FEF08A;
-            border-color: rgba(250, 204, 21, 0.45);
-        }
-
-        :root[data-theme="dark"] .alert-address-box {
-            background-color: #0F172A;
-            border-color: rgba(251, 191, 36, 0.45);
-            color: #F8FAFC;
-        }
-
-        :root[data-theme="dark"] .bottom-bar {
-            background-color: rgba(13, 19, 34, 0.94);
-            border-top: 1px solid var(--line-hairline);
-            box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
-        }
-
-        :root[data-theme="dark"] .bar-item {
-            color: var(--ink-muted);
-        }
-
-        :root[data-theme="dark"] .bar-item.active {
-            color: #93C5FD;
-            background-color: rgba(59, 130, 246, 0.16);
-        }
-
-        :root[data-theme="dark"] .bar-item.reset-danger {
-            color: #FCA5A5;
-            background-color: rgba(185, 28, 28, 0.2);
-            border-color: rgba(248, 113, 113, 0.35);
-        }
-
-        :root[data-theme="dark"] .ticket-row {
-            background-color: var(--surface-elevated) !important;
-            color: var(--ink-secondary) !important;
-            border-color: var(--line-hairline) !important;
-        }
-
-        :root[data-theme="dark"] .emergency-btn {
-            background-color: rgba(185, 28, 28, 0.2);
-            border-color: rgba(248, 113, 113, 0.38);
-            color: #FECACA;
-        }
-
-        :root[data-theme="dark"] .emergency-btn:hover {
-            background-color: rgba(185, 28, 28, 0.32);
-            color: #FFFFFF;
-        }
-
-        :root[data-theme="dark"] .text-dark,
-        :root[data-theme="dark"] .text-muted,
-        :root[data-theme="dark"] .text-secondary {
-            color: var(--ink-secondary) !important;
-        }
-
-        @media (max-width: 600px) {
-            .theme-toggle-chip {
-                padding: 5px 9px;
-                min-height: 28px;
-                font-size: 0.72rem;
-            }
-        }
-
-        /* 行程文字排版與呼吸感優化 */
-        .timeline {
-            padding-left: 24px;
-            margin-left: 10px;
-        }
-        .timeline-item {
-            margin-bottom: 20px;
-        }
-        .card-custom {
-            padding: 20px 18px;
-        }
-        .card-title {
-            margin-bottom: 10px;
-            line-height: 1.48;
-        }
-        .card-desc {
-            font-size: 0.94rem;
-            line-height: 1.76;
-            margin-bottom: 14px;
-        }
-        .card-desc-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-        .desc-line {
-            line-height: 1.74;
-        }
-        .desc-pill-label {
-            display: inline-block;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--accent-blue-deep);
-            background-color: var(--surface-tint);
-            padding: 1px 8px;
-            border-radius: 6px;
-            margin-right: 6px;
-            vertical-align: baseline;
-        }
-        :root[data-theme="dark"] .desc-pill-label {
-            background-color: rgba(59, 130, 246, 0.2);
-            color: #93C5FD;
-        }
-        .mrt-badge {
-            line-height: 1.38;
-            margin: 2px 3px;
-            padding: 2px 9px;
-        }
-        .transit-time-block {
-            padding: 16px 17px;
-            margin: 16px 0 18px 0;
-            line-height: 1.74;
-        }
-        .transit-note-line {
-            margin-top: 6px;
-            padding: 7px 10px;
-            border-radius: 10px;
-            background-color: var(--surface-elevated);
-            border: 1px solid var(--line-hairline);
-            font-size: 0.86rem;
-            line-height: 1.65;
-        }
-        :root[data-theme="dark"] .transit-note-line {
-            background-color: #0F172A;
-            border-color: var(--line-soft);
-        }
-        @media (max-width: 600px) {
             .card-custom,
             .tip-card {
-                padding: 18px 16px !important;
-                margin-bottom: 16px !important;
+                padding: 18px 16px;
+                margin-bottom: 16px;
+                border-radius: 18px;
             }
             .card-desc {
                 font-size: 0.93rem;
                 line-height: 1.76;
             }
             .transit-time-block {
-                padding: 15px 15px;
+                padding: 15px;
                 line-height: 1.75;
             }
-        }
-
-        /* 底部導覽列色彩一致性修正 */
-        .bottom-bar {
-            background-color: rgba(255, 255, 255, 0.94);
-            border-top: 1px solid var(--line-hairline);
-            box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
-        }
-        .bottom-bar .bar-item {
-            color: var(--ink-muted);
-            background-color: transparent;
-        }
-        .bottom-bar .bar-item.active {
-            color: var(--accent-blue);
-            font-weight: 700;
-            background-color: rgba(37, 99, 235, 0.08);
-        }
-        .bottom-bar .bar-item.reset-danger {
-            color: #B91C1C;
-            background-color: #FEF2F2;
-            border: 1px solid #FECACA;
-            font-weight: 600;
-        }
-        .bottom-bar .bar-item.reset-danger:hover {
-            background-color: #FEE2E2;
-            color: #991B1B;
-        }
-        :root[data-theme="dark"] .bottom-bar {
-            background-color: rgba(13, 19, 34, 0.94);
-            border-top: 1px solid var(--line-hairline);
-            box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
-        }
-        :root[data-theme="dark"] .bottom-bar .bar-item {
-            color: var(--ink-muted);
-            background-color: transparent;
-        }
-        :root[data-theme="dark"] .bottom-bar .bar-item.active {
-            color: #93C5FD;
-            font-weight: 700;
-            background-color: rgba(59, 130, 246, 0.16);
-        }
-        :root[data-theme="dark"] .bottom-bar .bar-item.reset-danger {
-            color: #FCA5A5;
-            background-color: rgba(185, 28, 28, 0.2);
-            border-color: rgba(248, 113, 113, 0.35);
-            font-weight: 600;
-        }
-        :root[data-theme="dark"] .bottom-bar .bar-item.reset-danger:hover {
-            background-color: rgba(185, 28, 28, 0.3);
-            color: #FEE2E2;
+            .bottom-bar .bar-item {
+                padding: 6px 2px;
+                font-size: 0.78rem;
+            }
+            .bottom-bar .bar-item i {
+                font-size: 1.04rem;
+            }
         }
     </style>
 </head>
@@ -1227,17 +1066,12 @@
                 <h1>東京6日遊</h1>
             </div>
             <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                <button type="button" id="hotelHomeBtn" class="map-pref-chip" onclick="navigateToDayHotel()" title="導航回當晚入住酒店">
-                    <i class="fas fa-bed" id="hotelHomeIcon"></i>
-                    <span id="hotelHomeLabel">酒店</span>
+                <button type="button" id="mapPrefBtn" class="map-pref-chip" onclick="toggleMapProvider()" title="切換預設導航地圖（Google / Apple）" aria-label="切換預設導航地圖">
+                    <i class="fab fa-google" id="mapPrefIcon"></i>
+                    <span id="mapPrefLabel" class="map-pref-brand">MAP</span>
                 </button>
-                <button type="button" id="mapPrefBtn" class="map-pref-chip" onclick="toggleMapProvider()" title="切換預設導航地圖（Android 自動使用 Google 地圖）">
-                    <i class="fas fa-map-marked-alt" id="mapPrefIcon"></i>
-                    <span id="mapPrefLabel">地圖：Google</span>
-                </button>
-                <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" onclick="toggleDarkMode()">
+                <button type="button" id="themeToggleBtn" class="theme-toggle-chip" aria-pressed="false" aria-label="切換深夜模式" title="切換深夜模式" onclick="toggleDarkMode()">
                     <i class="fas fa-moon" id="themeToggleIcon"></i>
-                    <span id="themeToggleLabel">深夜模式</span>
                 </button>
             </div>
         </div>
@@ -1246,14 +1080,14 @@
     <!-- 主行程頁面 Tab 區塊 -->
     <div id="tab-itinerary" class="main-tab-content active">
         <div class="day-nav" id="dayNav"></div>
-        
+
         <div class="container-custom" id="itineraryContainer"></div>
     </div>
 
     <!-- 重點提示 Tab 區塊 (美化版) -->
     <div id="tab-preparation" class="main-tab-content p-3 bootstrap-zone">
         <div class="container-custom">
-            
+
             <!-- 卡片 1：航班與住宿 -->
             <div class="tip-card flight">
                 <div class="tip-card-title text-primary"><i class="fas fa-plane-departure"></i> 航班與住宿資訊</div>
@@ -1268,7 +1102,7 @@
             <div class="tip-card booking">
                 <div class="tip-card-title text-purple" style="color: #7C3AED;"><i class="fas fa-ticket-alt"></i> 預訂編號快速檢索</div>
                 <p class="small text-muted mb-2">點擊右側按鈕可一鍵複製編號：</p>
-                
+
                 <div class="ticket-row">
                     <div>
                         <div class="fw-bold text-dark small">🚌 富士急高速巴士 (4/12)</div>
@@ -1332,7 +1166,7 @@
                         <div class="fw-bold text-dark small">1. 便利店</div>
                         <div class="text-muted" style="font-size: 0.75rem;">Eisei Stay 周邊便利店</div>
                     </div>
-                    <a data-map-query="EISEI STAY Ikebukuro Nishi 便利店 東京都豊島区池袋2-12-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/qJeveztJ2JZmehmh7" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="EISEI STAY Ikebukuro Nishi 便利店 東京都豊島区池袋2-12-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/qJeveztJ2JZmehmh7" target="_blank" rel="noopener noreferrer" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
 
                 <div class="ticket-row">
@@ -1340,7 +1174,7 @@
                         <div class="fw-bold text-dark small">2. Donki</div>
                         <div class="text-muted" style="font-size: 0.75rem;">唐吉訶德周邊據點</div>
                     </div>
-                    <a data-map-query="ドン・キホーテ 池袋西口 東京都豊島区" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/jiJK8z3y32oPXjAs6" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="ドン・キホーテ 池袋西口 東京都豊島区" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/jiJK8z3y32oPXjAs6" target="_blank" rel="noopener noreferrer" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
 
                 <div class="ticket-row">
@@ -1348,7 +1182,7 @@
                         <div class="fw-bold text-dark small">3. 超市</div>
                         <div class="text-muted" style="font-size: 0.75rem;">Eisei Stay 周邊超市</div>
                     </div>
-                    <a data-map-query="EISEI STAY Ikebukuro Nishi 超市 東京都豊島区池袋2-12-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/2aWTzHVvPYoqKzhP8" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="EISEI STAY Ikebukuro Nishi 超市 東京都豊島区池袋2-12-10" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/2aWTzHVvPYoqKzhP8" target="_blank" rel="noopener noreferrer" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
 
                 <div class="ticket-row mb-0">
@@ -1356,7 +1190,7 @@
                         <div class="fw-bold text-dark small">4. 吸煙區</div>
                         <div class="text-muted" style="font-size: 0.75rem;">周邊吸煙區位置</div>
                     </div>
-                    <a data-map-query="池袋西口 喫煙所 東京都豊島区" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/sSw9yvqzUwtfiwmw7" target="_blank" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
+                    <a data-map-query="池袋西口 喫煙所 東京都豊島区" onclick="return handleMapLinkClick(event, this);" href="https://maps.app.goo.gl/sSw9yvqzUwtfiwmw7" target="_blank" rel="noopener noreferrer" class="btn-map" style="flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem;"><i class="fas fa-map-marker-alt"></i> 地圖</a>
                 </div>
             </div>
 
@@ -1376,27 +1210,27 @@
     </div>
 
     <!-- 浮動回到最上方按鈕 -->
-    <button id="backToTopBtn" onclick="scrollToTop()" title="回到最上方">
+    <button id="backToTopBtn" onclick="scrollToTop()" title="回到最上方" aria-label="回到最上方">
         <i class="fas fa-chevron-up"></i>
     </button>
 
     <!-- 底部 Tab 導覽列 -->
     <div class="bottom-bar">
-        <button id="navBtn-itinerary" class="bar-item active" onclick="switchMainTab('itinerary')">
+        <button type="button" id="navBtn-itinerary" class="bar-item active" onclick="switchMainTab('itinerary')">
             <i class="fas fa-calendar-alt"></i>
             <span>每日行程</span>
         </button>
-        <button id="navBtn-accounting" class="bar-item" onclick="switchMainTab('accounting')">
+        <button type="button" id="navBtn-accounting" class="bar-item" onclick="switchMainTab('accounting')">
             <i class="fas fa-wallet"></i>
             <span>開支紀錄</span>
         </button>
-        <button id="navBtn-preparation" class="bar-item" onclick="switchMainTab('preparation')">
+        <button type="button" id="navBtn-preparation" class="bar-item" onclick="switchMainTab('preparation')">
             <i class="fas fa-info-circle"></i>
             <span>重點提示</span>
         </button>
-        <button type="button" class="bar-item reset-danger" onclick="handleResetAction()">
-            <i class="fas fa-exclamation-triangle"></i>
-            <span>重置狀態</span>
+        <button type="button" id="hotelHomeBtn" class="bar-item hotel-action" onclick="navigateToDayHotel()" title="導航回當晚入住酒店" aria-label="導航回當晚入住酒店">
+            <i class="fas fa-bed" id="hotelHomeIcon"></i>
+            <span id="hotelHomeLabel">回飯店</span>
         </button>
     </div>
 
@@ -1419,6 +1253,9 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        /* =========================================================
+           1. 旅程設定與開支頁 (iframe) 跨頁同步
+           ========================================================= */
         const TRIP_CONFIG = {
             tripId: 'tokyo_2056_12',
             tripTitle: '東京6日遊',
@@ -1430,8 +1267,18 @@
             defaultGasWebAppUrl: 'https://script.google.com/macros/s/AKfycbyDdsg1zdJOUc1tp6Cvmmpg0QD5saRE_9FR3x0BDBjlXMHxJZjH8XdnRMFBItVnpJ4bZQ/exec'
         };
 
-        const ACTIVE_TRIP_STORAGE_KEY = 'universal_expense_active_trip_id_v1';
+        const STORAGE_KEYS = {
+            activeTrip: 'universal_expense_active_trip_id_v1',
+            rateJpy100: 'tokyo_rate_jpy100',
+            selectedDay: 'tokyo_selectedDay',
+            weatherCache: 'tokyo_openmeteo_cache',
+            mapProvider: 'tokyo_preferred_map_provider',
+            themeMode: 'tokyo_theme_mode'
+        };
+
         const HOST_DEFAULT_TRIP_ID = TRIP_CONFIG.tripId;
+        let expenseIframeInitialized = false;
+        let copyToastTimer = null;
 
         (function initTripConfigFromEnv() {
             try {
@@ -1439,13 +1286,13 @@
                 const initialTripId = urlTripId || HOST_DEFAULT_TRIP_ID;
                 if (initialTripId) {
                     TRIP_CONFIG.tripId = initialTripId;
-                    localStorage.setItem(ACTIVE_TRIP_STORAGE_KEY, initialTripId);
+                    localStorage.setItem(STORAGE_KEYS.activeTrip, initialTripId);
                 }
             } catch (e) {}
         })();
 
         function getExpenseHandshakePayload({ tripId, title, scriptUrl } = {}) {
-            const rateVal = localStorage.getItem('tokyo_rate_jpy100') || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
+            const rateVal = localStorage.getItem(STORAGE_KEYS.rateJpy100) || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
             const targetTripId = tripId || TRIP_CONFIG.tripId;
             const targetTitle = title || TRIP_CONFIG.tripTitle;
             const targetScriptUrl = scriptUrl || TRIP_CONFIG.defaultGasWebAppUrl;
@@ -1476,17 +1323,16 @@
             const targetTripId = payload.tripId;
 
             try {
-                localStorage.setItem(ACTIVE_TRIP_STORAGE_KEY, targetTripId);
+                localStorage.setItem(STORAGE_KEYS.activeTrip, targetTripId);
             } catch (e) {}
 
             const frame = document.getElementById('expenseIframe');
             if (frame && frame.contentWindow) {
                 try {
                     if (frame.contentWindow.localStorage) {
-                        frame.contentWindow.localStorage.setItem(ACTIVE_TRIP_STORAGE_KEY, targetTripId);
+                        frame.contentWindow.localStorage.setItem(STORAGE_KEYS.activeTrip, targetTripId);
                     }
                 } catch (e) {}
-
                 frame.contentWindow.postMessage(payload, '*');
             }
         }
@@ -1518,12 +1364,90 @@
             });
         }
 
+        function getCurrentPageFileName() {
+            const parts = (window.location.pathname || '').split('/').filter(Boolean);
+            return parts.length ? parts[parts.length - 1] : 'tokyo-demo_3_4.html';
+        }
+
+        function getExpenseFinalUrl() {
+            const rateVal = localStorage.getItem(STORAGE_KEYS.rateJpy100) || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
+            const activeTripId = TRIP_CONFIG.tripId;
+            const params = new URLSearchParams({
+                tripId: activeTripId,
+                trip: activeTripId,
+                title: TRIP_CONFIG.tripTitle,
+                tripTitle: TRIP_CONFIG.tripTitle,
+                periodLabel: TRIP_CONFIG.periodLabel,
+                cur: TRIP_CONFIG.foreignCurrency,
+                baseCur: TRIP_CONFIG.baseCurrency,
+                unit: '100',
+                rate: rateVal,
+                days: String(ITINERARY_DATA.length || 6),
+                start: '2026-12-03',
+                members: 'Kaho,Dicken,Jason',
+                gasUrl: TRIP_CONFIG.defaultGasWebAppUrl,
+                ret: getCurrentPageFileName(),
+                _t: String(Date.now())
+            });
+            return `expense-final.html?${params.toString()}`;
+        }
+
+        function loadExpenseIframeSrc(frame) {
+            const targetUrl = getExpenseFinalUrl();
+            frame.onload = () => notifyExpenseIframeTripChange();
+            frame.src = targetUrl;
+            frame.setAttribute('data-loaded-url', targetUrl);
+            frame.setAttribute('data-loaded-trip-id', TRIP_CONFIG.tripId);
+            expenseIframeInitialized = true;
+        }
+
+        function openExpenseIframe() {
+            const overlay = document.getElementById('expenseIframeOverlay');
+            const frame = document.getElementById('expenseIframe');
+            if (!overlay || !frame) return;
+
+            const currentLoadedTrip = frame.getAttribute('data-loaded-trip-id');
+            if (!expenseIframeInitialized || currentLoadedTrip !== TRIP_CONFIG.tripId) {
+                loadExpenseIframeSrc(frame);
+            } else {
+                notifyExpenseIframeTripChange();
+            }
+
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('expense-iframe-open');
+        }
+
+        function closeExpenseIframe() {
+            const overlay = document.getElementById('expenseIframeOverlay');
+            if (!overlay) return;
+
+            overlay.classList.remove('active');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('expense-iframe-open');
+
+            document.querySelectorAll('.bottom-bar .bar-item').forEach(el => el.classList.remove('active'));
+            const prepTab = document.getElementById('tab-preparation');
+            if (prepTab && prepTab.classList.contains('active')) {
+                document.getElementById('navBtn-preparation')?.classList.add('active');
+            } else {
+                document.getElementById('navBtn-itinerary')?.classList.add('active');
+            }
+        }
+
+        function reloadExpenseIframe() {
+            const frame = document.getElementById('expenseIframe');
+            if (frame) loadExpenseIframeSrc(frame);
+        }
+
+        /* =========================================================
+           2. Open-Meteo 即時天氣預報與快取
+           ========================================================= */
         const WEATHER_LOCATIONS = {
             tokyo: { name: '東京', lat: 35.6895, lon: 139.6917 },
             fujiq: { name: '富士急', lat: 35.4871, lon: 138.7805 }
         };
-        const WEATHER_CACHE_KEY = 'tokyo_openmeteo_cache';
-        const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000; // 30 分鐘快取
+        const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000;
 
         function wmoToIconAndDesc(code) {
             const c = Number(code);
@@ -1532,10 +1456,10 @@
             if (c === 2) return { iconClass: 'fas fa-cloud-sun', color: '#FDE047', shortLabel: '多雲', desc: '局部多雲' };
             if (c === 3) return { iconClass: 'fas fa-cloud', color: '#E2E8F0', shortLabel: '陰', desc: '多雲／陰天' };
             if (c === 45 || c === 48) return { iconClass: 'fas fa-smog', color: '#CBD5E1', shortLabel: '有霧', desc: '有霧' };
-            if (c === 51 || c === 53 || c === 61 || c === 80) {
+            if ([51, 53, 61, 80].includes(c)) {
                 return { iconClass: 'fas fa-cloud-rain', color: '#7DD3FC', shortLabel: '小雨', desc: '小雨／陣雨' };
             }
-            if (c === 55 || c === 56 || c === 57 || c === 63 || c === 65 || c === 66 || c === 67 || c === 81 || c === 82) {
+            if ([55, 56, 57, 63, 65, 66, 67, 81, 82].includes(c)) {
                 return { iconClass: 'fas fa-cloud-showers-heavy', color: '#38BDF8', shortLabel: '降雨', desc: '中到大雨／強陣雨' };
             }
             if ((c >= 71 && c <= 77) || c === 85 || c === 86) {
@@ -1556,10 +1480,9 @@
             dates.forEach((dateStr, idx) => {
                 const tMin = typeof tMins[idx] === 'number' ? tMins[idx] : null;
                 const tMax = typeof tMaxs[idx] === 'number' ? tMaxs[idx] : null;
-                const wCode = codes[idx];
                 if (tMin === null && tMax === null) return;
 
-                const meta = wmoToIconAndDesc(wCode);
+                const meta = wmoToIconAndDesc(codes[idx]);
                 daily[dateStr] = {
                     minTemp: tMin !== null ? tMin : tMax,
                     maxTemp: tMax !== null ? tMax : tMin,
@@ -1589,8 +1512,7 @@
                 const badge = sec.querySelector('.weather-badge');
                 const condEl = document.getElementById(`weather-cond-${secDate}`);
                 const noteEl = sec.querySelector('.weather-note');
-                const locDaily = dailyByLoc[locKey] || {};
-                const info = locDaily[secDate];
+                const info = (dailyByLoc[locKey] || {})[secDate];
 
                 if (badge && info) {
                     badge.innerHTML = `<i class="${info.iconClass}" style="color:${info.iconColor};"></i> ${Math.round(info.minTemp)}°C - ${Math.round(info.maxTemp)}°C`;
@@ -1599,9 +1521,7 @@
                         condEl.title = `${locName}：${info.desc || info.shortLabel}`;
                     }
                     if (info.desc) badge.title = `${locName}（Open-Meteo）：${info.desc}`;
-                    if (noteEl) {
-                        noteEl.textContent = `${locName} · Open-Meteo${statusNoteSuffix || ''}`;
-                    }
+                    if (noteEl) noteEl.textContent = `${locName} · Open-Meteo${statusNoteSuffix || ''}`;
                 } else if (noteEl) {
                     if (condEl) condEl.textContent = '參考';
                     noteEl.textContent = `${locName} · Open-Meteo 尚無該日預報`;
@@ -1611,7 +1531,7 @@
 
         async function fetchRealtimeWeather() {
             try {
-                const cachedRaw = localStorage.getItem(WEATHER_CACHE_KEY);
+                const cachedRaw = localStorage.getItem(STORAGE_KEYS.weatherCache);
                 if (cachedRaw) {
                     const cached = JSON.parse(cachedRaw);
                     if (cached && cached.timestamp && (Date.now() - cached.timestamp < WEATHER_CACHE_TTL_MS) && cached.data) {
@@ -1619,7 +1539,7 @@
                         return;
                     }
                 }
-            } catch (e) { /* 忽略快取解析錯誤 */ }
+            } catch (e) {}
 
             try {
                 const [tokyoDaily, fujiqDaily] = await Promise.all([
@@ -1629,17 +1549,17 @@
                 const dailyByLoc = { tokyo: tokyoDaily, fujiq: fujiqDaily };
 
                 try {
-                    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
+                    localStorage.setItem(STORAGE_KEYS.weatherCache, JSON.stringify({
                         timestamp: Date.now(),
                         data: dailyByLoc
                     }));
-                } catch (e) { /* 忽略儲存空間限制 */ }
+                } catch (e) {}
 
                 applyWeatherToDOM(dailyByLoc, '');
             } catch (err) {
-                console.error("更新 Open-Meteo 天氣失敗:", err);
+                console.error('更新 Open-Meteo 天氣失敗:', err);
                 try {
-                    const cachedRaw = localStorage.getItem(WEATHER_CACHE_KEY);
+                    const cachedRaw = localStorage.getItem(STORAGE_KEYS.weatherCache);
                     if (cachedRaw) {
                         const cached = JSON.parse(cachedRaw);
                         if (cached && cached.data) {
@@ -1653,14 +1573,18 @@
                     const locKey = sec.getAttribute('data-weather-loc') || 'tokyo';
                     const locName = (WEATHER_LOCATIONS[locKey] && WEATHER_LOCATIONS[locKey].name) || '東京';
                     const noteEl = sec.querySelector('.weather-note');
-                    if (noteEl) {
-                        noteEl.textContent = `${locName} · Open-Meteo 連線失敗`;
-                    }
+                    if (noteEl) noteEl.textContent = `${locName} · Open-Meteo 連線失敗`;
                 });
             }
         }
 
-        let copyToastTimer = null;
+        /* =========================================================
+           3. 介面互動、導覽、地圖與深夜模式
+           ========================================================= */
+        function getSavedSelectedDay() {
+            return parseInt(localStorage.getItem(STORAGE_KEYS.selectedDay) || '1', 10) || 1;
+        }
+
         function showCopyToast(htmlContent, durationMs = 2200) {
             const toast = document.getElementById('copyToast');
             if (!toast) return;
@@ -1680,10 +1604,10 @@
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(code);
             } else {
-                const textArea = document.createElement("textarea");
+                const textArea = document.createElement('textarea');
                 textArea.value = code;
-                textArea.style.position = "fixed";
-                textArea.style.left = "-999999px";
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
                 document.body.appendChild(textArea);
                 textArea.focus();
                 textArea.select();
@@ -1691,89 +1615,6 @@
                 textArea.remove();
             }
             showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已複製編號：${code}`, 2000);
-        }
-
-        function getCurrentPageFileName() {
-            const parts = (window.location.pathname || '').split('/').filter(Boolean);
-            return parts.length ? parts[parts.length - 1] : 'tokyo-demo_3_4.html';
-        }
-
-        function getExpenseFinalUrl() {
-            const rateVal = localStorage.getItem('tokyo_rate_jpy100') || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
-            const activeTripId = TRIP_CONFIG.tripId;
-            const params = new URLSearchParams({
-                tripId: activeTripId,
-                trip: activeTripId,
-                title: TRIP_CONFIG.tripTitle,
-                tripTitle: TRIP_CONFIG.tripTitle,
-                periodLabel: TRIP_CONFIG.periodLabel,
-                cur: TRIP_CONFIG.foreignCurrency,
-                baseCur: TRIP_CONFIG.baseCurrency,
-                unit: '100',
-                rate: rateVal,
-                days: String(ITINERARY_DATA.length || 6),
-                start: '2026-12-03',
-                members: 'Kaho,Dicken,Jason',
-                gasUrl: TRIP_CONFIG.defaultGasWebAppUrl,
-                ret: getCurrentPageFileName(),
-                _t: String(Date.now())
-            });
-            return `expense-final.html?${params.toString()}`;
-        }
-
-        let expenseIframeInitialized = false;
-
-        function openExpenseIframe() {
-            const overlay = document.getElementById('expenseIframeOverlay');
-            const frame = document.getElementById('expenseIframe');
-            if (!overlay || !frame) return;
-
-            const targetUrl = getExpenseFinalUrl();
-            const currentLoadedTrip = frame.getAttribute('data-loaded-trip-id');
-            if (!expenseIframeInitialized || currentLoadedTrip !== TRIP_CONFIG.tripId) {
-                frame.onload = () => {
-                    notifyExpenseIframeTripChange();
-                };
-                frame.src = targetUrl;
-                frame.setAttribute('data-loaded-url', targetUrl);
-                frame.setAttribute('data-loaded-trip-id', TRIP_CONFIG.tripId);
-                expenseIframeInitialized = true;
-            } else {
-                notifyExpenseIframeTripChange();
-            }
-
-            overlay.classList.add('active');
-            overlay.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('expense-iframe-open');
-        }
-
-        function closeExpenseIframe() {
-            const overlay = document.getElementById('expenseIframeOverlay');
-            if (!overlay) return;
-
-            overlay.classList.remove('active');
-            overlay.setAttribute('aria-hidden', 'true');
-            document.body.classList.remove('expense-iframe-open');
-
-            document.querySelectorAll('.bottom-bar .bar-item').forEach(el => el.classList.remove('active'));
-            const prepTab = document.getElementById('tab-preparation');
-            if (prepTab && prepTab.classList.contains('active')) {
-                document.getElementById('navBtn-preparation')?.classList.add('active');
-            } else {
-                document.getElementById('navBtn-itinerary')?.classList.add('active');
-            }
-        }
-
-        function reloadExpenseIframe() {
-            const frame = document.getElementById('expenseIframe');
-            if (!frame) return;
-            const targetUrl = getExpenseFinalUrl();
-            frame.onload = () => {
-                notifyExpenseIframeTripChange();
-            };
-            frame.setAttribute('data-loaded-url', targetUrl);
-            frame.setAttribute('data-loaded-trip-id', TRIP_CONFIG.tripId);
-            frame.src = targetUrl;
         }
 
         function switchMainTab(tabName) {
@@ -1784,12 +1625,11 @@
             closeExpenseIframe();
             document.querySelectorAll('.main-tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.bottom-bar .bar-item').forEach(el => el.classList.remove('active'));
-            
+
             if (tabName === 'itinerary') {
                 document.getElementById('tab-itinerary').classList.add('active');
                 document.getElementById('navBtn-itinerary').classList.add('active');
-                const lastDay = localStorage.getItem('tokyo_selectedDay') || 1;
-                switchDay(parseInt(lastDay));
+                switchDay(getSavedSelectedDay());
             } else if (tabName === 'preparation') {
                 document.getElementById('tab-preparation').classList.add('active');
                 document.getElementById('navBtn-preparation').classList.add('active');
@@ -1800,7 +1640,7 @@
         function renderDayNavButtons() {
             const navEl = document.getElementById('dayNav');
             if (!navEl || !Array.isArray(ITINERARY_DATA)) return;
-            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const activeDay = getSavedSelectedDay();
             navEl.innerHTML = ITINERARY_DATA.map(d => {
                 const dNum = parseInt(d.day, 10);
                 const isActive = dNum === activeDay;
@@ -1818,14 +1658,14 @@
                 if (btnDay === targetDayNum) {
                     btn.classList.add('active');
                     btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-                } else { 
-                    btn.classList.remove('active'); 
+                } else {
+                    btn.classList.remove('active');
                 }
             });
             document.querySelectorAll('.day-section').forEach(sec => sec.classList.remove('active'));
             const targetSection = document.getElementById(`daySection-${targetDayNum}`);
             if (targetSection) targetSection.classList.add('active');
-            localStorage.setItem('tokyo_selectedDay', targetDayNum);
+            localStorage.setItem(STORAGE_KEYS.selectedDay, targetDayNum);
             syncHotelHomeButton(targetDayNum);
         }
 
@@ -1837,25 +1677,15 @@
                 .replace(/>/g, '&gt;');
         }
 
-        function handleResetAction() {
-            alert('開支計算器已拆出至 EXPENSE-FINAL（expense-final.html）。如需管理或清空開支，請前往「開支紀錄」分頁。');
-        }
-
         window.addEventListener('scroll', () => {
             const btn = document.getElementById('backToTopBtn');
             if (!btn) return;
-            if (window.scrollY > 250) {
-                btn.classList.add('show');
-            } else {
-                btn.classList.remove('show');
-            }
+            btn.classList.toggle('show', window.scrollY > 250);
         });
 
         function scrollToTop() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-
-        const MAP_PREF_STORAGE_KEY = 'tokyo_preferred_map_provider';
 
         function isAppleMapDevice() {
             const ua = navigator.userAgent || '';
@@ -1867,33 +1697,26 @@
         }
 
         function getEffectiveMapProvider() {
-            const saved = localStorage.getItem(MAP_PREF_STORAGE_KEY) || 'google';
-            if (saved === 'apple' && !isAppleMapDevice()) {
-                return 'google';
-            }
+            const saved = localStorage.getItem(STORAGE_KEYS.mapProvider) || 'google';
+            if (saved === 'apple' && !isAppleMapDevice()) return 'google';
             return saved === 'apple' ? 'apple' : 'google';
         }
 
         function buildProviderMapUrl(query, provider, options = {}) {
             const cleanQ = String(query || '').trim();
             if (!cleanQ) return 'https://maps.google.com/';
-            if (/^https?:\/\//i.test(cleanQ)) {
-                return cleanQ;
-            }
+            if (/^https?:\/\//i.test(cleanQ)) return cleanQ;
             const encoded = encodeURIComponent(cleanQ);
             const useApple = (provider === 'apple' && isAppleMapDevice());
             if (options && options.directions) {
                 const mode = options.travelMode === 'transit' ? 'r' : 'd';
-                if (useApple) {
-                    return `https://maps.apple.com/?daddr=${encoded}&dirflg=${mode}`;
-                }
+                if (useApple) return `https://maps.apple.com/?daddr=${encoded}&dirflg=${mode}`;
                 const gMode = options.travelMode === 'transit' ? 'transit' : 'driving';
                 return `https://www.google.com/maps/dir/?api=1&destination=${encoded}&travelmode=${gMode}`;
             }
-            if (useApple) {
-                return `https://maps.apple.com/?q=${encoded}`;
-            }
-            return `https://maps.google.com/?q=${encoded}`;
+            return useApple
+                ? `https://maps.apple.com/?q=${encoded}`
+                : `https://maps.google.com/?q=${encoded}`;
         }
 
         function refreshAllMapLinks() {
@@ -1906,17 +1729,17 @@
             if (btn && label && icon) {
                 if (!appleSupported) {
                     btn.classList.remove('is-apple');
-                    label.textContent = '地圖：Google';
+                    label.textContent = 'MAP';
                     icon.className = 'fab fa-google';
                     btn.title = '目前裝置非 Apple 裝置，自動使用 Google 地圖';
                 } else if (provider === 'apple') {
                     btn.classList.add('is-apple');
-                    label.textContent = '地圖：Apple';
+                    label.textContent = 'MAP';
                     icon.className = 'fab fa-apple';
                     btn.title = '目前使用 Apple 地圖，點擊切換為 Google 地圖';
                 } else {
                     btn.classList.remove('is-apple');
-                    label.textContent = '地圖：Google';
+                    label.textContent = 'MAP';
                     icon.className = 'fab fa-google';
                     btn.title = '目前使用 Google 地圖，點擊切換為 Apple 地圖';
                 }
@@ -1924,71 +1747,59 @@
 
             document.querySelectorAll('a[data-map-query]').forEach(a => {
                 const q = a.getAttribute('data-map-query') || '';
-                if (q) {
-                    a.href = buildProviderMapUrl(q, provider);
-                }
+                if (q) a.href = buildProviderMapUrl(q, provider);
             });
         }
 
         function handleMapLinkClick(event, anchorEl) {
             if (!anchorEl) return true;
             const q = anchorEl.getAttribute('data-map-query') || '';
-            const provider = getEffectiveMapProvider();
-            const targetUrl = buildProviderMapUrl(q, provider);
-            anchorEl.href = targetUrl;
+            anchorEl.href = buildProviderMapUrl(q, getEffectiveMapProvider());
             return true;
         }
 
         function toggleMapProvider() {
             if (!isAppleMapDevice()) {
-                showCopyToast(`<i class="fas fa-info-circle text-info me-1"></i> 此裝置無 Apple 地圖，維持使用 Google 地圖`, 2000);
-                localStorage.setItem(MAP_PREF_STORAGE_KEY, 'google');
+                showCopyToast('<i class="fas fa-info-circle text-info me-1"></i> 此裝置無 Apple 地圖，維持使用 Google 地圖', 2000);
+                localStorage.setItem(STORAGE_KEYS.mapProvider, 'google');
                 refreshAllMapLinks();
                 return;
             }
 
-            const current = localStorage.getItem(MAP_PREF_STORAGE_KEY) || 'google';
+            const current = localStorage.getItem(STORAGE_KEYS.mapProvider) || 'google';
             const next = current === 'apple' ? 'google' : 'apple';
-            localStorage.setItem(MAP_PREF_STORAGE_KEY, next);
+            localStorage.setItem(STORAGE_KEYS.mapProvider, next);
             refreshAllMapLinks();
 
-            const toast = document.getElementById('copyToast');
-            if (toast) {
-                const nameText = next === 'apple' ? 'Apple 地圖' : 'Google 地圖';
-                const iconClass = next === 'apple' ? 'fab fa-apple' : 'fab fa-google';
-                toast.innerHTML = `<i class="${iconClass} text-warning me-1"></i> 已切換預設導航為「${nameText}」`;
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 1800);
-            }
+            const nameText = next === 'apple' ? 'Apple 地圖' : 'Google 地圖';
+            const iconClass = next === 'apple' ? 'fab fa-apple' : 'fab fa-google';
+            showCopyToast(`<i class="${iconClass} text-warning me-1"></i> 已切換預設導航為「${nameText}」`, 1800);
         }
-
-        const THEME_STORAGE_KEY = 'tokyo_theme_mode';
 
         function applyThemeMode(mode) {
             const isDark = mode === 'dark';
             document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
             const btn = document.getElementById('themeToggleBtn');
             const icon = document.getElementById('themeToggleIcon');
-            const label = document.getElementById('themeToggleLabel');
-            if (btn) btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-            if (icon) {
-                icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            if (btn) {
+                btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                const modeLabel = isDark ? '切換日間模式' : '切換深夜模式';
+                btn.setAttribute('aria-label', modeLabel);
+                btn.setAttribute('title', modeLabel);
             }
-            if (label) {
-                label.textContent = isDark ? '日間模式' : '深夜模式';
-            }
+            if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
         }
 
         function toggleDarkMode() {
             const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
             const next = current === 'dark' ? 'light' : 'dark';
-            localStorage.setItem(THEME_STORAGE_KEY, next);
+            localStorage.setItem(STORAGE_KEYS.themeMode, next);
             applyThemeMode(next);
             showCopyToast(`<i class="fas ${next === 'dark' ? 'fa-moon' : 'fa-sun'} text-warning me-1"></i> 已切換為${next === 'dark' ? '深夜模式' : '日間模式'}`, 1600);
         }
 
         (function initThemeEarly() {
-            const saved = localStorage.getItem(THEME_STORAGE_KEY);
+            const saved = localStorage.getItem(STORAGE_KEYS.themeMode);
             if (saved === 'dark' || saved === 'light') {
                 applyThemeMode(saved);
             } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -2003,13 +1814,14 @@
             const navEl = document.querySelector('.day-nav');
             if (!headerEl || !navEl) return;
             const h = Math.round(headerEl.getBoundingClientRect().height);
-            if (h > 0) {
-                navEl.style.top = `${h}px`;
-            }
+            if (h > 0) navEl.style.top = `${h}px`;
         }
 
         window.addEventListener('resize', syncDayNavTop);
 
+        /* =========================================================
+           4. 行程資料與動態渲染
+           ========================================================= */
         const DEFAULT_HOTEL = {"name": "Eisei Stay Ikebukuro Nishi", "query": "EISEI STAY Ikebukuro Nishi 東京都豊島区池袋2-12-10"};
         const ITINERARY_DATA = [
     {
@@ -2031,7 +1843,6 @@
 <div class="desc-line"><span class="desc-pill-label">抵達流程</span>辦理入境審查、海關申報與領取行李。</div>
 </div>`,
                 alertInnerHtml: `<div class="alert-block-title"><i class="fas fa-exclamation-triangle"></i> 重點提醒</div>
-                                
                                 <ul class="alert-list">
                                     <li><b>入境與交通卡：</b>備妥 <span class="kw-hi">Visit Japan Web</span> QR Code；iPhone 加入 <span class="kw-hi">Suica / PASMO</span>。</li>
                                     <li><b>提前劃位：</b>今日於日暮里順便劃好 <span class="kw-hi">8/12 回程 Skyliner</span>（3 人連座）。</li>
@@ -2115,7 +1926,6 @@
                 bookingCode: `3374409`,
                 descHtml: `挑戰四大過山車與富士山美景打卡。`,
                 alertInnerHtml: `<div class="alert-block-title"><i class="fas fa-snowflake"></i> 重點提醒</div>
-                                
                                 <ul class="alert-list">
                                     <li><b>氣溫與日落：</b>山區風大偏冷，<span class="kw-hi">約 16:30 天黑</span>，白天先拍富士山並做好保暖。</li>
                                     <li><b>回程巴士：</b><span class="kw-hi">17:25</span> 開車，建議 <span class="kw-hi">提前 10–15 分鐘</span> 到站排隊。</li>
@@ -2172,12 +1982,10 @@
                 bookingCode: `376420`,
                 descHtml: `抵達六本木 Angel 63 欣賞表演（<b>請隨身攜帶護照正本</b>）。`,
                 alertInnerHtml: `<div class="alert-block-title"><i class="fas fa-taxi"></i> 重點提醒：必帶護照正本 &amp; 搭車地址</div>
-                                
                                 <ul class="alert-list">
                                     <li><b>入場必備：</b><span class="kw-hi">護照正本</span>（入場查驗）。</li>
                                     <li><b>晚間回程 Taxi 出示司機：</b></li>
                                 </ul>
-                                
                                 <div class="alert-address-box">Eisei Stay Ikebukuro Nishi<br>東京都豊島区池袋2-12-10</div>`,
                 mapQuery: `Angel 63 六本木 東京都港区`,
                 mapLabel: `Angel 63 導航`
@@ -2251,7 +2059,6 @@
                 bookingCode: ``,
                 descHtml: `下午前往澀谷逛街（SHIBUYA SKY、PARCO 等），準備前往展覽。`,
                 alertInnerHtml: `<div class="alert-block-title"><i class="fas fa-bell"></i> 航班 Check-in 提醒</div>
-                                
                                 <ul class="alert-list">
                                     <li><b>HB2327 網上登機：</b><span class="kw-hi">今日 16:05 開放</span>，建議今晚完成選位並<span class="kw-hi">截圖登機證</span>。</li>
                                 </ul>`,
@@ -2297,10 +2104,9 @@
 <div class="desc-line"><span class="desc-pill-label">餐廳地址</span>東京都新宿区新宿 3-17-10 HULIC &amp; New SHINJUKU 11F</div>
 </div>`,
                 alertInnerHtml: `<div class="alert-block-title"><i class="fas fa-subway"></i> 回池袋路線重點</div>
-                                
                                 <ul class="alert-list">
-                                    <li><b>最快（約 5 分）：</b><a data-map-query="Shinjuku-sanchome Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank"><i class="fas fa-subway"></i> 新宿三丁目</a> 搭 <span class="kw-hi">副都心線</span> 直達 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank"><i class="fas fa-subway"></i> 池袋</a>。</li>
-                                    <li><b>備案（約 6 分）：</b>步行至 <a data-map-query="Shinjuku Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank"><i class="fas fa-subway"></i> 新宿</a> 搭 <span class="kw-hi">JR 山手線（內回）</span> 回池袋。</li>
+                                    <li><b>最快（約 5 分）：</b><a data-map-query="Shinjuku-sanchome Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku-sanchome+Station" target="_blank" rel="noopener noreferrer"><i class="fas fa-subway"></i> 新宿三丁目</a> 搭 <span class="kw-hi">副都心線</span> 直達 <a data-map-query="Ikebukuro Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Ikebukuro+Station" target="_blank" rel="noopener noreferrer"><i class="fas fa-subway"></i> 池袋</a>。</li>
+                                    <li><b>備案（約 6 分）：</b>步行至 <a data-map-query="Shinjuku Station" onclick="return handleMapLinkClick(event, this);" class="mrt-badge" href="https://maps.google.com/?q=Shinjuku+Station" target="_blank" rel="noopener noreferrer"><i class="fas fa-subway"></i> 新宿</a> 搭 <span class="kw-hi">JR 山手線（內回）</span> 回池袋。</li>
                                 </ul>`,
                 mapQuery: `うしごろエス 新宿 東京都新宿区新宿3-17-10`,
                 mapLabel: `Ushigoro S. 導航`
@@ -2326,7 +2132,6 @@
 <div class="desc-line"><span class="desc-pill-label">步驟 2</span>於日暮里站依指標前往 <b>京成電鐵轉乘剪票口</b>，改搭全車指定席 <b>京成 Skyliner</b> 直達 <span class="mrt-badge" data-map-query="Narita International Airport"><i class="fas fa-plane"></i> 成田機場</span>（車程約 36–39 分鐘；含步行與轉乘總計約 65–80 分鐘）。</div>
 </div>`,
                 alertInnerHtml: `<div class="alert-block-title"><i class="fas fa-ticket-alt"></i> Skyliner 搭乘重點</div>
-                                
                                 <ul class="alert-list">
                                     <li><b>建議班次（預 13:00 到機場）：</b>搭乘 <span class="kw-hi">11:40–12:05</span> 左右由日暮里發車的 Skyliner（車程約 36–39 分鐘），可於 <span class="kw-hi">13:00 左右</span> 抵達成田機場。</li>
                                     <li><b>全車指定席：</b>確認 <span class="kw-hi">3 人連座</span>，日暮里走 <span class="kw-hi">京成轉乘閘門</span>。</li>
@@ -2371,34 +2176,30 @@
         }
 
         function syncHotelHomeButton(dayNum) {
-            const activeDay = dayNum || parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const activeDay = dayNum || getSavedSelectedDay();
             const hotel = resolveHotelForDay(activeDay);
             const btn = document.getElementById('hotelHomeBtn');
             const label = document.getElementById('hotelHomeLabel');
             if (btn) {
-                btn.title = `導航回酒店：${hotel.name}`;
-                btn.setAttribute('aria-label', `導航回酒店：${hotel.name}`);
+                btn.title = `導航回飯店：${hotel.name}`;
+                btn.setAttribute('aria-label', `導航回飯店：${hotel.name}`);
             }
-            if (label) {
-                label.textContent = '酒店';
-            }
+            if (label) label.textContent = '回飯店';
         }
 
         function navigateToDayHotel() {
-            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
-            const hotel = resolveHotelForDay(activeDay);
-            const provider = getEffectiveMapProvider();
-            const mapUrl = buildProviderMapUrl(hotel.query, provider, {
+            const hotel = resolveHotelForDay(getSavedSelectedDay());
+            const mapUrl = buildProviderMapUrl(hotel.query, getEffectiveMapProvider(), {
                 directions: true,
                 travelMode: 'transit'
             });
-            window.location.href = mapUrl;
+            window.open(mapUrl, '_blank', 'noopener,noreferrer');
         }
 
         function buildMapAnchorHtml(query, label, extraClass = 'btn-map', iconHtml = '<i class="fas fa-map-marker-alt"></i> ') {
             const qAttr = escapeHtmlAttr(query || '');
-            const hrefVal = buildProviderMapUrl(query || '', getEffectiveMapProvider());
-            return `<a data-map-query="${qAttr}" onclick="return handleMapLinkClick(event, this);" href="${escapeHtmlAttr(hrefVal)}" target="_blank" class="${extraClass}">${iconHtml}${label}</a>`;
+            const hrefVal = escapeHtmlAttr(buildProviderMapUrl(query || '', getEffectiveMapProvider()));
+            return `<a data-map-query="${qAttr}" onclick="return handleMapLinkClick(event, this);" href="${hrefVal}" target="_blank" rel="noopener noreferrer" class="${extraClass}">${iconHtml}${label}</a>`;
         }
 
         function hydrateDynamicMapBadges(containerEl) {
@@ -2411,6 +2212,7 @@
                 a.setAttribute('onclick', 'return handleMapLinkClick(event, this);');
                 a.setAttribute('href', buildProviderMapUrl(q, getEffectiveMapProvider()));
                 a.setAttribute('target', '_blank');
+                a.setAttribute('rel', 'noopener noreferrer');
                 a.innerHTML = span.innerHTML;
                 span.replaceWith(a);
             });
@@ -2419,7 +2221,7 @@
         function renderItineraryFromData() {
             const container = document.getElementById('itineraryContainer');
             if (!container) return;
-            const activeDay = parseInt(localStorage.getItem('tokyo_selectedDay') || '1', 10) || 1;
+            const activeDay = getSavedSelectedDay();
             const frag = document.createDocumentFragment();
 
             ITINERARY_DATA.forEach(dayObj => {
@@ -2505,6 +2307,9 @@
             } catch (e) {}
         }
 
+        /* =========================================================
+           5. 全域事件監聽與啟動初始化
+           ========================================================= */
         window.addEventListener('online', () => {
             checkIconFontFallback();
             fetchRealtimeWeather();
@@ -2512,17 +2317,13 @@
 
         window.addEventListener('storage', (e) => {
             if (!e || !e.key) return;
-            if (e.key === THEME_STORAGE_KEY) {
-                if (e.newValue === 'dark' || e.newValue === 'light') {
-                    applyThemeMode(e.newValue);
-                }
-            } else if (e.key === MAP_PREF_STORAGE_KEY) {
+            if (e.key === STORAGE_KEYS.themeMode) {
+                if (e.newValue === 'dark' || e.newValue === 'light') applyThemeMode(e.newValue);
+            } else if (e.key === STORAGE_KEYS.mapProvider) {
                 refreshAllMapLinks();
-            } else if (e.key === 'tokyo_selectedDay') {
+            } else if (e.key === STORAGE_KEYS.selectedDay) {
                 const d = parseInt(e.newValue || '1', 10);
-                if (!Number.isNaN(d)) {
-                    switchDay(d);
-                }
+                if (!Number.isNaN(d)) switchDay(d);
             }
         });
 
@@ -2533,7 +2334,7 @@
             syncHotelHomeButton();
             syncDayNavTop();
             checkIconFontFallback();
-            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.themeMode);
             if (savedTheme === 'dark' || savedTheme === 'light') applyThemeMode(savedTheme);
             fetchRealtimeWeather();
         });
