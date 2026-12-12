@@ -127,7 +127,13 @@
         .overview-segmented { display: inline-grid; grid-template-columns: repeat(3, 1fr); background: #E2E8F0; padding: 3px; border-radius: 999px; border: 1px solid var(--line); gap: 2px; }
         .overview-seg-btn { border: none; background: transparent; color: var(--ink-secondary); font-size: 0.83rem; font-weight: 600; padding: 5px 13px; border-radius: 999px; cursor: pointer; }
         .overview-seg-btn.active { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32); }
-        .overview-member-select { border: 1px solid #93C5FD; background: #FFF; color: var(--accent-deep); font-size: 0.83rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; outline: none; }
+        .overview-member-pill {
+            display: inline-flex; align-items: center; gap: 6px; background: #EFF6FF;
+            border: 1.5px solid #60A5FA; border-radius: 999px; padding: 3px 6px 3px 10px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+        }
+        .overview-member-tag { font-size: 0.74rem; font-weight: 700; color: var(--accent-deep); white-space: nowrap; }
+        .overview-member-select { border: 1px solid #93C5FD; background: #FFF; color: var(--accent-deep); font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; cursor: pointer; outline: none; }
         .category-breakdown-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-soft); text-align: left; }
         .category-breakdown-title { font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
         .category-stacked-bar { height: 8px; border-radius: 999px; overflow: hidden; display: flex; background: rgba(148, 163, 184, 0.2); margin-bottom: 9px; gap: 1px; }
@@ -229,6 +235,7 @@
         .auto-sync-stop-banner { display: none; background: #FFFBEB; border: 1.5px solid #F59E0B; border-left: 5px solid #D97706; border-radius: var(--r-md); padding: 10px 12px; margin: 10px 0; color: #78350F; font-size: 0.82rem; }
         .auto-sync-stop-banner.is-visible { display: flex; align-items: flex-start; gap: 9px; }
         #cloudSyncStatusBadge.is-auto-sync-stopped { background: linear-gradient(135deg, #DC2626, #B91C1C) !important; color: #FFF !important; border: 1px solid #991B1B !important; font-weight: 700; }
+        #cloudSyncStatusBadge.is-sync-held { background: #FEF3C7 !important; color: #92400E !important; border: 1px solid #F59E0B !important; font-weight: 700; }
 
         .data-suite-subcard { background: var(--bg-elevated); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 13px; margin-top: 12px; }
         .local-vault-zone { border-left: 4px solid var(--teal); }
@@ -429,6 +436,25 @@
             border-color: rgba(45, 212, 191, 0.35) !important;
             color: #2DD4BF !important;
         }
+        :root[data-theme="dark"] #cloudSyncStatusBadge.is-sync-held {
+            background: rgba(245, 158, 11, 0.22) !important; color: #FCD34D !important;
+            border: 1px solid rgba(251, 191, 36, 0.55) !important;
+        }
+        :root[data-theme="dark"] #cloudSyncStatusBadge.bg-secondary-subtle {
+            background: rgba(148, 163, 184, 0.2) !important; color: #E2E8F0 !important;
+            border-color: rgba(148, 163, 184, 0.4) !important;
+        }
+        :root[data-theme="dark"] .data-suite-header-sync-btn.is-armed {
+            background: rgba(245, 158, 11, 0.2) !important; border-color: rgba(251, 191, 36, 0.5) !important; color: #FCD34D !important;
+        }
+        :root[data-theme="dark"] .overview-member-pill {
+            background: rgba(59, 130, 246, 0.2) !important; border: 1.5px solid #60A5FA !important;
+            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
+        }
+        :root[data-theme="dark"] .overview-member-tag { color: #93C5FD !important; }
+        :root[data-theme="dark"] .overview-member-select {
+            background-color: #0F172A !important; color: #F8FAFC !important; border-color: #60A5FA !important;
+        }
         :root[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
 
         @media (max-width: 430px) {
@@ -458,6 +484,31 @@
                         <button type="button" class="btn btn-outline-danger text-start p-2.5" style="border-radius: 12px;" onclick="executeCloudPullWithMode('replace')">
                             <div class="fw-bold small"><i class="fas fa-sync-alt me-1"></i> 完整取代（以雲端為準）</div>
                             <div style="font-size: 0.74rem;">以 Google Sheet 現有紀錄完整覆蓋本機帳本（覆蓋前會先自動備份進本機資料）。</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 整批覆蓋上傳確認視窗（與雲端拉取一致化界面） -->
+    <div class="modal fade" id="cloudPushOverwriteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+                <div class="modal-header border-0 pb-1">
+                    <h6 class="modal-title fw-bold"><i class="fas fa-cloud-upload-alt text-danger me-2"></i>確認整批覆蓋上傳</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body pt-2 pb-3">
+                    <p class="small text-muted mb-3" id="cloudPushOverwriteDesc">請確認是否將目前本機開支紀錄完整覆蓋寫入 Google Sheet：</p>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-danger text-start p-2.5" style="border-radius: 12px;" onclick="executeCloudPushOverwrite()">
+                            <div class="fw-bold small"><i class="fas fa-cloud-upload-alt me-1"></i> 完整覆蓋上傳（以本機為準）</div>
+                            <div style="font-size: 0.74rem; opacity: 0.92;">以這台裝置現有紀錄完整覆蓋 Google Sheet 雲端資料，操作前會先留底本機保險箱。</div>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary text-start p-2.5" style="border-radius: 12px;" data-bs-dismiss="modal">
+                            <div class="fw-bold small"><i class="fas fa-times me-1"></i> 取消操作</div>
+                            <div style="font-size: 0.74rem;">保留目前雲端與本機狀態不作覆蓋。</div>
                         </button>
                     </div>
                 </div>
@@ -613,8 +664,9 @@
                             <button type="button" class="overview-seg-btn" data-mode="group" onclick="setOverviewMode('group')">團體</button>
                             <button type="button" class="overview-seg-btn" data-mode="personal" onclick="setOverviewMode('personal')">個人</button>
                         </div>
-                        <div id="overviewMemberWrap" style="display: none;">
-                            <select id="overviewMemberSelect" class="overview-member-select" onchange="setOverviewMember(this.value)"></select>
+                        <div id="overviewMemberWrap" class="overview-member-pill" style="display: none;">
+                            <span class="overview-member-tag"><i class="fas fa-user me-1"></i>檢視成員</span>
+                            <select id="overviewMemberSelect" class="overview-member-select" aria-label="選擇個人檢視成員" onchange="setOverviewMember(this.value)"></select>
                         </div>
                     </div>
                     <div class="text-secondary mb-1" id="overviewTotalLabel" style="font-size: 0.9rem;">總開支折合 (HKD)</div>
@@ -692,7 +744,7 @@
                         </span>
                     </div>
                     <div class="data-suite-summary-strip" onclick="event.stopPropagation();">
-                        <span class="data-suite-summary-item" id="suiteHeaderLastBackup"><i class="far fa-clock" style="color: var(--teal);"></i><span>上次備份：尚未備份</span></span>
+                        <span class="data-suite-summary-item" id="suiteHeaderLastBackup"><i class="far fa-clock" style="color: var(--teal);"></i><span>上次留底：尚未備份</span></span>
                         <span role="button" tabindex="0" id="suiteHeaderQuickSyncBtn" class="data-suite-header-sync-btn" onclick="event.stopPropagation(); onAutoSyncToggleButtonClick();">
                             <i class="fas fa-pause-circle" id="suiteHeaderQuickSyncIcon"></i>
                             <span id="suiteHeaderQuickSyncLabel">停止自動同步</span>
@@ -709,7 +761,7 @@
 
                 <div class="collapsible-zone-body" id="dataSuiteCollapsibleBody">
                     <div class="data-suite-subcard text-start" id="cloudSyncPanel">
-                        <div class="fw-bold small text-dark mb-2"><i class="fas fa-cloud text-primary me-1"></i>日常雲端同步與檔案備份</div>
+                        <div class="fw-bold small text-dark mb-2"><i class="fas fa-cloud text-primary me-1"></i>Google Sheet 同步與覆蓋</div>
                         <div class="input-group input-group-sm mb-2">
                             <span class="input-group-text">GAS 網址</span>
                             <input type="url" id="gasSyncUrlInput" class="form-control" value="https://script.google.com/macros/s/AKfycbzv-cCIABLSgOWrv3q9LyPrcra63yzWKZH7D7M8F4JLrO8LfogeVPyqJlFNfCM-zHvp8g/exec" placeholder="貼上 Google Apps Script Web App 網址" onchange="saveGasSyncUrl(this.value)">
@@ -722,27 +774,36 @@
                             </button>
                         </div>
                         <div class="expense-action-grid">
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="openCloudPullChoiceModal()"><i class="fas fa-cloud-download-alt me-1 text-primary"></i>立即從雲端拉取</button>
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportExpensesJson()"><i class="fas fa-file-export me-1 text-success"></i>匯出 JSON 備份</button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="openCloudPullChoiceModal()"><i class="fas fa-cloud-download-alt me-1 text-primary"></i>⬇ 從雲端拉取（合併／取代）</button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="pushAllToGoogleSheet(false)" style="border-color:#FCA5A5;color:#B91C1C;"><i class="fas fa-cloud-upload-alt me-1"></i>⬆ 整批覆蓋上傳（本機➔雲端）</button>
                         </div>
-                        <div class="text-muted mt-2" id="cloudSyncHintText" style="font-size: 0.75rem;">平常記帳會自動同步至 Google Sheet；需要更新旅伴紀錄或留存檔案時，按上方按鈕即可。</div>
+                        <div class="text-muted mt-2" id="cloudSyncHintText" style="font-size: 0.75rem;"><b>從雲端拉取</b>可選「對比補上」或「完整取代」；<b>整批覆蓋上傳</b>會以目前本機帳本覆蓋 Google Sheet，操作前請留意方向。</div>
+                    </div>
+
+                    <div class="data-suite-subcard text-start" id="fileBackupPanel">
+                        <div class="fw-bold small text-dark mb-2"><i class="fas fa-file-code text-success me-1"></i>JSON 檔案匯出與還原</div>
+                        <div class="expense-action-grid">
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportExpensesJson()"><i class="fas fa-file-export me-1 text-success"></i>匯出 JSON 備份</button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="triggerImportExpensesJson()"><i class="fas fa-file-import me-1 text-primary"></i>匯入 JSON 還原</button>
+                            <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportExpensesFile(event)">
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 6. 緊急救援／本機保底 -->
+            <!-- 6. 本機保底與救援 -->
             <div class="accounting-zone collapsible-zone-card emergency-rescue-card" id="emergencyRescueSuite">
                 <button type="button" class="collapsible-zone-header" id="emergencyRescueToggleBtn" aria-expanded="false" onclick="toggleEmergencyRescueAccordion()">
                     <div class="collapsible-zone-header-top">
                         <div class="collapsible-zone-title-group">
-                            <div class="accounting-title"><i class="fas fa-life-ring me-2 text-warning"></i>緊急救援／本機保底</div>
+                            <div class="accounting-title"><i class="fas fa-life-ring me-2 text-warning"></i>本機保底與救援</div>
                         </div>
                         <span class="collapsible-zone-status">
                             <span id="emergencyRescueExpandHint">已收合</span>
                             <i class="fas fa-chevron-down collapse-chevron" id="emergencyRescueChevron"></i>
                         </span>
                     </div>
-                    <div class="emergency-plain-tagline"><i class="fas fa-shield-alt"></i><span>僅在雲端資料異常、誤刪或同步衝突時使用</span></div>
+                    <div class="emergency-plain-tagline"><i class="fas fa-shield-alt"></i><span>本機保險箱留底、單筆／整批救回與清空本地</span></div>
                 </button>
 
                 <div class="collapsible-zone-body" id="emergencyRescueCollapsibleBody">
@@ -776,16 +837,6 @@
                         </div>
                     </div>
 
-                    <div class="data-suite-subcard">
-                        <div class="accounting-title"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>覆蓋還原與強制同步</div>
-                        <div class="high-risk-guard-note"><i class="fas fa-shield-alt me-1"></i><b>高風險防呆提醒：</b>以下操作會覆蓋本機或雲端資料，平時記帳無需點擊。</div>
-                        <div class="expense-action-grid">
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="pushAllToGoogleSheet(false)"><i class="fas fa-cloud-upload-alt me-1 text-danger"></i>整批覆蓋上傳</button>
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="triggerImportExpensesJson()"><i class="fas fa-file-import me-1"></i>匯入 JSON 還原</button>
-                            <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportExpensesFile(event)">
-                        </div>
-                    </div>
-
                     <div class="data-suite-subcard local-clear-zone" id="localClearZoneCard">
                         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                             <div class="accounting-title mb-0"><i class="fas fa-broom me-2 text-danger"></i>清空本地資料</div>
@@ -806,149 +857,170 @@
     <!-- ================= 行程設定畫面 ================= -->
     <div id="tab-settings" class="main-tab-content">
         <div class="container-custom">
-            <div class="accounting-zone">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <div class="accounting-title mb-0"><i class="fas fa-passport me-2"></i>行程識別與基本資訊</div>
-                    <span class="settings-trip-pill" id="settingsCurrentTripBadge">tripId: trip_2026_demo</span>
-                </div>
-                <div class="p-2.5 bg-light rounded-3 border mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-1.5">
-                        <label for="cfgTripIdSelector" class="form-label small fw-bold text-dark mb-0"><i class="fas fa-exchange-alt text-primary me-1"></i>選擇使用的 tripId</label>
-                        <span class="text-muted" id="cfgTripIdSourceHint" style="font-size: 0.72rem;">已建立 1 組行程</span>
-                    </div>
-                    <div class="d-flex gap-2 align-items-center mb-2">
-                        <select id="cfgTripIdSelector" class="form-select form-select-sm fw-bold text-primary" onchange="onSelectTripIdInSettings(this.value)"></select>
-                        <button type="button" class="btn btn-outline-danger btn-sm flex-shrink-0 px-2" id="cfgDeleteTripBtn" onclick="deleteSelectedTripFromSettings()"><i class="fas fa-trash-alt"></i></button>
-                    </div>
-                    <div class="input-group input-group-sm">
-                        <input type="text" id="cfgNewTripIdInput" class="form-control" placeholder="輸入新 tripId（例如：osaka_2026_spring）" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewTripIdInSettings();}">
-                        <button type="button" class="btn btn-success fw-semibold" onclick="createNewTripIdInSettings()" style="background: linear-gradient(135deg, #0D9488, #0F766E); border: none;"><i class="fas fa-plus me-1"></i>新增 tripId</button>
-                    </div>
-                </div>
-                <div class="row g-2">
-                    <div class="col-12">
-                        <label class="form-label small text-muted mb-1">行程識別代號 (tripId)</label>
-                        <input type="text" id="cfgTripId" class="form-control form-control-sm fw-bold" onchange="onManualTripIdInputChange(this.value)">
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label small text-muted mb-1">網站主標題</label>
-                        <input type="text" id="cfgTripTitle" class="form-control form-control-sm">
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <label class="form-label small text-muted mb-1">副標題（選填）</label>
-                        <input type="text" id="cfgTripSubtitle" class="form-control form-control-sm">
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <label class="form-label small text-muted mb-1">行程日期區間標籤</label>
-                        <input type="text" id="cfgPeriodLabel" class="form-control form-control-sm">
-                    </div>
-                </div>
+            <div class="d-flex justify-content-end gap-2 mb-2">
+                <button type="button" class="btn-subtle-sync py-1 px-3" style="font-size:0.78rem;" onclick="setAllSettingsZonesExpanded(true)">
+                    <i class="fas fa-expand-alt me-1 text-primary"></i>全部展開
+                </button>
+                <button type="button" class="btn-subtle-sync py-1 px-3" style="font-size:0.78rem;" onclick="setAllSettingsZonesExpanded(false)">
+                    <i class="fas fa-compress-alt me-1 text-secondary"></i>全部收合
+                </button>
             </div>
 
-            <div class="accounting-zone">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <div class="accounting-title mb-0"><i class="fas fa-users me-2"></i>參與人名單與預設分攤</div>
-                    <span class="badge bg-primary-subtle text-primary-emphasis border" id="settingsMemberCountBadge" style="font-size: 0.75rem;">共 3 人</span>
-                </div>
-                <p class="small text-muted mb-2">可設定每人預設分攤「佔幾份」（預設皆為 <strong>1 份</strong>；例如夫婦設為 <strong>2 份</strong>）。</p>
-                <div class="settings-chip-list mb-3" id="settingsMembersList"></div>
-                <div class="input-group input-group-sm mb-3">
-                    <input type="text" id="settingsNewMemberInput" class="form-control" placeholder="輸入新參與人名字" onkeydown="if(event.key==='Enter'){event.preventDefault();addMemberInSettings();}">
-                    <button type="button" class="btn btn-primary fw-semibold" onclick="addMemberInSettings()" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;"><i class="fas fa-user-plus me-1"></i>新增參與人</button>
-                </div>
-                <div class="border-top pt-3">
-                    <label class="form-label small fw-bold text-dark mb-1"><i class="fas fa-divide text-primary me-1"></i>新增開支時的「預設分攤規則」</label>
-                    <input type="hidden" id="cfgDefaultSplitMode" value="all">
-                    <div class="settings-split-mode-grid mb-2" id="cfgSplitModeToggle">
-                        <button type="button" class="type-toggle-btn active" data-split-mode="all" onclick="selectSettingsSplitMode('all')">全員均分 (除<span id="cfgAllMemberDivisor">3</span>份)</button>
-                        <button type="button" class="type-toggle-btn" data-split-mode="custom" onclick="selectSettingsSplitMode('custom')">指定固定人選 (<span id="cfgCustomMemberDivisor">2</span>份)</button>
-                        <button type="button" class="type-toggle-btn" data-split-mode="payer" onclick="selectSettingsSplitMode('payer')">付款人個人 (1份)</button>
-                    </div>
-                    <div id="cfgCustomSplitWrap" style="display: none;" class="p-2 bg-light rounded-3 border mb-2">
-                        <div class="small text-muted mb-1" id="cfgCustomSplitHint">勾選預設分攤成員：</div>
-                        <div class="split-members-group" id="cfgCustomSplitMembersList"></div>
-                    </div>
-                    <div class="row g-2 align-items-center mt-1">
-                        <div class="col-6">
-                            <label class="form-label small text-muted mb-1">預設付款人</label>
-                            <select id="cfgDefaultPayer" class="form-select form-select-sm fw-bold text-primary"></select>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small text-muted mb-1">重置防誤觸密碼</label>
-                            <input type="text" id="cfgResetPasscode" class="form-control form-control-sm num-tabular" maxlength="8" placeholder="0000">
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <div id="settingsCollapsibleZonesHost"></div>
 
-            <div class="accounting-zone">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                    <div class="accounting-title mb-0"><i class="fas fa-coins me-2"></i>幣別與匯率設定</div>
-                    <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" id="cfgEnableForeignCurrency" checked onchange="toggleSettingsForeignCurrencyFields()">
-                        <label class="form-check-label small fw-semibold" for="cfgEnableForeignCurrency">雙幣別模式</label>
+            <!-- 區塊內容模板庫（僅保留各區塊內部表單/控制項，不再重複包摺疊外殼） -->
+            <template id="settingsContent-tripInfo">
+                <div class="pt-3">
+                    <div class="d-flex justify-content-end mb-2">
+                        <span class="settings-trip-pill" id="settingsCurrentTripBadge">tripId: trip_2026_demo</span>
                     </div>
-                </div>
-                <div class="row g-2">
-                    <div class="col-6">
-                        <label class="form-label small text-muted mb-1">結算主幣別代碼</label>
-                        <input type="text" id="cfgBaseCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" oninput="onSettingsCurrencyCodeChange('base', this.value)">
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small text-muted mb-1">主幣別符號</label>
-                        <input type="text" id="cfgBaseCurrencySymbol" class="form-control form-control-sm" maxlength="4" oninput="onSettingsCurrencySymbolManualInput('base')">
-                    </div>
-                </div>
-                <div class="row g-2 mt-1" id="cfgForeignCurrencyFields">
-                    <div class="col-4">
-                        <label class="form-label small text-muted mb-1">外幣代碼</label>
-                        <input type="text" id="cfgForeignCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" oninput="onSettingsCurrencyCodeChange('foreign', this.value)">
-                    </div>
-                    <div class="col-4">
-                        <label class="form-label small text-muted mb-1">外幣符號</label>
-                        <input type="text" id="cfgForeignCurrencySymbol" class="form-control form-control-sm" maxlength="4" oninput="onSettingsCurrencySymbolManualInput('foreign')">
-                    </div>
-                    <div class="col-4">
-                        <label class="form-label small text-muted mb-1">每100兌主幣</label>
+                    <div class="p-2.5 bg-light rounded-3 border mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1.5">
+                            <label for="cfgTripIdSelector" class="form-label small fw-bold text-dark mb-0"><i class="fas fa-exchange-alt text-primary me-1"></i>選擇使用的 tripId</label>
+                            <span class="text-muted" id="cfgTripIdSourceHint" style="font-size: 0.72rem;">已建立 1 組行程</span>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center mb-2">
+                            <select id="cfgTripIdSelector" class="form-select form-select-sm fw-bold text-primary" onchange="onSelectTripIdInSettings(this.value)"></select>
+                            <button type="button" class="btn btn-outline-danger btn-sm flex-shrink-0 px-2" id="cfgDeleteTripBtn" onclick="deleteSelectedTripFromSettings()"><i class="fas fa-trash-alt"></i></button>
+                        </div>
                         <div class="input-group input-group-sm">
-                            <input type="number" id="cfgDefaultRate" inputmode="decimal" class="form-control fw-bold text-primary" step="0.01">
-                            <button type="button" class="btn btn-outline-primary px-2" id="btnRefreshCfgRate" onclick="fetchLiveExchangeRate('settings')"><i class="fas fa-sync-alt" id="iconRefreshCfgRate"></i></button>
+                            <input type="text" id="cfgNewTripIdInput" class="form-control" placeholder="輸入新 tripId（例如：osaka_2026_spring）" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewTripIdInSettings();}">
+                            <button type="button" class="btn btn-success fw-semibold" onclick="createNewTripIdInSettings()" style="background: linear-gradient(135deg, #0D9488, #0F766E); border: none;"><i class="fas fa-plus me-1"></i>新增 tripId</button>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label small text-muted mb-1">行程識別代號 (tripId)</label>
+                            <input type="text" id="cfgTripId" class="form-control form-control-sm fw-bold" onchange="onManualTripIdInputChange(this.value)">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small text-muted mb-1">網站主標題</label>
+                            <input type="text" id="cfgTripTitle" class="form-control form-control-sm" oninput="syncSettingsZoneSummaryPills()">
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small text-muted mb-1">副標題（選填）</label>
+                            <input type="text" id="cfgTripSubtitle" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small text-muted mb-1">行程日期區間標籤</label>
+                            <input type="text" id="cfgPeriodLabel" class="form-control form-control-sm">
                         </div>
                     </div>
                 </div>
-            </div>
+            </template>
 
-            <div class="accounting-zone">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <div class="accounting-title mb-0"><i class="fas fa-calendar-alt me-2"></i>行程天數與消費類別</div>
-                    <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.78rem;" onclick="addDayRowInSettings()"><i class="fas fa-plus me-1"></i>新增一天</button>
+            <template id="settingsContent-members">
+                <div class="pt-3">
+                    <div class="d-flex justify-content-end mb-2">
+                        <span class="badge bg-primary-subtle text-primary-emphasis border" id="settingsMemberCountBadge" style="font-size: 0.75rem;">共 3 人</span>
+                    </div>
+                    <p class="small text-muted mb-2">可設定每人預設分攤「佔幾份」（預設皆為 <strong>1 份</strong>；例如夫婦設為 <strong>2 份</strong>）。</p>
+                    <div class="settings-chip-list mb-3" id="settingsMembersList"></div>
+                    <div class="input-group input-group-sm mb-3">
+                        <input type="text" id="settingsNewMemberInput" class="form-control" placeholder="輸入新參與人名字" onkeydown="if(event.key==='Enter'){event.preventDefault();addMemberInSettings();}">
+                        <button type="button" class="btn btn-primary fw-semibold" onclick="addMemberInSettings()" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;"><i class="fas fa-user-plus me-1"></i>新增參與人</button>
+                    </div>
+                    <div class="border-top pt-3">
+                        <label class="form-label small fw-bold text-dark mb-1"><i class="fas fa-divide text-primary me-1"></i>新增開支時的「預設分攤規則」</label>
+                        <input type="hidden" id="cfgDefaultSplitMode" value="all">
+                        <div class="settings-split-mode-grid mb-2" id="cfgSplitModeToggle">
+                            <button type="button" class="type-toggle-btn active" data-split-mode="all" onclick="selectSettingsSplitMode('all')">全員均分 (除<span id="cfgAllMemberDivisor">3</span>份)</button>
+                            <button type="button" class="type-toggle-btn" data-split-mode="custom" onclick="selectSettingsSplitMode('custom')">指定固定人選 (<span id="cfgCustomMemberDivisor">2</span>份)</button>
+                            <button type="button" class="type-toggle-btn" data-split-mode="payer" onclick="selectSettingsSplitMode('payer')">付款人個人 (1份)</button>
+                        </div>
+                        <div id="cfgCustomSplitWrap" style="display: none;" class="p-2 bg-light rounded-3 border mb-2">
+                            <div class="small text-muted mb-1" id="cfgCustomSplitHint">勾選預設分攤成員：</div>
+                            <div class="split-members-group" id="cfgCustomSplitMembersList"></div>
+                        </div>
+                        <div class="row g-2 align-items-center mt-1">
+                            <div class="col-6">
+                                <label class="form-label small text-muted mb-1">預設付款人</label>
+                                <select id="cfgDefaultPayer" class="form-select form-select-sm fw-bold text-primary"></select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted mb-1">重置防誤觸密碼</label>
+                                <input type="text" id="cfgResetPasscode" class="form-control form-control-sm num-tabular" maxlength="8" placeholder="0000">
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="small text-muted mb-2" style="font-size: 0.76rem;">設定 <b>Day 1</b> 日期後，後續天數會自動每日 +1 遞增</div>
-                <div id="settingsDaysContainer" class="mb-3"></div>
-                <div class="border-top pt-3">
-                    <label class="form-label small text-muted mb-1">消費類別快捷標籤（逗號分隔）</label>
-                    <input type="text" id="cfgCategoriesInput" class="form-control form-control-sm">
-                </div>
-            </div>
+            </template>
 
-            <div class="accounting-zone">
-                <div class="accounting-title"><i class="fas fa-save me-2"></i>套用與分享設定</div>
-                <div class="d-grid gap-2 mb-2">
+            <template id="settingsContent-currency">
+                <div class="pt-3">
+                    <div class="d-flex justify-content-end mb-2">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="cfgEnableForeignCurrency" checked onchange="toggleSettingsForeignCurrencyFields(); syncSettingsZoneSummaryPills();">
+                            <label class="form-check-label small fw-semibold" for="cfgEnableForeignCurrency">雙幣別模式</label>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">結算主幣別代碼</label>
+                            <input type="text" id="cfgBaseCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" oninput="onSettingsCurrencyCodeChange('base', this.value); syncSettingsZoneSummaryPills();">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">主幣別符號</label>
+                            <input type="text" id="cfgBaseCurrencySymbol" class="form-control form-control-sm" maxlength="4" oninput="onSettingsCurrencySymbolManualInput('base')">
+                        </div>
+                    </div>
+                    <div class="row g-2 mt-1" id="cfgForeignCurrencyFields">
+                        <div class="col-4">
+                            <label class="form-label small text-muted mb-1">外幣代碼</label>
+                            <input type="text" id="cfgForeignCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" oninput="onSettingsCurrencyCodeChange('foreign', this.value); syncSettingsZoneSummaryPills();">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small text-muted mb-1">外幣符號</label>
+                            <input type="text" id="cfgForeignCurrencySymbol" class="form-control form-control-sm" maxlength="4" oninput="onSettingsCurrencySymbolManualInput('foreign')">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small text-muted mb-1">每100兌主幣</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" id="cfgDefaultRate" inputmode="decimal" class="form-control fw-bold text-primary" step="0.01">
+                                <button type="button" class="btn btn-outline-primary px-2" id="btnRefreshCfgRate" onclick="fetchLiveExchangeRate('settings')"><i class="fas fa-sync-alt" id="iconRefreshCfgRate"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template id="settingsContent-days">
+                <div class="pt-3">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <div class="small text-muted" style="font-size: 0.76rem;">設定 <b>Day 1</b> 日期後，後續天數會自動每日 +1 遞增</div>
+                        <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 flex-shrink-0" style="font-size: 0.78rem;" onclick="addDayRowInSettings()"><i class="fas fa-plus me-1"></i>新增一天</button>
+                    </div>
+                    <div id="settingsDaysContainer" class="mb-3"></div>
+                    <div class="border-top pt-3">
+                        <label class="form-label small text-muted mb-1">消費類別快捷標籤（逗號分隔）</label>
+                        <input type="text" id="cfgCategoriesInput" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </template>
+
+            <template id="settingsContent-apply">
+                <div class="pt-3">
+                    <div class="expense-action-grid">
+                        <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="copyShareableConfigLink()"><i class="fas fa-link me-1 text-primary"></i>複製設定分享連結</button>
+                        <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="resetCurrentTripSettingsToDefault()"><i class="fas fa-undo me-1 text-warning"></i>還原預設範本設定</button>
+                    </div>
+                </div>
+            </template>
+
+            <template id="settingsContent-danger">
+                <div class="pt-3">
+                    <p class="small text-muted mb-3">執行前需驗證防誤觸密碼，並會自動保留一份本機備份。</p>
+                    <div class="d-grid">
+                        <button type="button" class="btn btn-outline-danger fw-bold py-2" style="border-radius: 12px;" onclick="handleResetAction()"><i class="fas fa-trash-alt me-1"></i>重置開支狀態...</button>
+                    </div>
+                </div>
+            </template>
+
+            <div class="accounting-zone py-3">
+                <div class="d-grid">
                     <button type="button" class="btn btn-primary fw-bold py-2" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none; border-radius: 12px;" onclick="saveTripSettingsFromUI()">
                         <i class="fas fa-check-circle me-1"></i>儲存並套用設定
                     </button>
-                </div>
-                <div class="expense-action-grid">
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="copyShareableConfigLink()"><i class="fas fa-link me-1 text-primary"></i>複製設定分享連結</button>
-                    <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="resetCurrentTripSettingsToDefault()"><i class="fas fa-undo me-1 text-warning"></i>還原預設範本設定</button>
-                </div>
-            </div>
-
-            <div class="accounting-zone settings-danger-zone">
-                <div class="accounting-title"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>重置開支狀態</div>
-                <p class="small text-muted mb-3">執行前需驗證防誤觸密碼，並會自動保留一份本機備份。</p>
-                <div class="d-grid">
-                    <button type="button" class="btn btn-outline-danger fw-bold py-2" style="border-radius: 12px;" onclick="handleResetAction()"><i class="fas fa-trash-alt me-1"></i>重置開支狀態...</button>
                 </div>
             </div>
         </div>
@@ -1003,7 +1075,7 @@
             return {
                 expenses: `${ns}_expenses_list_v1`, rate: `${ns}_rate_foreign100_v1`,
                 deletedIds: `${ns}_deleted_expense_ids_v1`, tombstones: `${ns}_deleted_tombstones_v1`,
-                pendingEdited: `${ns}_pending_edited_ids_v1`, localCleared: `${ns}_local_cleared_flag_v1`,
+                pendingEdited: `${ns}_pending_edited_ids_v1`, localCleared: `${ns}_local_cleared_flag_v1`, restoredGuard: `${ns}_restored_guard_flag_v1`,
                 resetBackup: `${ns}_expenses_reset_backup_v1`, vaultItems: `${ns}_local_shadow_vault_v1`,
                 vaultLogs: `${ns}_local_op_logs_v1`, vaultMeta: `${ns}_local_vault_meta_v1`,
                 vaultWarn90: `${ns}_local_vault_warned_90_v1`, storageWarnMB: `${ns}_storage_mb_warned_v1`,
@@ -1301,18 +1373,6 @@
                 recordLocalVaultMutation('create', restored, `復原刪除 (${restored.dayLabel})`);
                 saveExpenses(records, { touchedIds: new Set([String(item.id)]) });
                 updateCalculations(false);
-
-            const expForm = document.getElementById('expenseForm');
-            if (expForm && !expForm.dataset.tactileBound) {
-                expForm.dataset.tactileBound = '1';
-                expForm.addEventListener('keydown', (e) => {
-                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-                        e.preventDefault();
-                        if (typeof expForm.requestSubmit === 'function') expForm.requestSubmit();
-                    }
-                });
-            }
-
             }
             showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已復原「${escapeHtmlAttr(item.name)}」`, 2000);
         }
@@ -1409,6 +1469,16 @@
             });
         }
 
+        // 共用摺疊元件狀態套用器
+        function setCollapsibleElementState({ bodyId, btnId, hintId, chevId, open }) {
+            document.getElementById(bodyId)?.classList.toggle('open', open);
+            document.getElementById(btnId)?.setAttribute('aria-expanded', String(open));
+            const hint = document.getElementById(hintId);
+            if (hint) hint.textContent = open ? '展開中' : '已收合';
+            const chev = document.getElementById(chevId);
+            if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
         // 統一摺疊面板狀態管理
         const ZONE_MAP = {
             ledger: { key: () => SK.ledgerOpen, def: false, body: 'ledgerZoneCollapsibleBody', btn: 'ledgerZoneToggleBtn', hint: 'ledgerZoneExpandHint', chev: 'ledgerZoneChevron' },
@@ -1424,12 +1494,7 @@
 
         function applyZoneAccordionState(name, open) {
             const z = ZONE_MAP[name];
-            document.getElementById(z.body)?.classList.toggle('open', open);
-            document.getElementById(z.btn)?.setAttribute('aria-expanded', String(open));
-            const hint = document.getElementById(z.hint);
-            if (hint) hint.textContent = open ? '展開中' : '已收合';
-            const chev = document.getElementById(z.chev);
-            if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+            setCollapsibleElementState({ bodyId: z.body, btnId: z.btn, hintId: z.hint, chevId: z.chev, open });
         }
 
         function toggleZoneAccordion(name, force = null) {
@@ -1441,11 +1506,13 @@
 
         function toggleEmergencyRescueAccordion(force = null) {
             emergencyRescueExpanded = typeof force === 'boolean' ? force : !emergencyRescueExpanded;
-            document.getElementById('emergencyRescueCollapsibleBody')?.classList.toggle('open', emergencyRescueExpanded);
-            const hint = document.getElementById('emergencyRescueExpandHint');
-            if (hint) hint.textContent = emergencyRescueExpanded ? '展開中' : '已收合';
-            const chev = document.getElementById('emergencyRescueChevron');
-            if (chev) chev.style.transform = emergencyRescueExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+            setCollapsibleElementState({
+                bodyId: 'emergencyRescueCollapsibleBody',
+                btnId: 'emergencyRescueToggleBtn',
+                hintId: 'emergencyRescueExpandHint',
+                chevId: 'emergencyRescueChevron',
+                open: emergencyRescueExpanded
+            });
             if (emergencyRescueExpanded) renderLocalVaultUI();
         }
 
@@ -1470,6 +1537,21 @@
         function setLocalClearedState(flag) {
             flag ? localStorage.setItem(SK.localCleared, 'true') : localStorage.removeItem(SK.localCleared);
         }
+        const isRestoredGuardState = () => localStorage.getItem(SK.restoredGuard) === 'true';
+        function setRestoredGuardState(flag) {
+            flag ? localStorage.setItem(SK.restoredGuard, 'true') : localStorage.removeItem(SK.restoredGuard);
+        }
+        const isImportedHoldState = () => localStorage.getItem(`${SK.restoredGuard}_imported`) === 'true';
+        function setImportedHoldState(flag) {
+            flag ? localStorage.setItem(`${SK.restoredGuard}_imported`, 'true') : localStorage.removeItem(`${SK.restoredGuard}_imported`);
+        }
+        function getArmedHoldBadgeText() {
+            if (isImportedHoldState()) return '待觸發（已匯入還原，有異動才同步）';
+            if (isRestoredGuardState()) return '待觸發（已回復備份，有異動才同步）';
+            if (isLocalClearedState()) return '待觸發（已清空，有異動才同步）';
+            return '待觸發（有異動才同步）';
+        }
+        const isProtectedHoldRequired = () => isLocalClearedState() || isRestoredGuardState() || isImportedHoldState();
 
         function getTombstoneMap() {
             const map = new Map(), now = Date.now();
@@ -1549,6 +1631,42 @@
             return merged;
         }
 
+        function findCloudMissingLocalItems(localList, cloudList, tombMap) {
+            const cIds = new Set(cloudList.map(i => String(i.id)));
+            return localList.filter(item => {
+                const id = String(item?.id || '');
+                return id && !cIds.has(id) && !isItemDeletedByTombstone(item, tombMap);
+            });
+        }
+
+        function areExpenseListsEqual(listA, listB) {
+            if (!Array.isArray(listA) || !Array.isArray(listB)) return false;
+            if (listA.length !== listB.length) return false;
+            const mapA = new Map(listA.map(x => [String(x.id), x]));
+            const mapB = new Map(listB.map(x => [String(x.id), x]));
+            if (mapA.size !== mapB.size) return false;
+            for (const [id, a] of mapA.entries()) {
+                const b = mapB.get(id);
+                if (!b) return false;
+                if (
+                    String(a.date || '') !== String(b.date || '') ||
+                    String(a.dayLabel || '') !== String(b.dayLabel || '') ||
+                    String(a.payer || '') !== String(b.payer || '') ||
+                    String(a.category || '') !== String(b.category || '') ||
+                    String(a.expType || '') !== String(b.expType || '') ||
+                    String(a.name || '') !== String(b.name || '') ||
+                    String(a.currency || '') !== String(b.currency || '') ||
+                    Number(a.amount || 0) !== Number(b.amount || 0) ||
+                    String(a.updatedAt || '') !== String(b.updatedAt || '') ||
+                    JSON.stringify(a.splitWith || []) !== JSON.stringify(b.splitWith || []) ||
+                    JSON.stringify(a.splitShares || {}) !== JSON.stringify(b.splitShares || {})
+                ) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         function normalizeImportedExpenseList(rawList) {
             if (!Array.isArray(rawList)) return [];
             const validDays = new Set(dayMetaList.map(d => d.dayLabel));
@@ -1561,13 +1679,22 @@
                 const meta = dayMetaList.find(d => d.dayLabel === dayLabel) || dayMetaList[0];
                 const payer = String(row.payer || '').trim() || ALL_MEMBERS[0];
                 const splitWith = Array.isArray(row.splitWith) && row.splitWith.length ? row.splitWith : (row.expType === 'personal' ? [payer] : [...ALL_MEMBERS]);
+                let parsedSplitShares = undefined;
+                if (row.splitShares && typeof row.splitShares === 'object' && !Array.isArray(row.splitShares)) {
+                    parsedSplitShares = row.splitShares;
+                } else if (typeof row.splitShares === 'string' && row.splitShares.trim()) {
+                    try {
+                        const tmp = JSON.parse(row.splitShares);
+                        if (tmp && typeof tmp === 'object' && !Array.isArray(tmp)) parsedSplitShares = tmp;
+                    } catch {}
+                }
                 acc.push({
                     id: String(row.id || `gas_${Date.now()}_${idx}`),
                     date: String(row.date || meta.date).trim(),
                     dayLabel, payer,
                     category: String(row.category || DEFAULT_CATEGORIES[0]).trim(),
                     expType: splitWith.length === 1 ? 'personal' : 'group',
-                    splitWith, splitShares: row.splitShares,
+                    splitWith, splitShares: parsedSplitShares,
                     name: String(row.name || row.category || '消費').trim(),
                     currency, amount: amt,
                     updatedAt: row.updatedAt || row.updated_at || undefined
@@ -1585,7 +1712,16 @@
                 return;
             }
             if (!text) { badge.classList.add('d-none'); return; }
-            const cls = { success: 'bg-success-subtle text-success-emphasis', syncing: 'bg-primary-subtle text-primary-emphasis', error: 'bg-danger-subtle text-danger-emphasis' }[type] || 'bg-secondary-subtle text-dark';
+            if (type === 'held') {
+                badge.className = 'badge border flex-shrink-0 is-sync-held';
+                badge.innerHTML = `<i class="fas fa-hourglass-half me-1"></i>${escapeHtmlAttr(text)}`;
+                return;
+            }
+            const cls = {
+                success: 'bg-success-subtle text-success-emphasis',
+                syncing: 'bg-primary-subtle text-primary-emphasis',
+                error: 'bg-danger-subtle text-danger-emphasis'
+            }[type] || 'bg-secondary-subtle text-dark';
             badge.className = `badge border flex-shrink-0 ${cls}`;
             badge.textContent = text;
         }
@@ -1621,8 +1757,8 @@
             setSyncHeldUntilAction(false);
             enqueueCloudSync({
                 silent: false,
-                mergeBeforePush: !pending?.hasDelete,
-                forceOverwrite: Boolean(pending?.hasDelete),
+                mergeBeforePush: true,
+                forceOverwrite: false,
                 touchedIds: mergedIds
             });
             clearOfflinePendingState();
@@ -1636,24 +1772,38 @@
                 localStorage.setItem(SK.gasAutoSync, 'false');
                 syncAutoSyncControlsUI();
                 showCopyToast(`<i class="fas fa-pause-circle text-warning me-1"></i> 已停止 Google Sheet 自動同步`);
-            } else {
-                localStorage.setItem(SK.gasAutoSync, 'true');
-                if (!isLocalClearedState() && hasPendingLocalMutations()) {
-                    setSyncHeldUntilAction(false);
-                    syncAutoSyncControlsUI();
-                    if (getGasSyncUrl() && !isBrowserOffline()) {
-                        flushPendingMutationsToCloud('已開啟自動同步');
-                    } else {
-                        updateCloudSyncBadge('待連線自動上載', 'secondary');
-                        showCopyToast(`<i class="fas fa-wifi text-warning me-1"></i> 已開啟自動同步，將於恢復網路後自動上載變更`);
-                    }
-                } else {
-                    setSyncHeldUntilAction(true);
-                    syncAutoSyncControlsUI();
-                    updateCloudSyncBadge(isLocalClearedState() ? '已重置（待機中）' : '待觸發（有異動才同步）', 'secondary');
-                    showCopyToast(`<i class="fas fa-play-circle text-success me-1"></i> 已恢復自動同步（待機中）`);
-                }
+                return;
             }
+
+            localStorage.setItem(SK.gasAutoSync, 'true');
+
+            if (isProtectedHoldRequired()) {
+                setSyncHeldUntilAction(true);
+                syncAutoSyncControlsUI();
+                const holdLabel = getArmedHoldBadgeText();
+                updateCloudSyncBadge(holdLabel, 'held');
+                showCopyToast(`<i class="fas fa-hourglass-half text-warning me-1"></i> 已恢復自動同步（${holdLabel}）`);
+                return;
+            }
+
+            if (!getGasSyncUrl() || isBrowserOffline()) {
+                setSyncHeldUntilAction(false);
+                syncAutoSyncControlsUI();
+                updateCloudSyncBadge(hasPendingLocalMutations() ? '離線待自動上載' : '離線待連線', 'secondary');
+                showCopyToast(`<i class="fas fa-wifi text-warning me-1"></i> 已開啟自動同步，將於恢復連線後自動對齊`);
+                return;
+            }
+
+            if (hasPendingLocalMutations()) {
+                setSyncHeldUntilAction(false);
+                syncAutoSyncControlsUI();
+                flushPendingMutationsToCloud('已恢復自動同步');
+                return;
+            }
+
+            setSyncHeldUntilAction(false);
+            syncAutoSyncControlsUI();
+            syncFromGoogleSheet(false);
         }
 
         async function syncFromGoogleSheet(silent = false, options = {}) {
@@ -1707,17 +1857,31 @@
                     captureFullLedgerToLocalVault();
                 }
 
+                const prevAllLocal = getExpenses();
+                const hasListDiff = !areExpenseListsEqual(prevAllLocal, nextList);
                 isApplyingCloudData = true;
                 try {
-                    TripSettingsCloudSync.applyCloudSettingsResponse(data, mode === 'replace');
+                    const settingsChanged = TripSettingsCloudSync.applyCloudSettingsResponse(data, mode === 'replace');
+                    let rateChanged = false;
                     const cloudRate = parseFloat(data.rate100ToBase || data.rateJPY100);
                     if (HAS_FOREIGN_CURR && cloudRate > 0) {
                         const rateInput = document.getElementById('rateForeign100');
-                        if (rateInput) rateInput.value = cloudRate.toFixed(2);
-                        localStorage.setItem(SK.rate, cloudRate.toFixed(2));
+                        const formattedRate = cloudRate.toFixed(2);
+                        if (rateInput && rateInput.value !== formattedRate) {
+                            rateInput.value = formattedRate;
+                            rateChanged = true;
+                        }
+                        if (localStorage.getItem(SK.rate) !== formattedRate) {
+                            localStorage.setItem(SK.rate, formattedRate);
+                            rateChanged = true;
+                        }
                     }
-                    localStorage.setItem(SK.expenses, JSON.stringify(nextList));
-                    updateCalculations(false);
+                    if (hasListDiff || settingsChanged || rateChanged) {
+                        if (hasListDiff) {
+                            localStorage.setItem(SK.expenses, JSON.stringify(nextList));
+                        }
+                        updateCalculations(!hasListDiff);
+                    }
                 } finally {
                     isApplyingCloudData = false;
                 }
@@ -1755,68 +1919,175 @@
                         try {
                             const tombMap = getTombstoneMap();
                             const activeEditedIds = new Set([...snap.touchedIds, ...getPendingEditedIds()]);
-                            let listToPush = getExpenses().filter(x => !isItemDeletedByTombstone(x, tombMap));
+                            let normCloud = null;
+                            let cloudMissingItems = [];
+
                             if (!snap.forceOverwrite && snap.mergeBeforePush && !isBrowserOffline()) {
                                 const sep = url.includes('?') ? '&' : '?';
                                 const pullRes = await fetch(`${url}${sep}action=read&tripId=${encodeURIComponent(TRIP_CONFIG.tripId)}&_t=${Date.now()}`, { cache: 'no-store' });
                                 if (pullRes.ok) {
                                     const pull = await pullRes.json();
                                     if (pull?.ok !== false && Array.isArray(pull.expenses)) {
+                                        if (Array.isArray(pull.deletedTombstones)) {
+                                            pull.deletedTombstones.forEach(t => {
+                                                if (t?.id) {
+                                                    const id = String(t.id).trim();
+                                                    const ts = t.deletedAtTs || parseIsoTs(t.deletedAt) || 0;
+                                                    const prev = tombMap.get(id);
+                                                    if (!prev || ts >= prev.deletedAtTs) {
+                                                        tombMap.set(id, { id, deletedAt: t.deletedAt || new Date(ts).toISOString(), deletedAtTs: ts });
+                                                    }
+                                                }
+                                            });
+                                            persistTombstoneMap(tombMap);
+                                        }
                                         const latestLocal = getExpenses().filter(x => !isItemDeletedByTombstone(x, tombMap));
+                                        normCloud = normalizeImportedExpenseList(pull.expenses).filter(x => !isItemDeletedByTombstone(x, tombMap));
+                                        cloudMissingItems = findCloudMissingLocalItems(latestLocal, normCloud, tombMap);
                                         const latestEditedIds = new Set([...activeEditedIds, ...getPendingEditedIds()]);
-                                        listToPush = mergeExpensesLists(latestLocal, normalizeImportedExpenseList(pull.expenses), latestEditedIds, tombMap);
+                                        const mergedLocal = mergeExpensesLists(latestLocal, normCloud, latestEditedIds, tombMap);
+                                        const listDiff = !areExpenseListsEqual(getExpenses(), mergedLocal);
                                         isApplyingCloudData = true;
                                         try {
-                                            localStorage.setItem(SK.expenses, JSON.stringify(listToPush));
-                                            updateCalculations(false);
+                                            const settingsDiff = TripSettingsCloudSync.applyCloudSettingsResponse(pull, false);
+                                            if (listDiff || settingsDiff) {
+                                                if (listDiff) {
+                                                    localStorage.setItem(SK.expenses, JSON.stringify(mergedLocal));
+                                                }
+                                                updateCalculations(!listDiff);
+                                            }
                                         } finally {
                                             isApplyingCloudData = false;
                                         }
                                     }
                                 }
                             }
+
                             const finalEditedIds = new Set([...activeEditedIds, ...getPendingEditedIds()]);
-                            const finalListToPush = getExpenses().filter(x => !isItemDeletedByTombstone(x, tombMap));
-                            const mergedFinalList = (!snap.forceOverwrite && snap.mergeBeforePush)
-                                ? mergeExpensesLists(finalListToPush, listToPush, finalEditedIds, tombMap)
-                                : finalListToPush;
+                            const currentLocalList = getExpenses().filter(x => !isItemDeletedByTombstone(x, tombMap));
                             const rate100 = parseFloat(document.getElementById('rateForeign100')?.value) || DEFAULT_RATE;
                             const meta = TripSettingsCloudSync.readLocalSettingsMeta();
+                            const nowIso = new Date().toISOString();
+
+                            let requestPayload;
+                            let syncedSummaryCount = 0;
+
+                            if (snap.forceOverwrite) {
+                                requestPayload = {
+                                    action: 'syncAll',
+                                    tripId: TRIP_CONFIG.tripId,
+                                    tripTitle: TRIP_CONFIG.tripTitle,
+                                    baseCurrency: BASE_CURR,
+                                    foreignCurrency: HAS_FOREIGN_CURR ? FOREIGN_CURR : BASE_CURR,
+                                    rate100ToBase: rate100,
+                                    settings: meta.settings,
+                                    settingsUpdatedAt: meta.updatedAt || nowIso,
+                                    expenses: currentLocalList,
+                                    deletedTombstones: Array.from(tombMap.values()),
+                                    forceOverwrite: true,
+                                    clearResetAt: Boolean(snap.clearResetAt),
+                                    updatedAt: nowIso
+                                };
+                                syncedSummaryCount = currentLocalList.length;
+                            } else {
+                                const localById = new Map(currentLocalList.map(it => [String(it.id), it]));
+                                const cloudById = Array.isArray(normCloud) ? new Map(normCloud.map(it => [String(it.id), it])) : null;
+                                const upsertsMap = new Map();
+
+                                finalEditedIds.forEach(id => {
+                                    const item = localById.get(String(id));
+                                    if (item && !isItemDeletedByTombstone(item, tombMap)) {
+                                        upsertsMap.set(String(id), item);
+                                    }
+                                });
+
+                                if (cloudById) {
+                                    currentLocalList.forEach(item => {
+                                        const id = String(item.id);
+                                        if (!cloudById.has(id) && !isItemDeletedByTombstone(item, tombMap)) {
+                                            upsertsMap.set(id, item);
+                                        }
+                                    });
+                                }
+
+                                const deletedIds = [];
+                                tombMap.forEach((tomb, id) => {
+                                    if (finalEditedIds.has(id) || (cloudById && cloudById.has(id))) {
+                                        deletedIds.push(id);
+                                    }
+                                });
+
+                                const upserts = Array.from(upsertsMap.values());
+                                syncedSummaryCount = upserts.length + deletedIds.length;
+                                requestPayload = {
+                                    action: 'syncDelta',
+                                    tripId: TRIP_CONFIG.tripId,
+                                    tripTitle: TRIP_CONFIG.tripTitle,
+                                    baseCurrency: BASE_CURR,
+                                    foreignCurrency: HAS_FOREIGN_CURR ? FOREIGN_CURR : BASE_CURR,
+                                    rate100ToBase: rate100,
+                                    settings: meta.settings,
+                                    settingsUpdatedAt: meta.updatedAt || nowIso,
+                                    upserts: upserts,
+                                    deletedIds: deletedIds,
+                                    deletedTombstones: Array.from(tombMap.values()),
+                                    forceOverwrite: false,
+                                    clearResetAt: Boolean(snap.clearResetAt),
+                                    updatedAt: nowIso
+                                };
+                            }
+
                             const postRes = await fetch(url, {
                                 method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                body: JSON.stringify({
-                                    action: 'syncAll', tripId: TRIP_CONFIG.tripId, tripTitle: TRIP_CONFIG.tripTitle,
-                                    baseCurrency: BASE_CURR, foreignCurrency: HAS_FOREIGN_CURR ? FOREIGN_CURR : BASE_CURR,
-                                    rate100ToBase: rate100, settings: meta.settings, settingsUpdatedAt: meta.updatedAt || new Date().toISOString(),
-                                    expenses: mergedFinalList, deletedTombstones: Array.from(tombMap.values()), forceOverwrite: snap.forceOverwrite, clearResetAt: Boolean(snap.clearResetAt), updatedAt: new Date().toISOString()
-                                })
+                                body: JSON.stringify(requestPayload)
                             });
                             if (!postRes.ok) throw new Error(`HTTP ${postRes.status}`);
                             const res = await postRes.json();
                             if (!res || res.ok === false) throw new Error(res?.error || '寫入失敗');
+
                             const currentEdited = getPendingEditedIds();
                             finalEditedIds.forEach(id => currentEdited.delete(String(id)));
                             localStorage.setItem(SK.pendingEdited, JSON.stringify([...currentEdited]));
                             clearOfflinePendingState();
+
                             const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-                            updateCloudSyncBadge(`已寫入 ${t}`, 'success');
-                            if (!snap.silent) showCopyToast(`<i class="fas fa-cloud-upload-alt text-success me-1"></i> 已同步 ${mergedFinalList.length} 筆至雲端！`);
+                            updateCloudSyncBadge(`已同步 ${t}`, 'success');
+                            if (cloudMissingItems.length > 0 && snap.forceOverwrite) {
+                                showCopyToast(`<i class="fas fa-info-circle text-warning me-1"></i> 已完成覆蓋同步`, 2800);
+                            } else if (!snap.silent) {
+                                const msg = snap.forceOverwrite
+                                    ? `已整批覆蓋同步 ${syncedSummaryCount} 筆至雲端！`
+                                    : `已增量同步 ${syncedSummaryCount} 筆異動至雲端！`;
+                                showCopyToast(`<i class="fas fa-cloud-upload-alt text-success me-1"></i> ${msg}`);
+                            }
                         } catch (e) {
                             updateCloudSyncBadge('寫入失敗', 'error');
                             if (!snap.silent) alert(`同步失敗：${e.message}`);
                         }
                     }).then(resolve, resolve);
-                }, 700);
+                }, 300);
             });
         }
 
         function saveExpenses(data, options = {}) {
             localStorage.setItem(SK.expenses, JSON.stringify(data));
             if (!isApplyingCloudData) {
-                if (isSyncHeldUntilAction()) setSyncHeldUntilAction(false);
                 if (options.touchedIds) markExpensesEdited(Array.from(options.touchedIds));
-                const canSyncNow = isCloudAutoSyncEnabled() && Boolean(getGasSyncUrl()) && !isBrowserOffline();
+                const autoEnabled = isCloudAutoSyncEnabled();
+                const inArmedHold = autoEnabled && isSyncHeldUntilAction();
+                if (autoEnabled && inArmedHold) {
+                    setSyncHeldUntilAction(false);
+                    setLocalClearedState(false);
+                    setRestoredGuardState(false);
+                    setImportedHoldState(false);
+                }
+                const canSyncNow = autoEnabled && Boolean(getGasSyncUrl()) && !isBrowserOffline();
                 if (canSyncNow) {
+                    if (isProtectedHoldRequired()) {
+                        setLocalClearedState(false);
+                        setRestoredGuardState(false);
+                        setImportedHoldState(false);
+                    }
                     enqueueCloudSync({
                         silent: options.silent !== false,
                         mergeBeforePush: options.mergeBeforePush !== false,
@@ -1828,7 +2099,9 @@
                         touchedIds: options.touchedIds || [],
                         hasDelete: Boolean(options.hasDelete)
                     });
-                    if (isBrowserOffline()) {
+                    if (!autoEnabled) {
+                        updateCloudSyncBadge('已停止同步', 'stopped');
+                    } else if (isBrowserOffline()) {
                         updateCloudSyncBadge('離線待同步', 'secondary');
                     }
                 }
@@ -1925,7 +2198,7 @@
                             idx >= 0 ? (records[idx] = restored) : records.unshift(restored);
                             entry.deletedInLocal = false; map.set(String(id), entry);
                             localStorage.setItem(SK.vaultItems, JSON.stringify(Array.from(map.values())));
-                            unmarkExpensesDeleted([id]); markExpensesEdited([id]); setLocalClearedState(false);
+                            unmarkExpensesDeleted([id]); markExpensesEdited([id]); setLocalClearedState(false); setRestoredGuardState(true);
                             saveExpenses(records, { touchedIds: new Set([String(id)]) });
                             updateCalculations(false); renderLocalVaultUI();
                             showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已還原「${restored.name}」`);
@@ -1960,6 +2233,7 @@
                 }
                 unmarkExpensesDeleted(entries.map(e => e.id));
                 setLocalClearedState(false);
+                setRestoredGuardState(true);
                 saveExpenses(next, { touchedIds: new Set(entries.map(e => String(e.id))) });
                 updateCalculations(false);
                 renderLocalVaultUI();
@@ -2238,7 +2512,7 @@
                 lastDeletedUndoState = { item: { ...target, splitWith: [...(target.splitWith || [])], splitShares: { ...(target.splitShares || {}) } }, index: idx };
                 recordLocalVaultMutation('delete', target, `刪除於 ${target.dayLabel}`, target);
             }
-            markExpensesDeleted([id]); clearPendingEditedIds([id]); editingExpenseIds.delete(id);
+            markExpensesDeleted([id]); markExpensesEdited([id]); editingExpenseIds.delete(id);
             localStorage.setItem(SK.expenses, JSON.stringify(records.filter(x => x.id !== id)));
             updateCalculations();
             if (target) {
@@ -2246,6 +2520,11 @@
             }
             if (!isApplyingCloudData) {
                 if (isSyncHeldUntilAction()) setSyncHeldUntilAction(false);
+                if (isCloudAutoSyncEnabled() && isProtectedHoldRequired()) {
+                    setLocalClearedState(false);
+                    setRestoredGuardState(false);
+                    setImportedHoldState(false);
+                }
                 if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isBrowserOffline()) {
                     enqueueCloudSync({ silent: true, mergeBeforePush: true, forceOverwrite: false, touchedIds: new Set([String(id)]) });
                 } else {
@@ -2616,12 +2895,21 @@
                             list.forEach(i => byId.set(String(i.id), { ...i, updatedAt: nowIso }));
                             next = Array.from(byId.values());
                         }
+                        const prevAutoSync = isCloudAutoSyncEnabled();
                         unmarkExpensesDeleted(list.map(i => i.id));
+                        clearPendingEditedIds(list.map(i => i.id));
+                        clearOfflinePendingState();
                         setLocalClearedState(false);
-                        saveExpenses(next, { touchedIds: new Set(list.map(i => String(i.id))) });
+                        setRestoredGuardState(false);
+                        setImportedHoldState(true);
+                        setSyncHeldUntilAction(true);
+                        localStorage.setItem(SK.gasAutoSync, 'false');
+                        localStorage.setItem(SK.expenses, JSON.stringify(next));
+                        syncAutoSyncControlsUI();
                         updateCalculations(false);
                         const modeText = mode === 'overwrite' ? '完整覆蓋' : '合併復原';
-                        showCopyToast(`<i class="fas fa-file-import text-success me-1"></i> 已完成${modeText}（共 ${next.length} 筆紀錄）`);
+                        const syncNote = prevAutoSync ? '，並已暫停自動同步（恢復後需有異動才同步）' : '（恢復同步後將進入待觸發狀態）';
+                        showCopyToast(`<i class="fas fa-file-import text-success me-1"></i> 已完成${modeText}（共 ${next.length} 筆紀錄）${syncNote}`, 3200);
                     };
 
                     showActionConfirmModal({
@@ -2672,11 +2960,30 @@
             setLocalClearedState(false);
             await syncFromGoogleSheet(false, { forcePull: true, pullMode: mode });
         }
-        function pushAllToGoogleSheet(silent = true) {
+        let pendingCloudPushSilent = false;
+        function pushAllToGoogleSheet(silent = false) {
             if (!getGasSyncUrl()) return alert('請先貼上 Google Apps Script Web App 網址。');
-            if (!confirm(`確定要以目前本機的 ${getExpenses().length} 筆紀錄完整覆蓋 Google Sheet 雲端資料嗎？`)) return;
+            pendingCloudPushSilent = Boolean(silent);
+            const count = getExpenses().length;
+            const descEl = document.getElementById('cloudPushOverwriteDesc');
+            if (descEl) {
+                descEl.innerHTML = `目前本機共有 <b>${count}</b> 筆開支紀錄。請確認是否將目前本機帳本完整覆蓋寫入 Google Sheet：`;
+            }
+            const modalEl = document.getElementById('cloudPushOverwriteModal');
+            if (modalEl && window.bootstrap?.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            } else if (confirm(`確定要以目前本機的 ${count} 筆紀錄完整覆蓋 Google Sheet 雲端資料嗎？`)) {
+                executeCloudPushOverwrite();
+            }
+        }
+        function executeCloudPushOverwrite() {
+            const modalEl = document.getElementById('cloudPushOverwriteModal');
+            if (modalEl && window.bootstrap?.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+            if (getExpenses().length > 0) captureFullLedgerToLocalVault();
             setSyncHeldUntilAction(false); setLocalClearedState(false);
-            enqueueCloudSync({ silent, forceOverwrite: true, clearResetAt: true });
+            enqueueCloudSync({ silent: pendingCloudPushSilent, forceOverwrite: true, clearResetAt: true });
         }
 
         function clearLocalLedgerKeepVault() {
@@ -2688,10 +2995,11 @@
                         variant: 'danger', label: '確定清空並停止同步',
                         onClick: () => {
                             const cur = getExpenses();
-                            if (cur.length) markExpensesDeleted(cur.map(x => x.id));
                             clearPendingEditedIds(cur.map(x => x.id));
                             clearOfflinePendingState();
                             setLocalClearedState(true);
+                            setRestoredGuardState(false);
+                            setImportedHoldState(false);
                             localStorage.setItem(SK.gasAutoSync, 'false');
                             localStorage.setItem(SK.expenses, '[]');
                             syncAutoSyncControlsUI(); updateCalculations(false);
@@ -2712,10 +3020,10 @@
             if (String(res.pass || '').trim() !== String(RESET_PASSCODE)) return alert('密碼錯誤，已取消重置。');
             captureFullLedgerToLocalVault();
             const cur = getExpenses();
-            if (cur.length) markExpensesDeleted(cur.map(x => x.id));
             clearPendingEditedIds(cur.map(x => x.id));
             clearOfflinePendingState();
             setLocalClearedState(true);
+            setRestoredGuardState(false);
             setSyncHeldUntilAction(false);
             localStorage.setItem(SK.gasAutoSync, 'false');
             localStorage.setItem(SK.expenses, '[]');
@@ -2735,13 +3043,118 @@
         let draftMembers = [], draftShares = {}, draftCustomSplit = [], draftDays = [];
         const SYMBOL_MAP = { HKD: 'HK$', TWD: 'NT$', USD: '$', JPY: '¥', CNY: '¥', EUR: '€', GBP: '£', KRW: '₩', SGD: 'S$', AUD: 'A$', THB: '฿' };
 
+        const SETTINGS_ZONE_DEFS = [
+            { key: 'tripInfo', title: '行程識別與基本資訊', iconClass: 'fas fa-passport me-2', pillId: 'settingsTripSummaryPill', defaultPill: 'trip_2026_demo', extraCardClass: '' },
+            { key: 'members', title: '參與人名單與預設分攤', iconClass: 'fas fa-users me-2', pillId: 'settingsMemberSummaryPill', defaultPill: '3 人', extraCardClass: '' },
+            { key: 'currency', title: '幣別與匯率設定', iconClass: 'fas fa-coins me-2', pillId: 'settingsCurrencySummaryPill', defaultPill: 'JPY / HKD', extraCardClass: '' },
+            { key: 'days', title: '行程天數與消費類別', iconClass: 'fas fa-calendar-alt me-2', pillId: 'settingsDaysSummaryPill', defaultPill: '6 天', extraCardClass: '' },
+            { key: 'apply', title: '套用與分享設定', iconClass: 'fas fa-save me-2', pillId: '', defaultPill: '', extraCardClass: '' },
+            { key: 'danger', title: '重置開支狀態', iconClass: 'fas fa-exclamation-triangle me-2 text-danger', pillId: '', defaultPill: '', extraCardClass: 'settings-danger-zone' }
+        ];
+        const SETTINGS_ZONE_KEYS = SETTINGS_ZONE_DEFS.map(z => z.key);
+        const settingsExpandedZones = new Set();
+
+        function renderSettingsCollapsibleZones() {
+            const host = document.getElementById('settingsCollapsibleZonesHost');
+            if (!host) return;
+            bindSettingsDraftPillListeners();
+            host.innerHTML = SETTINGS_ZONE_DEFS.map(def => {
+                const tpl = document.getElementById(`settingsContent-${def.key}`);
+                const bodyInner = tpl ? tpl.innerHTML : '';
+                const pillHtml = def.pillId
+                    ? `<span class="collapsible-zone-count-pill" id="${def.pillId}">${escapeHtmlAttr(def.defaultPill)}</span>`
+                    : '';
+                return `
+                    <div class="accounting-zone collapsible-zone-card ${def.extraCardClass}" id="settingsZone-${def.key}">
+                        <button type="button" class="collapsible-zone-header" id="settingsZoneToggle-${def.key}" aria-expanded="false" onclick="toggleSettingsZone('${def.key}')">
+                            <div class="collapsible-zone-header-top">
+                                <div class="collapsible-zone-title-group">
+                                    <div class="accounting-title"><i class="${def.iconClass}"></i>${escapeHtmlAttr(def.title)}</div>
+                                    ${pillHtml}
+                                </div>
+                                <span class="collapsible-zone-status">
+                                    <span id="settingsZoneHint-${def.key}">已收合</span>
+                                    <i class="fas fa-chevron-down collapse-chevron" id="settingsZoneChev-${def.key}"></i>
+                                </span>
+                            </div>
+                        </button>
+                        <div class="collapsible-zone-body" id="settingsZoneBody-${def.key}">
+                            ${bodyInner}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function applySettingsZoneState(zone, open) {
+            setCollapsibleElementState({
+                bodyId: `settingsZoneBody-${zone}`,
+                btnId: `settingsZoneToggle-${zone}`,
+                hintId: `settingsZoneHint-${zone}`,
+                chevId: `settingsZoneChev-${zone}`,
+                open
+            });
+        }
+
+        function toggleSettingsZone(zone) {
+            if (!SETTINGS_ZONE_KEYS.includes(zone)) return;
+            const next = !settingsExpandedZones.has(zone);
+            next ? settingsExpandedZones.add(zone) : settingsExpandedZones.delete(zone);
+            applySettingsZoneState(zone, next);
+        }
+
+        function setAllSettingsZonesExpanded(expand) {
+            settingsExpandedZones.clear();
+            if (expand) SETTINGS_ZONE_KEYS.forEach(z => settingsExpandedZones.add(z));
+            SETTINGS_ZONE_KEYS.forEach(z => applySettingsZoneState(z, expand));
+        }
+
+        function syncSettingsZoneSummaryPills() {
+            const isSettingsActive = document.getElementById('tab-settings')?.classList.contains('active');
+            const tripIdVal = isSettingsActive
+                ? (document.getElementById('cfgTripId')?.value || TRIP_CONFIG.tripId).trim() || TRIP_CONFIG.tripId
+                : TRIP_CONFIG.tripId;
+            const membersCount = isSettingsActive && Array.isArray(draftMembers) ? draftMembers.length : TRIP_CONFIG.members.length;
+            const daysCount = isSettingsActive && Array.isArray(draftDays) ? draftDays.length : TRIP_CONFIG.days.length;
+
+            let currencySummary = (TRIP_CONFIG.foreignCurrency && TRIP_CONFIG.foreignCurrency !== TRIP_CONFIG.baseCurrency)
+                ? `${TRIP_CONFIG.foreignCurrency} / ${TRIP_CONFIG.baseCurrency}` : TRIP_CONFIG.baseCurrency;
+            if (isSettingsActive) {
+                const bCurr = (document.getElementById('cfgBaseCurrency')?.value || TRIP_CONFIG.baseCurrency).trim().toUpperCase() || TRIP_CONFIG.baseCurrency;
+                const enableF = Boolean(document.getElementById('cfgEnableForeignCurrency')?.checked);
+                const fCurr = enableF ? ((document.getElementById('cfgForeignCurrency')?.value || '').trim().toUpperCase()) : '';
+                currencySummary = (fCurr && fCurr !== bCurr) ? `${fCurr} / ${bCurr}` : bCurr;
+            }
+
+            const tPill = document.getElementById('settingsTripSummaryPill');
+            if (tPill) tPill.textContent = tripIdVal;
+            const mPill = document.getElementById('settingsMemberSummaryPill');
+            if (mPill) mPill.textContent = `${membersCount} 人`;
+            const cPill = document.getElementById('settingsCurrencySummaryPill');
+            if (cPill) cPill.textContent = currencySummary;
+            const dPill = document.getElementById('settingsDaysSummaryPill');
+            if (dPill) dPill.textContent = `${daysCount} 天`;
+        }
+
+        function bindSettingsDraftPillListeners() {
+            const host = document.getElementById('tab-settings');
+            if (!host || host.dataset.pillSyncBound === '1') return;
+            host.dataset.pillSyncBound = '1';
+            const handler = () => syncSettingsZoneSummaryPills();
+            host.addEventListener('input', handler);
+            host.addEventListener('change', handler);
+        }
+
         function switchMainTab(tab) {
             document.querySelectorAll('.main-tab-content').forEach(el => el.classList.toggle('active', el.id === `tab-${tab}`));
             const isSet = tab === 'settings';
             document.getElementById('headerSettingsToggleBtn')?.classList.toggle('is-active', isSet);
             const icon = document.getElementById('headerSettingsToggleIcon');
             if (icon) icon.className = isSet ? 'fas fa-times' : 'fas fa-cog';
-            if (isSet) populateSettingsFormFromConfig();
+            if (isSet) {
+                setAllSettingsZonesExpanded(false);
+                syncSettingsZoneSummaryPills();
+                populateSettingsFormFromConfig();
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         const toggleHeaderSettingsTab = () => switchMainTab(document.getElementById('tab-settings')?.classList.contains('active') ? 'accounting' : 'settings');
@@ -2850,12 +3263,14 @@
             if (!name || draftMembers.includes(name)) return;
             draftMembers.push(name); draftShares[name] = 1; inp.value = '';
             renderSettingsMembersUI();
+            syncSettingsZoneSummaryPills();
         }
         function removeMemberInSettings(idx) {
             if (draftMembers.length <= 1) return alert('至少需保留 1 位參與人。');
             const removed = draftMembers.splice(idx, 1)[0];
             delete draftShares[removed];
             renderSettingsMembersUI();
+            syncSettingsZoneSummaryPills();
         }
         function toggleDraftCustomMember(m) {
             if (draftCustomSplit.includes(m) && draftCustomSplit.length > 1) draftCustomSplit = draftCustomSplit.filter(x => x !== m);
@@ -2925,11 +3340,13 @@
             }
             draftDays.push({ dayLabel: `Day ${n}`, date: shortDate, fullDate });
             renderSettingsDaysUI();
+            syncSettingsZoneSummaryPills();
         }
         function removeDayRowInSettings(idx) {
             if (draftDays.length <= 1) return;
             draftDays.splice(idx, 1);
             renderSettingsDaysUI();
+            syncSettingsZoneSummaryPills();
         }
 
         function saveTripSettingsFromUI() {
@@ -3036,6 +3453,7 @@
             catToggle.style.gridTemplateColumns = `repeat(${Math.min(DEFAULT_CATEGORIES.length, 4)}, minmax(0, 1fr))`;
             catToggle.innerHTML = DEFAULT_CATEGORIES.map((c, i) => `<button type="button" class="category-toggle-btn ${i === 0 ? 'active' : ''}" data-category="${escapeHtmlAttr(c)}" onclick="selectFormCategory('${escapeHtmlAttr(c)}')">${escapeHtmlAttr(c)}</button>`).join('');
             selectFormCategory(DEFAULT_CATEGORIES[0]);
+            syncSettingsZoneSummaryPills();
             renderQuickInputChips();
         }
 
@@ -3077,6 +3495,17 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            renderSettingsCollapsibleZones();
+            const expForm = document.getElementById('expenseForm');
+            if (expForm && !expForm.dataset.tactileBound) {
+                expForm.dataset.tactileBound = '1';
+                expForm.addEventListener('keydown', (e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        if (typeof expForm.requestSubmit === 'function') expForm.requestSubmit();
+                    }
+                });
+            }
             applyThemeMode(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
             const savedUrl = localStorage.getItem(SK.gasUrl);
             if (savedUrl) document.getElementById('gasSyncUrlInput').value = savedUrl;
@@ -3087,7 +3516,11 @@
             renderLocalVaultUI();
             updateCalculations(false);
 
-            if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isBrowserOffline() && !isLocalClearedState()) {
+            if (isCloudAutoSyncEnabled() && isSyncHeldUntilAction() && isProtectedHoldRequired()) {
+                const badge = document.getElementById('cloudSyncStatusBadge');
+                if (badge) badge.classList.remove('d-none');
+                updateCloudSyncBadge(getArmedHoldBadgeText(), 'held');
+            } else if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isBrowserOffline() && !isLocalClearedState()) {
                 if (hasPendingLocalMutations()) {
                     flushPendingMutationsToCloud('偵測到未同步變更');
                 } else if (!isSyncHeldUntilAction()) {
