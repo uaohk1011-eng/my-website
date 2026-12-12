@@ -1420,7 +1420,7 @@
 
     <script>
         const TRIP_CONFIG = {
-            tripId: 'tokyo_2086_12',
+            tripId: 'tokyo_2056_12',
             tripTitle: '東京6日遊',
             periodLabel: '2026-12-03 to 2026-12-08',
             baseCurrency: 'HKD',
@@ -1431,12 +1431,12 @@
         };
 
         const ACTIVE_TRIP_STORAGE_KEY = 'universal_expense_active_trip_id_v1';
+        const HOST_DEFAULT_TRIP_ID = TRIP_CONFIG.tripId;
 
         (function initTripConfigFromEnv() {
             try {
                 const urlTripId = new URLSearchParams(window.location.search).get('tripId');
-                const savedTripId = localStorage.getItem(ACTIVE_TRIP_STORAGE_KEY);
-                const initialTripId = urlTripId || savedTripId || TRIP_CONFIG.tripId;
+                const initialTripId = urlTripId || HOST_DEFAULT_TRIP_ID;
                 if (initialTripId) {
                     TRIP_CONFIG.tripId = initialTripId;
                     localStorage.setItem(ACTIVE_TRIP_STORAGE_KEY, initialTripId);
@@ -1444,10 +1444,36 @@
             } catch (e) {}
         })();
 
-        function notifyExpenseIframeTripChange({ tripId, title, scriptUrl } = {}) {
+        function getExpenseHandshakePayload({ tripId, title, scriptUrl } = {}) {
+            const rateVal = localStorage.getItem('tokyo_rate_jpy100') || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
             const targetTripId = tripId || TRIP_CONFIG.tripId;
             const targetTitle = title || TRIP_CONFIG.tripTitle;
             const targetScriptUrl = scriptUrl || TRIP_CONFIG.defaultGasWebAppUrl;
+            return {
+                type: 'SET_TRIP_ID',
+                tripId: targetTripId,
+                trip: targetTripId,
+                title: targetTitle,
+                tripTitle: targetTitle,
+                periodLabel: TRIP_CONFIG.periodLabel,
+                cur: TRIP_CONFIG.foreignCurrency,
+                foreignCurrency: TRIP_CONFIG.foreignCurrency,
+                baseCur: TRIP_CONFIG.baseCurrency,
+                baseCurrency: TRIP_CONFIG.baseCurrency,
+                unit: 100,
+                rate: Number(rateVal) || 5.10,
+                days: Number(ITINERARY_DATA.length || 6),
+                start: '2026-12-03',
+                members: 'Kaho,Dicken,Jason',
+                gasUrl: targetScriptUrl,
+                scriptUrl: targetScriptUrl,
+                forceOverride: true
+            };
+        }
+
+        function notifyExpenseIframeTripChange({ tripId, title, scriptUrl } = {}) {
+            const payload = getExpenseHandshakePayload({ tripId, title, scriptUrl });
+            const targetTripId = payload.tripId;
 
             try {
                 localStorage.setItem(ACTIVE_TRIP_STORAGE_KEY, targetTripId);
@@ -1461,17 +1487,17 @@
                     }
                 } catch (e) {}
 
-                frame.contentWindow.postMessage(
-                    {
-                        type: 'SET_TRIP_ID',
-                        tripId: targetTripId,
-                        title: targetTitle,
-                        scriptUrl: targetScriptUrl
-                    },
-                    '*'
-                );
+                frame.contentWindow.postMessage(payload, '*');
             }
         }
+
+        window.addEventListener('message', (event) => {
+            const data = event && event.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'EXPENSE_IFRAME_READY' || data.type === 'REQUEST_TRIP_CONFIG') {
+                notifyExpenseIframeTripChange();
+            }
+        });
 
         function changeActiveTrip({ tripId, title, scriptUrl } = {}) {
             if (!tripId) return;
@@ -1675,11 +1701,12 @@
         function getExpenseFinalUrl() {
             const rateVal = localStorage.getItem('tokyo_rate_jpy100') || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
             const activeTripId = TRIP_CONFIG.tripId;
-            const currentTheme = getCurrentHostThemeMode();
             const params = new URLSearchParams({
                 tripId: activeTripId,
                 trip: activeTripId,
                 title: TRIP_CONFIG.tripTitle,
+                tripTitle: TRIP_CONFIG.tripTitle,
+                periodLabel: TRIP_CONFIG.periodLabel,
                 cur: TRIP_CONFIG.foreignCurrency,
                 baseCur: TRIP_CONFIG.baseCurrency,
                 unit: '100',
@@ -1688,8 +1715,6 @@
                 start: '2026-12-03',
                 members: 'Kaho,Dicken,Jason',
                 gasUrl: TRIP_CONFIG.defaultGasWebAppUrl,
-                theme: currentTheme,
-                mode: currentTheme,
                 ret: getCurrentPageFileName(),
                 _t: String(Date.now())
             });
@@ -1708,7 +1733,6 @@
             if (!expenseIframeInitialized || currentLoadedTrip !== TRIP_CONFIG.tripId) {
                 frame.onload = () => {
                     notifyExpenseIframeTripChange();
-                    syncThemeToExpenseIframe(getCurrentHostThemeMode());
                 };
                 frame.src = targetUrl;
                 frame.setAttribute('data-loaded-url', targetUrl);
@@ -1716,7 +1740,6 @@
                 expenseIframeInitialized = true;
             } else {
                 notifyExpenseIframeTripChange();
-                syncThemeToExpenseIframe(getCurrentHostThemeMode());
             }
 
             overlay.classList.add('active');
@@ -1747,7 +1770,6 @@
             const targetUrl = getExpenseFinalUrl();
             frame.onload = () => {
                 notifyExpenseIframeTripChange();
-                syncThemeToExpenseIframe(getCurrentHostThemeMode());
             };
             frame.setAttribute('data-loaded-url', targetUrl);
             frame.setAttribute('data-loaded-trip-id', TRIP_CONFIG.tripId);
@@ -1942,40 +1964,6 @@
 
         const THEME_STORAGE_KEY = 'tokyo_theme_mode';
 
-        function getCurrentHostThemeMode() {
-            return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        }
-
-        function syncThemeToExpenseIframe(modeOrBool) {
-            const mode = (modeOrBool === true || modeOrBool === 'dark')
-                ? 'dark'
-                : (modeOrBool === false || modeOrBool === 'light')
-                    ? 'light'
-                    : getCurrentHostThemeMode();
-            const isDark = mode === 'dark';
-            const frame = document.getElementById('expenseIframe');
-            if (!frame || !frame.contentWindow) return;
-
-            try {
-                if (frame.contentWindow.localStorage) {
-                    frame.contentWindow.localStorage.setItem('universal_expense_theme_mode_v1', mode);
-                    frame.contentWindow.localStorage.setItem('tokyo_theme_mode', mode);
-                }
-            } catch (e) {}
-
-            try {
-                frame.contentWindow.postMessage(
-                    {
-                        type: 'SET_THEME',
-                        theme: mode,
-                        mode: mode,
-                        isDark: isDark
-                    },
-                    '*'
-                );
-            } catch (e) {}
-        }
-
         function applyThemeMode(mode) {
             const isDark = mode === 'dark';
             document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -1989,7 +1977,6 @@
             if (label) {
                 label.textContent = isDark ? '日間模式' : '深夜模式';
             }
-            syncThemeToExpenseIframe(isDark);
         }
 
         function toggleDarkMode() {
@@ -2536,8 +2523,6 @@
                 if (!Number.isNaN(d)) {
                     switchDay(d);
                 }
-            } else if (e.key === ACTIVE_TRIP_STORAGE_KEY && e.newValue && e.newValue !== TRIP_CONFIG.tripId) {
-                changeActiveTrip({ tripId: e.newValue });
             }
         });
 

@@ -2355,22 +2355,22 @@
                 <div class="row g-2">
                     <div class="col-6">
                         <label class="form-label small text-muted mb-1">結算主幣別代碼</label>
-                        <input type="text" id="cfgBaseCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" placeholder="HKD">
+                        <input type="text" id="cfgBaseCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" placeholder="HKD" oninput="onSettingsCurrencyCodeChange('base', this.value)" onchange="onSettingsCurrencyCodeChange('base', this.value)">
                     </div>
                     <div class="col-6">
                         <label class="form-label small text-muted mb-1">主幣別符號</label>
-                        <input type="text" id="cfgBaseCurrencySymbol" class="form-control form-control-sm" maxlength="4" placeholder="$">
+                        <input type="text" id="cfgBaseCurrencySymbol" class="form-control form-control-sm" maxlength="4" placeholder="$" oninput="onSettingsCurrencySymbolManualInput('base')">
                     </div>
                 </div>
 
                 <div class="row g-2 mt-1" id="cfgForeignCurrencyFields">
                     <div class="col-6 col-sm-4">
                         <label class="form-label small text-muted mb-1">當地外幣代碼</label>
-                        <input type="text" id="cfgForeignCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" placeholder="JPY">
+                        <input type="text" id="cfgForeignCurrency" class="form-control form-control-sm fw-bold text-uppercase" maxlength="6" placeholder="JPY" oninput="onSettingsCurrencyCodeChange('foreign', this.value)" onchange="onSettingsCurrencyCodeChange('foreign', this.value)">
                     </div>
                     <div class="col-6 col-sm-4">
                         <label class="form-label small text-muted mb-1">外幣符號</label>
-                        <input type="text" id="cfgForeignCurrencySymbol" class="form-control form-control-sm" maxlength="4" placeholder="¥">
+                        <input type="text" id="cfgForeignCurrencySymbol" class="form-control form-control-sm" maxlength="4" placeholder="¥" oninput="onSettingsCurrencySymbolManualInput('foreign')">
                     </div>
                     <div class="col-12 col-sm-4">
                         <label class="form-label small text-muted mb-1">每100外幣兌主幣</label>
@@ -3681,6 +3681,20 @@
                     ? splitList
                     : (expType === 'personal' ? [payer] : [...ALL_MEMBERS]);
 
+                let parsedShares = undefined;
+                let rawSharesObj = row.splitShares;
+                if (typeof rawSharesObj === 'string' && rawSharesObj.trim().startsWith('{')) {
+                    try { rawSharesObj = JSON.parse(rawSharesObj); } catch (e) { rawSharesObj = null; }
+                }
+                if (rawSharesObj && typeof rawSharesObj === 'object' && !Array.isArray(rawSharesObj)) {
+                    parsedShares = {};
+                    finalSplit.forEach(m => {
+                        const w = Number(rawSharesObj[m]);
+                        parsedShares[m] = (Number.isFinite(w) && w > 0) ? w : getMemberDefaultShare(m);
+                    });
+                }
+                const totalImportedShares = getTotalSharesForList(finalSplit, parsedShares);
+
                 const rawUpdatedAt = (typeof row.updatedAt === 'string' && row.updatedAt.trim())
                     ? row.updatedAt.trim()
                     : ((typeof row.updated_at === 'string' && row.updated_at.trim()) ? row.updated_at.trim() : '');
@@ -3690,8 +3704,9 @@
                     dayLabel,
                     payer,
                     category,
-                    expType: finalSplit.length === 1 ? 'personal' : 'group',
+                    expType: (finalSplit.length === 1 && totalImportedShares === 1) ? 'personal' : 'group',
                     splitWith: finalSplit,
+                    splitShares: parsedShares,
                     name,
                     currency,
                     amount: amt,
@@ -4194,7 +4209,7 @@
             } else {
                 editingExpenseIds.add(id);
             }
-            updateCalculations(true);
+            updateCalculations(false);
         }
 
         function selectFormCategory(catName) {
@@ -4219,7 +4234,7 @@
             item.updatedAt = new Date().toISOString();
             recordLocalVaultMutation('update', item, `類別：${prevCat} ➔ ${target}`, prevSnapshot);
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
-            updateCalculations(true);
+            updateCalculations(false);
         }
 
         function toggleDayGroup(dayLabel) {
@@ -4239,6 +4254,7 @@
             expandedDayGroups.clear();
             if (expandAll) {
                 dayMetaList.forEach(d => expandedDayGroups.add(d.dayLabel));
+                expandedDayGroups.add('__OTHER_DAYS__');
             }
             updateCalculations();
         }
@@ -4960,7 +4976,7 @@
             item.updatedAt = new Date().toISOString();
             recordLocalVaultMutation('update', item, `分攤：${prevSplitLabel} ➔ ${formatSplitSummary(current, nextShares)}`, prevSnapshot);
             saveExpenses(records, { mergeBeforePush: true, touchedIds: new Set([String(id)]) });
-            updateCalculations(true);
+            updateCalculations(false);
         }
 
         /* =========================================================
@@ -6539,9 +6555,13 @@
                 ? (parseFloat(rateInput ? rateInput.value : DEFAULT_RATE) || DEFAULT_RATE)
                 : 100;
             if (HAS_FOREIGN_CURR && !isApplyingCloudData) {
-                localStorage.setItem(SK.rate, rate100.toFixed(2));
-                if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isSyncHeldUntilAction()) {
-                    enqueueCloudSync({ silent: true, mergeBeforePush: true });
+                const prevRate = localStorage.getItem(SK.rate);
+                const nextRateStr = rate100.toFixed(2);
+                if (prevRate !== nextRateStr) {
+                    localStorage.setItem(SK.rate, nextRateStr);
+                    if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isSyncHeldUntilAction()) {
+                        enqueueCloudSync({ silent: true, mergeBeforePush: true });
+                    }
                 }
             }
 
@@ -6564,7 +6584,13 @@
             const personalTotalMap = {};
             const groupShareMap = {};
             const actualShareMap = {};
-            ALL_MEMBERS.forEach(m => {
+            const settlementMembers = [...ALL_MEMBERS];
+            records.forEach(item => {
+                if (item && item.payer && !settlementMembers.includes(item.payer)) {
+                    settlementMembers.push(item.payer);
+                }
+            });
+            settlementMembers.forEach(m => {
                 paidMap[m] = 0;
                 personalTotalMap[m] = 0;
                 groupShareMap[m] = 0;
@@ -6577,7 +6603,7 @@
                 if (HAS_FOREIGN_CURR && item.currency === FOREIGN_CURR) totalForeign += amt;
                 else totalBase += amt;
 
-                const payer = ALL_MEMBERS.includes(item.payer) ? item.payer : ALL_MEMBERS[0];
+                const payer = settlementMembers.includes(item.payer) ? item.payer : settlementMembers[0];
                 const splitWith = normalizeSplitWith(item);
                 const shareMap = getItemMemberShares(item);
                 const totalShares = getTotalSharesForList(splitWith, shareMap) || 1;
@@ -6789,6 +6815,139 @@
                             </div>
                         `;
                     });
+
+                    const validDayLabels = new Set(dayMetaList.map(d => d.dayLabel));
+                    const orphanItems = filteredRecords.filter(r => !validDayLabels.has(r.dayLabel));
+                    if (orphanItems.length > 0) {
+                        let orphanBase = 0;
+                        let orphanForeign = 0;
+                        orphanItems.forEach(it => {
+                            const a = Number(it.amount || 0);
+                            if (HAS_FOREIGN_CURR && it.currency === FOREIGN_CURR) orphanForeign += a;
+                            else orphanBase += a;
+                        });
+                        const orphanConvertedBase = orphanBase + (HAS_FOREIGN_CURR ? orphanForeign * (rate100 / 100) : 0);
+                        const orphanGroupKey = '__OTHER_DAYS__';
+                        const isOrphanOpen = expandedDayGroups.has(orphanGroupKey);
+
+                        const orphanItemsHtml = orphanItems.map(item => {
+                            const amt = Number(item.amount || 0);
+                            const amountBaseVal = convertToBase(item.currency, amt, rate100);
+                            const originalAmtText = formatItemCurrencyAmount(item.currency, amt);
+                            const baseEquivText = (HAS_FOREIGN_CURR && item.currency === FOREIGN_CURR)
+                                ? `${BASE_CURR} ${BASE_SYM}${amountBaseVal.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
+                                : '';
+                            const isEditing = editingExpenseIds.has(item.id);
+                            const splitWith = normalizeSplitWith(item);
+                            const shareMap = getItemMemberShares(item);
+                            const splitSummaryText = formatSplitSummary(splitWith, shareMap);
+
+                            const dayOptions = `<option value="${escapeHtmlAttr(item.dayLabel)}" selected>${escapeHtmlAttr(item.dayLabel)} (目前行程外)</option>` +
+                                dayMetaList.map(d => `<option value="${escapeHtmlAttr(d.dayLabel)}">${escapeHtmlAttr(d.dayLabel)} (${escapeHtmlAttr(d.date)})</option>`).join('');
+
+                            const payerOptions = ALL_MEMBERS.map(m =>
+                                `<option value="${escapeHtmlAttr(m)}" ${item.payer === m ? 'selected' : ''}>${escapeHtmlAttr(m)}</option>`
+                            ).join('');
+
+                            const categoryButtonsHtml = DEFAULT_CATEGORIES.map(cat =>
+                                `<button type="button" class="category-toggle-btn ${(item.category || DEFAULT_CATEGORIES[0]) === cat ? 'active' : ''}" onclick="setItemCategory('${item.id}', '${escapeHtmlAttr(cat)}')">${escapeHtmlAttr(cat)}</button>`
+                            ).join('');
+
+                            const splitMemberButtonsHtml = ALL_MEMBERS.map(m => {
+                                const isIncluded = splitWith.includes(m);
+                                const w = shareMap[m] !== undefined ? shareMap[m] : getMemberDefaultShare(m);
+                                const wLabel = w !== 1 ? ` ×${formatShareNumber(w)}` : '';
+                                return `<button type="button" class="split-member-btn ${isIncluded ? 'active' : ''}" aria-pressed="${isIncluded ? 'true' : 'false'}" onclick="toggleItemSplitMember('${item.id}', '${escapeHtmlAttr(m)}')">${escapeHtmlAttr(m)}${wLabel}</button>`;
+                            }).join('');
+
+                            const currencySelectorHtml = HAS_FOREIGN_CURR
+                                ? `<select class="inline-select fw-bold" onchange="updateItemField('${item.id}', 'currency', this.value)">
+                                       <option value="${escapeHtmlAttr(FOREIGN_CURR)}" ${item.currency === FOREIGN_CURR ? 'selected' : ''}>${escapeHtmlAttr(FOREIGN_CURR)}</option>
+                                       <option value="${escapeHtmlAttr(BASE_CURR)}" ${item.currency === BASE_CURR ? 'selected' : ''}>${escapeHtmlAttr(BASE_CURR)}</option>
+                                   </select>`
+                                : `<span class="inline-select fw-bold text-center d-inline-flex align-items-center justify-content-center">${escapeHtmlAttr(BASE_CURR)}</span>`;
+
+                            const editPanelHtml = isEditing ? `
+                                <div class="expense-edit-panel">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small fw-bold text-primary"><i class="fas fa-pen me-1"></i>修改開支內容（即時儲存）</span>
+                                        <button type="button" class="btn btn-primary btn-sm py-0 px-2" style="font-size: 0.78rem;" onclick="toggleExpenseEdit('${item.id}')">完成</button>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small text-muted mb-1">日期天數</label>
+                                        <select class="inline-select w-100" onchange="updateItemField('${item.id}', 'dayLabel', this.value)">${dayOptions}</select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small text-muted mb-1">項目名稱</label>
+                                        <input type="text" class="inline-input fw-bold" value="${escapeHtmlAttr(item.name)}" onchange="updateItemField('${item.id}', 'name', this.value)" placeholder="消費項目名稱">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small text-muted mb-1">類別</label>
+                                        <div class="category-toggle-group" style="grid-template-columns: repeat(${Math.min(DEFAULT_CATEGORIES.length, 4)}, minmax(0, 1fr));">${categoryButtonsHtml}</div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small text-muted mb-1">分攤成員（${escapeHtmlAttr(splitSummaryText)}）</label>
+                                        <div class="split-members-group" style="grid-template-columns: repeat(${Math.min(ALL_MEMBERS.length, 4)}, minmax(0, 1fr));">${splitMemberButtonsHtml}</div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small text-muted mb-1">付款人</label>
+                                        <select class="inline-select w-100 fw-bold text-primary" onchange="updateItemField('${item.id}', 'payer', this.value)">${payerOptions}</select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small text-muted mb-1">幣別與金額</label>
+                                        <div class="d-flex gap-2 align-items-center">
+                                            ${currencySelectorHtml}
+                                            <input type="number" class="inline-input fw-bold text-end" value="${amt}" step="0.01" onchange="updateItemField('${item.id}', 'amount', this.value)" placeholder="金額">
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : '';
+
+                            return `
+                                <div class="expense-item-card">
+                                    <div class="expense-row-main">
+                                        <div class="expense-left-col">
+                                            <div class="expense-summary-title"><span class="badge bg-warning-subtle text-warning-emphasis border me-1" style="font-size:0.7rem;">${escapeHtmlAttr(item.dayLabel || '未指定')}</span>${escapeHtmlAttr(item.name)}</div>
+                                            <div class="expense-summary-payer">付款人: ${escapeHtmlAttr(item.payer)} · ${escapeHtmlAttr(splitSummaryText)}</div>
+                                        </div>
+                                        <div class="expense-right-col">
+                                            ${baseEquivText
+                                                ? `<div class="expense-amount-stack">
+                                                       <span class="expense-amount-main">${originalAmtText}</span>
+                                                       <span class="expense-amount-hkd">≈ ${baseEquivText}</span>
+                                                   </div>`
+                                                : `<span class="expense-amount-main">${originalAmtText}</span>`
+                                            }
+                                            <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-primary'} btn-sm py-0 px-2" style="font-size: 0.78rem;" onclick="toggleExpenseEdit('${item.id}')" title="修改項目">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.78rem;" onclick="removeExpense('${item.id}')" title="刪除項目">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    ${editPanelHtml}
+                                </div>
+                            `;
+                        }).join('');
+
+                        html += `
+                            <div class="day-group-wrapper">
+                                <button type="button" id="dayGroupHeader-${orphanGroupKey}" class="day-group-header ${isOrphanOpen ? 'is-expanded' : ''}" onclick="toggleDayGroup('${orphanGroupKey}')">
+                                    <span><i class="far fa-calendar-times text-warning me-1"></i>其他日期（超出目前設定天數）</span>
+                                    <div class="day-group-meta">
+                                        <span class="badge bg-light text-dark border">${orphanItems.length} 筆</span>
+                                        <span class="text-danger small">折合 ${formatBaseShort(orphanConvertedBase)}</span>
+                                        <i class="fas fa-chevron-down collapse-chevron"></i>
+                                    </div>
+                                </button>
+                                <div id="dayGroupBody-${orphanGroupKey}" class="day-group-body ${isOrphanOpen ? 'open' : ''}">
+                                    ${orphanItemsHtml}
+                                </div>
+                            </div>
+                        `;
+                    }
+
                     historyList.innerHTML = html;
                 }
             }
@@ -6800,7 +6959,7 @@
                 <div class="member-balance-list">
             `;
 
-            ALL_MEMBERS.forEach(m => {
+            settlementMembers.forEach(m => {
                 const personalSpent = personalTotalMap[m];
                 const groupShare = groupShareMap[m];
                 const totalConsumption = actualShareMap[m];
@@ -7039,6 +7198,7 @@
         let draftSettingsMemberShares = {};
         let draftSettingsCustomSplit = [];
         let draftSettingsDays = [];
+        let pendingMemberRenames = {};
 
         function getDraftMemberShare(member) {
             const v = Number(draftSettingsMemberShares[member]);
@@ -7049,8 +7209,78 @@
             return memberList.reduce((sum, m) => sum + getDraftMemberShare(m), 0);
         }
 
+        const CURRENCY_SYMBOL_MAP = {
+            HKD: 'HK$',
+            TWD: 'NT$',
+            USD: '$',
+            JPY: '¥',
+            CNY: '¥',
+            EUR: '€',
+            GBP: '£',
+            KRW: '₩',
+            SGD: 'S$',
+            AUD: 'A$',
+            CAD: 'C$',
+            CHF: 'CHF ',
+            THB: '฿',
+            MYR: 'RM',
+            PHP: '₱',
+            VND: '₫',
+            IDR: 'Rp',
+            INR: '₹',
+            AED: 'AED ',
+            SAR: 'SAR ',
+            NZD: 'NZ$'
+        };
+
+        let settingsBaseSymbolManual = false;
+        let settingsForeignSymbolManual = false;
+
+        function lookupCurrencySymbol(code) {
+            const clean = String(code || '').trim().toUpperCase();
+            if (!clean) return '';
+            if (Object.prototype.hasOwnProperty.call(CURRENCY_SYMBOL_MAP, clean)) {
+                return CURRENCY_SYMBOL_MAP[clean];
+            }
+            return '';
+        }
+
+        function onSettingsCurrencySymbolManualInput(kind) {
+            if (kind === 'base') {
+                settingsBaseSymbolManual = true;
+            } else if (kind === 'foreign') {
+                settingsForeignSymbolManual = true;
+            }
+        }
+
+        function onSettingsCurrencyCodeChange(kind, rawCode) {
+            const cleanCode = String(rawCode || '').trim().toUpperCase();
+            const isBase = kind === 'base';
+            const symEl = document.getElementById(isBase ? 'cfgBaseCurrencySymbol' : 'cfgForeignCurrencySymbol');
+            if (!symEl) return;
+
+            const isManual = isBase ? settingsBaseSymbolManual : settingsForeignSymbolManual;
+            const defaultSym = isBase ? '$' : '¥';
+            const prevAuto = symEl.dataset.autoSymbol || '';
+            const mapped = lookupCurrencySymbol(cleanCode);
+            const canAutoUpdate = !isManual || !symEl.value || symEl.value === defaultSym || symEl.value === prevAuto;
+
+            if (canAutoUpdate) {
+                if (mapped) {
+                    symEl.value = mapped;
+                    symEl.dataset.autoSymbol = mapped;
+                } else if (cleanCode) {
+                    symEl.value = '';
+                    symEl.dataset.autoSymbol = '';
+                }
+                if (isBase) settingsBaseSymbolManual = false;
+                else settingsForeignSymbolManual = false;
+            }
+        }
+
         function populateSettingsFormFromConfig() {
             const cfg = sanitizeTripConfig(TRIP_CONFIG);
+            pendingMemberRenames = {};
             draftSettingsMembers = [...cfg.members];
             draftSettingsMemberShares = { ...(cfg.memberShares || {}) };
             draftSettingsMembers.forEach(m => {
@@ -7079,10 +7309,19 @@
             const hasForeign = Boolean(cfg.foreignCurrency && cfg.foreignCurrency !== cfg.baseCurrency);
             const foreignToggle = document.getElementById('cfgEnableForeignCurrency');
             if (foreignToggle) foreignToggle.checked = hasForeign;
+            settingsBaseSymbolManual = false;
+            settingsForeignSymbolManual = false;
             setVal('cfgBaseCurrency', cfg.baseCurrency);
             setVal('cfgBaseCurrencySymbol', cfg.baseCurrencySymbol);
             setVal('cfgForeignCurrency', hasForeign ? cfg.foreignCurrency : 'JPY');
             setVal('cfgForeignCurrencySymbol', hasForeign ? cfg.foreignCurrencySymbol : '¥');
+            const baseSymEl = document.getElementById('cfgBaseCurrencySymbol');
+            const foreignSymEl = document.getElementById('cfgForeignCurrencySymbol');
+            if (baseSymEl) baseSymEl.dataset.autoSymbol = lookupCurrencySymbol(cfg.baseCurrency) || '';
+            if (foreignSymEl) {
+                const fCode = hasForeign ? cfg.foreignCurrency : 'JPY';
+                foreignSymEl.dataset.autoSymbol = lookupCurrencySymbol(fCode) || '';
+            }
             setVal('cfgDefaultRate', cfg.defaultRate100ToBase.toFixed(2));
             toggleSettingsForeignCurrencyFields();
 
@@ -7396,6 +7635,17 @@
             draftSettingsMemberShares[nextName] = preservedShare;
             draftSettingsCustomSplit = draftSettingsCustomSplit.map(m => m === oldName ? nextName : m);
 
+            const origRenameKey = Object.keys(pendingMemberRenames).find(k => pendingMemberRenames[k] === oldName);
+            if (origRenameKey) {
+                if (origRenameKey === nextName) {
+                    delete pendingMemberRenames[origRenameKey];
+                } else {
+                    pendingMemberRenames[origRenameKey] = nextName;
+                }
+            } else {
+                pendingMemberRenames[oldName] = nextName;
+            }
+
             const payerSelect = document.getElementById('cfgDefaultPayer');
             const nextPayer = (payerSelect && payerSelect.value === oldName) ? nextName : (payerSelect ? payerSelect.value : nextName);
             renderSettingsMembersUI(nextPayer);
@@ -7642,9 +7892,52 @@
         }
 
         async function saveTripSettingsFromUI() {
+            const renameEntries = Object.entries(pendingMemberRenames).filter(([oldM, newM]) => oldM && newM && oldM !== newM);
             const nextCfg = collectConfigFromSettingsForm();
             const saved = saveTripToRegistry(nextCfg);
             const meta = TripSettingsCloudSync.markLocalSettingsSaved(saved);
+
+            if (renameEntries.length > 0) {
+                const renameMap = Object.fromEntries(renameEntries);
+                const records = getExpenses();
+                const nowIso = new Date().toISOString();
+                const touchedIds = new Set();
+                records.forEach(item => {
+                    let itemChanged = false;
+                    if (item.payer && renameMap[item.payer]) {
+                        item.payer = renameMap[item.payer];
+                        itemChanged = true;
+                    }
+                    if (Array.isArray(item.splitWith)) {
+                        const mappedSplit = item.splitWith.map(m => renameMap[m] || m);
+                        if (JSON.stringify(mappedSplit) !== JSON.stringify(item.splitWith)) {
+                            item.splitWith = Array.from(new Set(mappedSplit));
+                            itemChanged = true;
+                        }
+                    }
+                    if (item.splitShares && typeof item.splitShares === 'object') {
+                        const nextShares = {};
+                        let sharesChanged = false;
+                        Object.entries(item.splitShares).forEach(([k, v]) => {
+                            const mappedKey = renameMap[k] || k;
+                            if (mappedKey !== k) sharesChanged = true;
+                            nextShares[mappedKey] = v;
+                        });
+                        if (sharesChanged) {
+                            item.splitShares = nextShares;
+                            itemChanged = true;
+                        }
+                    }
+                    if (itemChanged) {
+                        item.updatedAt = nowIso;
+                        touchedIds.add(String(item.id));
+                    }
+                });
+                if (touchedIds.size > 0) {
+                    saveExpenses(records, { silent: true, mergeBeforePush: true, touchedIds });
+                }
+                pendingMemberRenames = {};
+            }
 
             try {
                 const url = new URL(window.location.href);
@@ -7652,8 +7945,8 @@
                 window.history.replaceState({}, document.title, url.toString());
             } catch (e) {}
 
-            applyTripConfigAndReloadUI(saved, `<i class="fas fa-check-circle text-success me-1"></i> 已儲存並套用行程設定（共 ${saved.members.length} 位參與人）！`);
-            switchMainTab('accounting');
+            applyTripConfigAndReloadUI(saved, `<i class="fas fa-check-circle text-success me-1"></i> 已儲存並套用行程設定（共 ${saved.members.length} 位參與人），已保留在設定頁！`);
+            populateSettingsFormFromConfig();
 
             const gasUrl = getGasSyncUrl();
             if (gasUrl && isCloudAutoSyncEnabled() && !isBrowserOffline()) {
@@ -7923,6 +8216,12 @@
             const urlCfg = parseConfigFromUrlHashOrQuery();
             if (urlCfg) {
                 applyTripConfigAndReloadUI(urlCfg, `<i class="fas fa-check-circle text-success me-1"></i> 已從主頁連結切換行程！`);
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('tripId', urlCfg.tripId);
+                    url.hash = '';
+                    window.history.replaceState({}, document.title, url.toString());
+                } catch (e) {}
                 if (getGasSyncUrl() && isCloudAutoSyncEnabled() && !isSyncHeldUntilAction() && !isBrowserOffline()) {
                     syncFromGoogleSheet(true);
                 }
