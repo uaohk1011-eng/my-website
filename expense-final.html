@@ -389,6 +389,32 @@
             transform: scale(0.985);
         }
 
+
+        .private-local-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+            background: rgba(100, 116, 139, 0.14); color: var(--ink-muted);
+            border: 1px solid rgba(100, 116, 139, 0.25); margin-right: 5px; vertical-align: middle;
+        }
+        :root[data-theme="dark"] .private-local-badge {
+            background: rgba(148, 163, 184, 0.18); color: #CBD5E1; border-color: rgba(148, 163, 184, 0.35);
+        }
+        .btn-private-sync-toggle {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            border-radius: 999px; font-weight: 700; padding: 6px 12px; font-size: 0.8rem;
+            border: 1px solid #CBD5E1; background: var(--bg-card); color: var(--ink-secondary);
+            cursor: pointer; transition: all 0.16s ease;
+        }
+        .btn-private-sync-toggle.is-enabled {
+            background: #EFF6FF; border-color: #60A5FA; color: #1D4ED8;
+        }
+        :root[data-theme="dark"] .btn-private-sync-toggle {
+            background: #0F172A; border-color: var(--line-soft); color: var(--ink-primary);
+        }
+        :root[data-theme="dark"] .btn-private-sync-toggle.is-enabled {
+            background: rgba(59, 130, 246, 0.22); border-color: #60A5FA; color: #93C5FD;
+        }
+
         /* ================= 7. 深夜模式統一覆寫 ================= */
         :root[data-theme="dark"] .bg-light, :root[data-theme="dark"] .bg-white,
         :root[data-theme="dark"] .expense-item-card, :root[data-theme="dark"] .day-group-header,
@@ -662,9 +688,9 @@
                 </form>
             </div>
 
-            <!-- 2. 匯率與總覽 -->
+            <!-- 2. 開支總覽 -->
             <div class="accounting-zone">
-                <div class="accounting-title mb-3"><i class="fas fa-calculator me-2"></i>匯率與分帳結算</div>
+                <div class="accounting-title mb-3"><i class="fas fa-calculator me-2"></i>開支總覽</div>
                 <div class="p-3 bg-light rounded-3 border text-center">
                     <div class="overview-mode-bar">
                         <div class="overview-segmented" id="overviewModeToggle">
@@ -774,11 +800,15 @@
                             <span class="input-group-text">GAS 網址</span>
                             <input type="url" id="gasSyncUrlInput" class="form-control" value="https://script.google.com/macros/s/AKfycbzv-cCIABLSgOWrv3q9LyPrcra63yzWKZH7D7M8F4JLrO8LfogeVPyqJlFNfCM-zHvp8g/exec" placeholder="貼上 Google Apps Script Web App 網址" onchange="saveGasSyncUrl(this.value)">
                         </div>
-                        <div class="mb-2">
+                        <div class="mb-2 d-grid gap-2">
                             <input type="checkbox" id="cloudAutoSyncSwitch" checked style="display:none;">
                             <button type="button" id="autoSyncToggleBtn" class="btn-auto-sync-toggle w-100" onclick="onAutoSyncToggleButtonClick()">
                                 <i class="fas fa-pause-circle" id="autoSyncToggleIcon"></i>
                                 <span id="autoSyncToggleLabel">停止 Google Sheet 自動同步</span>
+                            </button>
+                            <button type="button" id="privateSyncToggleBtn" class="btn-private-sync-toggle w-100" onclick="onToggleUploadPrivatePref()">
+                                <i class="fas fa-user-lock" id="privateSyncToggleIcon"></i>
+                                <span id="privateSyncToggleLabel">純私帳同步：已關閉（僅留本機）</span>
                             </button>
                         </div>
                         <div class="expense-action-grid">
@@ -1091,6 +1121,7 @@
                 gasSyncHold: `${ns}_gas_sync_hold_v1`, lastSyncedRev: `${ns}_last_synced_rev_v1`,
                 lastSyncedReset: `${ns}_last_synced_reset_v1`, offlinePending: `${ns}_offline_pending_sync_v1`,
                 settingsUpdatedAt: `${ns}_settings_updated_at_v1`, settingsDirty: `${ns}_settings_dirty_v1`,
+                pendingCloudDelete: `${ns}_pending_cloud_delete_ids_v1`, uploadPrivatePref: `${ns}_upload_private_pref_v1`,
                 ledgerOpen: `${ns}_ledger_zone_expanded_v1`, settlementOpen: `${ns}_settlement_zone_expanded_v1`,
                 dataSuiteOpen: `${ns}_data_suite_expanded_v1`
             };
@@ -1377,9 +1408,14 @@
                 const insertIdx = Math.min(Math.max(0, index), records.length);
                 records.splice(insertIdx, 0, restored);
                 unmarkExpensesDeleted([item.id]);
-                markExpensesEdited([item.id]);
+                clearPendingCloudDeleteIds([item.id]);
                 recordLocalVaultMutation('create', restored, `復原刪除 (${restored.dayLabel})`);
-                saveExpenses(records, { touchedIds: new Set([String(item.id)]) });
+                if (isPurePrivateExpense(restored) && !shouldUploadPrivateExpenses()) {
+                    localStorage.setItem(SK.expenses, JSON.stringify(records));
+                } else {
+                    markExpensesEdited([item.id]);
+                    saveExpenses(records, { touchedIds: new Set([String(item.id)]) });
+                }
                 updateCalculations(false);
             }
             showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已復原「${escapeHtmlAttr(item.name)}」`, 2000);
@@ -1606,6 +1642,7 @@
         function setSyncHeldUntilAction(flag) {
             flag ? localStorage.setItem(SK.gasSyncHold, 'true') : localStorage.removeItem(SK.gasSyncHold);
             syncAutoSyncControlsUI();
+            syncPrivatePrefToggleUI();
         }
         function setLocalClearedState(flag) {
             flag ? localStorage.setItem(SK.localCleared, 'true') : localStorage.removeItem(SK.localCleared);
@@ -1649,6 +1686,41 @@
             persistTombstoneMap(map);
         };
 
+
+        function isPurePrivateExpense(item) {
+            if (!item || typeof item !== 'object') return false;
+            const splitList = normalizeSplitWith(item);
+            const payer = String(item.payer || '').trim();
+            return splitList.length === 1 && payer !== '' && String(splitList[0] || '').trim() === payer;
+        }
+        const shouldUploadPrivateExpenses = () => localStorage.getItem(SK.uploadPrivatePref) === 'true';
+        function setUploadPrivatePref(flag) {
+            localStorage.setItem(SK.uploadPrivatePref, flag ? 'true' : 'false');
+            syncPrivatePrefToggleUI();
+        }
+        function syncPrivatePrefToggleUI() {
+            const enabled = shouldUploadPrivateExpenses();
+            const btn = document.getElementById('privateSyncToggleBtn');
+            const icon = document.getElementById('privateSyncToggleIcon');
+            const lbl = document.getElementById('privateSyncToggleLabel');
+            if (btn) btn.classList.toggle('is-enabled', enabled);
+            if (icon) icon.className = enabled ? 'fas fa-user-check' : 'fas fa-user-lock';
+            if (lbl) lbl.textContent = enabled ? '純私帳同步：已開啟（上傳並接收私帳）' : '純私帳同步：已關閉（僅留本機）';
+        }
+        const getPendingCloudDeleteIds = () => {
+            try { return new Set(JSON.parse(localStorage.getItem(SK.pendingCloudDelete) || '[]').map(String)); } catch { return new Set(); }
+        };
+        const markPendingCloudDeleteIds = ids => {
+            const s = getPendingCloudDeleteIds();
+            ids.forEach(id => { if (id) s.add(String(id)); });
+            localStorage.setItem(SK.pendingCloudDelete, JSON.stringify([...s]));
+        };
+        const clearPendingCloudDeleteIds = ids => {
+            const s = getPendingCloudDeleteIds();
+            ids.forEach(id => s.delete(String(id)));
+            localStorage.setItem(SK.pendingCloudDelete, JSON.stringify([...s]));
+        };
+
         const getPendingEditedIds = () => { try { return new Set(JSON.parse(localStorage.getItem(SK.pendingEdited) || '[]').map(String)); } catch { return new Set(); } };
         const markExpensesEdited = ids => { const s = getPendingEditedIds(); ids.forEach(id => s.add(String(id))); localStorage.setItem(SK.pendingEdited, JSON.stringify([...s])); };
         const clearPendingEditedIds = ids => { const s = getPendingEditedIds(); ids.forEach(id => s.delete(String(id))); localStorage.setItem(SK.pendingEdited, JSON.stringify([...s])); };
@@ -1674,17 +1746,23 @@
         }
         function hasPendingLocalMutations() {
             const st = getOfflinePendingState();
-            return Boolean((st && st.hasChanges) || getPendingEditedIds().size > 0);
+            return Boolean((st && st.hasChanges) || getPendingEditedIds().size > 0 || getPendingCloudDeleteIds().size > 0);
         }
 
         function isItemDeletedByTombstone(item, tombMap) {
-            const tomb = tombMap?.get(String(item?.id || ''));
+            const id = String(item?.id || '').trim();
+            if (!id) return false;
+            const tomb = tombMap?.get(id);
             if (!tomb) return false;
-            const itemTs = parseIsoTs(item.updatedAt);
-            return isNaN(itemTs) || itemTs <= tomb.deletedAtTs;
+            const delTs = Number(tomb.deletedAtTs || parseIsoTs(tomb.deletedAt) || 0);
+            if (!delTs) return true;
+            const itemTs = parseIsoTs(item?.updatedAt);
+            return isNaN(itemTs) || itemTs <= delTs;
         }
 
         function mergeExpensesLists(localList, cloudList, preferredIds, tombMap) {
+            const uploadPriv = shouldUploadPrivateExpenses();
+            const cloudDelSet = getPendingCloudDeleteIds();
             const pref = new Set([...(preferredIds || []), ...getPendingEditedIds()]);
             const lMap = new Map(localList.map(i => [String(i.id), i]));
             const cMap = new Map(cloudList.map(i => [String(i.id), i]));
@@ -1693,22 +1771,39 @@
 
             allIds.forEach(id => {
                 const l = lMap.get(id), c = cMap.get(id);
-                if (l && isItemDeletedByTombstone(l, tombMap) && (!c || isItemDeletedByTombstone(c, tombMap))) return;
-                if (c && isItemDeletedByTombstone(c, tombMap) && !l) return;
+                // 若本機是純私帳且目前關閉私帳上傳，無條件保留本機純私帳，不被雲端舊資料或墓碑覆蓋
+                if (l && isPurePrivateExpense(l) && !uploadPriv) {
+                    merged.push(l);
+                    return;
+                }
+                if (cloudDelSet.has(id)) {
+                    if (l && !isItemDeletedByTombstone(l, tombMap)) merged.push(l);
+                    return;
+                }
+                const lDeleted = l ? isItemDeletedByTombstone(l, tombMap) : false;
+                const cDeleted = c ? isItemDeletedByTombstone(c, tombMap) : false;
+                if (lDeleted || cDeleted) {
+                    if (c && !cDeleted && !l) merged.push(c);
+                    else if (l && !lDeleted && !c) merged.push(l);
+                    return;
+                }
                 if (l && c) {
                     if (pref.has(id)) merged.push(l);
                     else merged.push((parseIsoTs(l.updatedAt) || 0) >= (parseIsoTs(c.updatedAt) || 0) ? l : c);
-                } else if (l && !isItemDeletedByTombstone(l, tombMap)) merged.push(l);
-                else if (c && !isItemDeletedByTombstone(c, tombMap)) merged.push(c);
+                } else if (l) merged.push(l);
+                else if (c) merged.push(c);
             });
             return merged;
         }
 
         function findCloudMissingLocalItems(localList, cloudList, tombMap) {
+            const uploadPriv = shouldUploadPrivateExpenses();
             const cIds = new Set(cloudList.map(i => String(i.id)));
             return localList.filter(item => {
                 const id = String(item?.id || '');
-                return id && !cIds.has(id) && !isItemDeletedByTombstone(item, tombMap);
+                if (!id || cIds.has(id) || isItemDeletedByTombstone(item, tombMap)) return false;
+                if (isPurePrivateExpense(item) && !uploadPriv) return false;
+                return true;
             });
         }
 
@@ -1823,7 +1918,8 @@
         function flushPendingMutationsToCloud(reasonLabel = '恢復自動同步') {
             const pending = getOfflinePendingState();
             const editedIds = getPendingEditedIds();
-            if (!pending?.hasChanges && editedIds.size === 0) return false;
+            const cloudDelIds = getPendingCloudDeleteIds();
+            if (!pending?.hasChanges && editedIds.size === 0 && cloudDelIds.size === 0) return false;
             if (!isCloudAutoSyncEnabled() || !getGasSyncUrl() || isBrowserOffline() || isLocalClearedState()) return false;
 
             const mergedIds = new Set([...(pending?.touchedIds || []), ...editedIds]);
@@ -1879,6 +1975,39 @@
             syncFromGoogleSheet(false);
         }
 
+
+        function onToggleUploadPrivatePref() {
+            const next = !shouldUploadPrivateExpenses();
+            setUploadPrivatePref(next);
+            const records = getExpenses();
+            const privateItems = records.filter(x => isPurePrivateExpense(x));
+
+            if (next) {
+                // 從關 -> 開：解除純私帳的本機刪除阻擋，將既有純私帳排入待同步推上雲端並拉取他人私帳
+                const privIds = privateItems.map(x => String(x.id));
+                if (privIds.length > 0) {
+                    unmarkExpensesDeleted(privIds);
+                    clearPendingCloudDeleteIds(privIds);
+                    markExpensesEdited(privIds);
+                }
+                if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isBrowserOffline() && !isLocalClearedState()) {
+                    enqueueCloudSync({ silent: false, mergeBeforePush: true, forceOverwrite: false, touchedIds: new Set(privIds) });
+                } else if (privIds.length > 0) {
+                    markOfflinePendingMutation({ touchedIds: privIds });
+                }
+                updateCalculations(false);
+                showCopyToast(`<i class="fas fa-user-check text-primary me-1"></i> 已開啟私帳同步；已上傳私帳不會隨開關移除，需在開啟同步時手動刪除`, 3200);
+            } else {
+                // 從開 -> 關：此後新私帳不再上傳（已上雲的舊私帳不自動抹除）
+                const privIds = privateItems.map(x => String(x.id));
+                if (privIds.length > 0) {
+                    clearPendingEditedIds(privIds);
+                }
+                updateCalculations(false);
+                showCopyToast(`<i class="fas fa-user-lock text-secondary me-1"></i> 已關閉私帳同步；私人帳不會再被上傳到雲端，僅留本機`, 2800);
+            }
+        }
+
         async function syncFromGoogleSheet(silent = false, options = {}) {
             if (!options.forcePull) {
                 try { await cloudSyncQueue; } catch {}
@@ -1922,8 +2051,9 @@
                     clearPendingEditedIds(normalizedCloud.map(i => i.id));
                 }
 
+                const uploadPriv = shouldUploadPrivateExpenses();
                 const cloudList = mode === 'replace' ? normalizedCloud : normalizedCloud.filter(i => !isItemDeletedByTombstone(i, tombMap));
-                const localList = getExpenses().filter(i => !isItemDeletedByTombstone(i, tombMap));
+                const localList = getExpenses().filter(i => (isPurePrivateExpense(i) && !uploadPriv) || !isItemDeletedByTombstone(i, tombMap));
                 const nextList = mode === 'replace' ? cloudList : mergeExpensesLists(localList, cloudList, getPendingEditedIds(), tombMap);
 
                 if (options.forcePull && localList.length > 0) {
@@ -1990,7 +2120,7 @@
                         if (!url) return;
                         updateCloudSyncBadge('寫入雲端中...', 'syncing');
                         try {
-                            const tombMap = getTombstoneMap();
+                            let tombMap = getTombstoneMap();
                             const activeEditedIds = new Set([...snap.touchedIds, ...getPendingEditedIds()]);
                             let normCloud = null;
                             let cloudMissingItems = [];
@@ -2001,11 +2131,13 @@
                                 if (pullRes.ok) {
                                     const pull = await pullRes.json();
                                     if (pull?.ok !== false && Array.isArray(pull.expenses)) {
+                                        // 重新讀取最新本機墓碑，避免 GET 期間使用者剛刪除的項目被舊快照覆蓋
+                                        tombMap = getTombstoneMap();
                                         if (Array.isArray(pull.deletedTombstones)) {
                                             pull.deletedTombstones.forEach(t => {
                                                 if (t?.id) {
                                                     const id = String(t.id).trim();
-                                                    const ts = t.deletedAtTs || parseIsoTs(t.deletedAt) || 0;
+                                                    const ts = Number(t.deletedAtTs || parseIsoTs(t.deletedAt) || 0);
                                                     const prev = tombMap.get(id);
                                                     if (!prev || ts >= prev.deletedAtTs) {
                                                         tombMap.set(id, { id, deletedAt: t.deletedAt || new Date(ts).toISOString(), deletedAtTs: ts });
@@ -2014,8 +2146,17 @@
                                             });
                                             persistTombstoneMap(tombMap);
                                         }
-                                        const latestLocal = getExpenses().filter(x => !isItemDeletedByTombstone(x, tombMap));
-                                        normCloud = normalizeImportedExpenseList(pull.expenses).filter(x => !isItemDeletedByTombstone(x, tombMap));
+                                        const uploadPrivPre = shouldUploadPrivateExpenses();
+                                        const pendingDelPre = getPendingCloudDeleteIds();
+                                        const latestLocal = getExpenses().filter(x => {
+                                            const id = String(x.id);
+                                            if (pendingDelPre.has(id)) return false;
+                                            return (isPurePrivateExpense(x) && !uploadPrivPre) || !isItemDeletedByTombstone(x, tombMap);
+                                        });
+                                        normCloud = normalizeImportedExpenseList(pull.expenses).filter(x => {
+                                            const id = String(x.id);
+                                            return !pendingDelPre.has(id) && !isItemDeletedByTombstone(x, tombMap);
+                                        });
                                         cloudMissingItems = findCloudMissingLocalItems(latestLocal, normCloud, tombMap);
                                         const latestEditedIds = new Set([...activeEditedIds, ...getPendingEditedIds()]);
                                         const mergedLocal = mergeExpensesLists(latestLocal, normCloud, latestEditedIds, tombMap);
@@ -2036,14 +2177,30 @@
                                 }
                             }
 
+                            // 再次合併最新本機墓碑與待刪清單，確保任何在 GET 過程中發生的刪除都不會遺漏
+                            const latestTombMap = getTombstoneMap();
+                            latestTombMap.forEach((v, k) => {
+                                const prev = tombMap.get(k);
+                                if (!prev || v.deletedAtTs >= prev.deletedAtTs) tombMap.set(k, v);
+                            });
+
+                            const uploadPriv = shouldUploadPrivateExpenses();
+                            const pendingCloudDel = getPendingCloudDeleteIds();
                             const finalEditedIds = new Set([...activeEditedIds, ...getPendingEditedIds()]);
-                            const currentLocalList = getExpenses().filter(x => !isItemDeletedByTombstone(x, tombMap));
+                            const currentLocalList = getExpenses().filter(x => {
+                                const id = String(x.id);
+                                return !pendingCloudDel.has(id) && !isItemDeletedByTombstone(x, tombMap);
+                            });
+                            const syncableLocalList = uploadPriv
+                                ? currentLocalList
+                                : currentLocalList.filter(x => !isPurePrivateExpense(x));
                             const rate100 = parseFloat(document.getElementById('rateForeign100')?.value) || DEFAULT_RATE;
                             const meta = TripSettingsCloudSync.readLocalSettingsMeta();
                             const nowIso = new Date().toISOString();
 
                             let requestPayload;
                             let syncedSummaryCount = 0;
+                            let acknowledgedDeletedIds = [];
 
                             if (snap.forceOverwrite) {
                                 requestPayload = {
@@ -2055,40 +2212,46 @@
                                     rate100ToBase: rate100,
                                     settings: meta.settings,
                                     settingsUpdatedAt: meta.updatedAt || nowIso,
-                                    expenses: currentLocalList,
+                                    expenses: syncableLocalList,
                                     deletedTombstones: Array.from(tombMap.values()),
                                     forceOverwrite: true,
                                     clearResetAt: Boolean(snap.clearResetAt),
                                     updatedAt: nowIso
                                 };
-                                syncedSummaryCount = currentLocalList.length;
+                                syncedSummaryCount = syncableLocalList.length;
+                                acknowledgedDeletedIds = Array.from(pendingCloudDel);
                             } else {
-                                const localById = new Map(currentLocalList.map(it => [String(it.id), it]));
+                                const localById = new Map(syncableLocalList.map(it => [String(it.id), it]));
                                 const cloudById = Array.isArray(normCloud) ? new Map(normCloud.map(it => [String(it.id), it])) : null;
                                 const upsertsMap = new Map();
 
                                 finalEditedIds.forEach(id => {
-                                    const item = localById.get(String(id));
+                                    const sid = String(id);
+                                    if (pendingCloudDel.has(sid) || tombMap.has(sid)) return;
+                                    const item = localById.get(sid);
                                     if (item && !isItemDeletedByTombstone(item, tombMap)) {
-                                        upsertsMap.set(String(id), item);
+                                        upsertsMap.set(sid, item);
                                     }
                                 });
 
                                 if (cloudById) {
-                                    currentLocalList.forEach(item => {
+                                    syncableLocalList.forEach(item => {
                                         const id = String(item.id);
-                                        if (!cloudById.has(id) && !isItemDeletedByTombstone(item, tombMap)) {
+                                        if (!cloudById.has(id) && !pendingCloudDel.has(id) && !isItemDeletedByTombstone(item, tombMap)) {
                                             upsertsMap.set(id, item);
                                         }
                                     });
                                 }
 
-                                const deletedIds = [];
+                                const deletedIdSet = new Set();
                                 tombMap.forEach((tomb, id) => {
-                                    if (finalEditedIds.has(id) || (cloudById && cloudById.has(id))) {
-                                        deletedIds.push(id);
+                                    if (finalEditedIds.has(id) || pendingCloudDel.has(id) || (cloudById && cloudById.has(id))) {
+                                        deletedIdSet.add(id);
                                     }
                                 });
+                                pendingCloudDel.forEach(id => deletedIdSet.add(id));
+                                const deletedIds = Array.from(deletedIdSet);
+                                acknowledgedDeletedIds = deletedIds;
 
                                 const upserts = Array.from(upsertsMap.values());
                                 syncedSummaryCount = upserts.length + deletedIds.length;
@@ -2118,10 +2281,31 @@
                             const res = await postRes.json();
                             if (!res || res.ok === false) throw new Error(res?.error || '寫入失敗');
 
+                            if (Array.isArray(res.deletedTombstones)) {
+                                const syncedTombMap = getTombstoneMap();
+                                res.deletedTombstones.forEach(t => {
+                                    if (t?.id) {
+                                        const id = String(t.id).trim();
+                                        const ts = Number(t.deletedAtTs || parseIsoTs(t.deletedAt) || 0);
+                                        const prev = syncedTombMap.get(id);
+                                        if (!prev || ts >= prev.deletedAtTs) {
+                                            syncedTombMap.set(id, { id, deletedAt: t.deletedAt || new Date(ts).toISOString(), deletedAtTs: ts });
+                                        }
+                                    }
+                                });
+                                persistTombstoneMap(syncedTombMap);
+                            }
+
                             const currentEdited = getPendingEditedIds();
                             finalEditedIds.forEach(id => currentEdited.delete(String(id)));
                             localStorage.setItem(SK.pendingEdited, JSON.stringify([...currentEdited]));
-                            clearOfflinePendingState();
+                            if (acknowledgedDeletedIds.length > 0) {
+                                clearPendingCloudDeleteIds(acknowledgedDeletedIds);
+                                appendLocalOpLog('sync_delete', { id: acknowledgedDeletedIds[0], name: `雲端刪除確認 (${acknowledgedDeletedIds.length} 筆)` }, `IDs: ${acknowledgedDeletedIds.join(', ')}`);
+                            }
+                            if (getPendingCloudDeleteIds().size === 0 && currentEdited.size === 0) {
+                                clearOfflinePendingState();
+                            }
 
                             const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
                             updateCloudSyncBadge(`已同步 ${t}`, 'success');
@@ -2459,7 +2643,14 @@
             const meta = dayMetaList.find(d => d.dayLabel === dayLabel) || dayMetaList[0];
             const payer = document.getElementById('expPayer').value;
             const category = document.getElementById('expCategory').value;
-            const splitWith = formSplitMembers.length ? [...formSplitMembers] : [...ALL_MEMBERS];
+            const activeBtnMembers = Array.from(
+                document.querySelectorAll('#expSplitToggle .split-member-btn.active')
+            ).map(btn => String(btn.dataset.member || '').trim()).filter(Boolean);
+            const orderedActive = ALL_MEMBERS.filter(m => activeBtnMembers.includes(m));
+            const splitWith = orderedActive.length
+                ? orderedActive
+                : (formSplitMembers.length ? [...formSplitMembers] : [...ALL_MEMBERS]);
+            formSplitMembers = [...splitWith];
             const splitShares = {}; splitWith.forEach(m => splitShares[m] = getMemberDefaultShare(m));
             const amount = parseFloat(document.getElementById('expAmount').value);
             if (isNaN(amount) || amount < 0) return;
@@ -2478,7 +2669,11 @@
             records.unshift(newItem);
             setLocalClearedState(false);
             recordLocalVaultMutation('create', newItem, `新增於 ${dayLabel}`);
-            saveExpenses(records, { touchedIds: new Set([newItem.id]) });
+            if (isPurePrivateExpense(newItem) && !shouldUploadPrivateExpenses()) {
+                localStorage.setItem(SK.expenses, JSON.stringify(records));
+            } else {
+                saveExpenses(records, { touchedIds: new Set([newItem.id]) });
+            }
 
             document.getElementById('expName').value = '';
             document.getElementById('expAmount').value = '';
@@ -2493,22 +2688,87 @@
             updateCalculations(false);
         }
 
+
+        function handleItemMutationSync(records, idx, prevItem, updatedItem) {
+            const uploadPriv = shouldUploadPrivateExpenses();
+            const wasPrivate = isPurePrivateExpense(prevItem);
+            const isNowPrivate = isPurePrivateExpense(updatedItem);
+            const oldId = String(updatedItem.id);
+
+            if (uploadPriv) {
+                unmarkExpensesDeleted([oldId]);
+                clearPendingCloudDeleteIds([oldId]);
+                saveExpenses(records, { touchedIds: new Set([oldId]) });
+                return;
+            }
+
+            if (!wasPrivate && isNowPrivate) {
+                // 公帳/代墊 -> 純私帳：保留本機紀錄，通知雲端刪除舊單（絕不推上 upserts）
+                const nowIso = updatedItem.updatedAt || new Date().toISOString();
+                localStorage.setItem(SK.expenses, JSON.stringify(records));
+                clearPendingEditedIds([oldId]);
+                markPendingCloudDeleteIds([oldId]);
+                markExpensesDeleted([oldId], nowIso);
+
+                if (!isApplyingCloudData) {
+                    const autoEnabled = isCloudAutoSyncEnabled();
+                    if (autoEnabled && isSyncHeldUntilAction()) {
+                        setSyncHeldUntilAction(false);
+                        setLocalClearedState(false);
+                        setRestoredGuardState(false);
+                        setImportedHoldState(false);
+                    }
+                    if (autoEnabled && getGasSyncUrl() && !isBrowserOffline()) {
+                        enqueueCloudSync({ silent: true, mergeBeforePush: true, forceOverwrite: false });
+                    } else {
+                        markOfflinePendingMutation({ touchedIds: [oldId], hasDelete: true });
+                        if (!autoEnabled) updateCloudSyncBadge('已停止同步', 'stopped');
+                        else if (isBrowserOffline()) updateCloudSyncBadge('離線待同步', 'secondary');
+                    }
+                }
+                return;
+            }
+
+            if (wasPrivate && !isNowPrivate) {
+                // 純私帳 -> 公帳/代墊：換發全新 ID，徹底避開舊墓碑時間戳衝突
+                const newId = `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                const migratedItem = { ...updatedItem, id: newId };
+                records[idx] = migratedItem;
+                editingExpenseIds.delete(oldId);
+                editingExpenseIds.add(newId);
+                clearPendingEditedIds([oldId]);
+                clearPendingCloudDeleteIds([oldId]);
+                unmarkExpensesDeleted([oldId, newId]);
+                saveExpenses(records, { touchedIds: new Set([newId]) });
+                return;
+            }
+
+            // 純私帳 -> 純私帳（且關閉上傳）：僅更新本機，不觸發雲端同步
+            if (wasPrivate && isNowPrivate) {
+                localStorage.setItem(SK.expenses, JSON.stringify(records));
+                return;
+            }
+
+            // 公帳 -> 公帳
+            saveExpenses(records, { touchedIds: new Set([oldId]) });
+        }
+
         function setItemCategory(id, cat) {
-            const records = getExpenses(), item = records.find(x => x.id === id);
+            const records = getExpenses(), idx = records.findIndex(x => x.id === id), item = idx >= 0 ? records[idx] : null;
             if (!item) return;
-            const prev = { ...item };
+            const prev = { ...item, splitWith: [...(item.splitWith || [])] };
             item.category = cat; item.updatedAt = new Date().toISOString();
             recordLocalVaultMutation('update', item, `類別：${prev.category} ➔ ${cat}`, prev);
-            saveExpenses(records, { touchedIds: new Set([id]) });
+            handleItemMutationSync(records, idx, prev, item);
             updateCalculations(false);
         }
 
         function updateItemMemberShare(id, member, val) {
-            const records = getExpenses(), item = records.find(x => x.id === id);
+            const records = getExpenses(), idx = records.findIndex(x => x.id === id), item = idx >= 0 ? records[idx] : null;
             if (!item) return;
             const num = parseFloat(val);
             if (isNaN(num) || num <= 0) return updateCalculations(false);
-            const prev = { ...item, splitShares: { ...(item.splitShares || {}) } };
+            const prev = { ...item, splitWith: [...(item.splitWith || [])], splitShares: { ...(item.splitShares || {}) } };
             const splitWith = normalizeSplitWith(item);
             const shares = getItemMemberShares(item);
             shares[member] = Number(num.toFixed(2));
@@ -2517,14 +2777,14 @@
             item.expType = (splitWith.length === 1 && getTotalSharesForList(splitWith, shares) === 1) ? 'personal' : 'group';
             item.updatedAt = new Date().toISOString();
             recordLocalVaultMutation('update', item, `份數：${formatSplitSummary(splitWith, shares)}`, prev);
-            saveExpenses(records, { touchedIds: new Set([id]) });
+            handleItemMutationSync(records, idx, prev, item);
             updateCalculations(false);
         }
 
         function resetItemMemberShares(id) {
-            const records = getExpenses(), item = records.find(x => x.id === id);
+            const records = getExpenses(), idx = records.findIndex(x => x.id === id), item = idx >= 0 ? records[idx] : null;
             if (!item) return;
-            const prev = { ...item, splitShares: { ...(item.splitShares || {}) } };
+            const prev = { ...item, splitWith: [...(item.splitWith || [])], splitShares: { ...(item.splitShares || {}) } };
             const splitWith = normalizeSplitWith(item);
             const shares = {};
             splitWith.forEach(m => { shares[m] = getMemberDefaultShare(m); });
@@ -2533,13 +2793,13 @@
             item.expType = (splitWith.length === 1 && getTotalSharesForList(splitWith, shares) === 1) ? 'personal' : 'group';
             item.updatedAt = new Date().toISOString();
             recordLocalVaultMutation('update', item, `重設預設份數：${formatSplitSummary(splitWith, shares)}`, prev);
-            saveExpenses(records, { touchedIds: new Set([id]) });
+            handleItemMutationSync(records, idx, prev, item);
             updateCalculations(false);
             showCopyToast(`<i class="fas fa-undo text-primary me-1"></i> 已重設為預設份數`, 1600);
         }
 
         function toggleItemSplitMember(id, m) {
-            const records = getExpenses(), item = records.find(x => x.id === id);
+            const records = getExpenses(), idx = records.findIndex(x => x.id === id), item = idx >= 0 ? records[idx] : null;
             if (!item) return;
             let cur = normalizeSplitWith(item);
             if (cur.includes(m)) {
@@ -2548,20 +2808,20 @@
             } else {
                 cur = [...ALL_MEMBERS.filter(x => cur.includes(x) || x === m), ...cur.filter(x => !ALL_MEMBERS.includes(x))];
             }
-            const prev = { ...item }, shares = {};
+            const prev = { ...item, splitWith: [...(item.splitWith || [])], splitShares: { ...(item.splitShares || {}) } }, shares = {};
             cur.forEach(x => shares[x] = getMemberDefaultShare(x));
             item.splitWith = cur; item.splitShares = shares;
             item.expType = (cur.length === 1 && getTotalSharesForList(cur, shares) === 1) ? 'personal' : 'group';
             item.updatedAt = new Date().toISOString();
             recordLocalVaultMutation('update', item, `分攤：${formatSplitSummary(cur, shares)}`, prev);
-            saveExpenses(records, { touchedIds: new Set([id]) });
+            handleItemMutationSync(records, idx, prev, item);
             updateCalculations(false);
         }
 
         function updateItemField(id, field, val) {
-            const records = getExpenses(), item = records.find(x => x.id === id);
+            const records = getExpenses(), idx = records.findIndex(x => x.id === id), item = idx >= 0 ? records[idx] : null;
             if (!item) return;
-            const prev = { ...item };
+            const prev = { ...item, splitWith: [...(item.splitWith || [])], splitShares: { ...(item.splitShares || {}) } };
             if (field === 'amount') {
                 const n = parseFloat(val);
                 if (isNaN(n) || n < 0) return updateCalculations(true);
@@ -2575,22 +2835,32 @@
             }
             item.updatedAt = new Date().toISOString();
             recordLocalVaultMutation('update', item, `修改 ${field}`, prev);
-            saveExpenses(records, { touchedIds: new Set([id]) });
+            handleItemMutationSync(records, idx, prev, item);
             updateCalculations(field === 'amount' || field === 'name');
         }
 
         function removeExpense(id) {
-            const records = getExpenses(), idx = records.findIndex(x => x.id === id), target = idx >= 0 ? records[idx] : null;
+            const targetId = String(id || '').trim();
+            const records = getExpenses(), idx = records.findIndex(x => String(x.id) === targetId), target = idx >= 0 ? records[idx] : null;
+            const delIso = new Date().toISOString();
             if (target) {
                 lastDeletedUndoState = { item: { ...target, splitWith: [...(target.splitWith || [])], splitShares: { ...(target.splitShares || {}) } }, index: idx };
-                recordLocalVaultMutation('delete', target, `刪除於 ${target.dayLabel}`, target);
+                recordLocalVaultMutation('delete', target, `刪除於 ${target.dayLabel} [${targetId}]`, target);
             }
-            markExpensesDeleted([id]); markExpensesEdited([id]); editingExpenseIds.delete(id);
-            localStorage.setItem(SK.expenses, JSON.stringify(records.filter(x => x.id !== id)));
+            const isLocalOnlyPrivateDelete = Boolean(target && isPurePrivateExpense(target) && !shouldUploadPrivateExpenses() && !getPendingCloudDeleteIds().has(targetId));
+            editingExpenseIds.delete(id);
+            editingExpenseIds.delete(targetId);
+            localStorage.setItem(SK.expenses, JSON.stringify(records.filter(x => String(x.id) !== targetId)));
             updateCalculations();
             if (target) {
                 showCopyToast(`<span><i class="fas fa-trash-alt text-danger me-1"></i>已刪除「${escapeHtmlAttr(target.name)}」</span><button type="button" class="toast-undo-btn" onclick="undoLastDeletedExpense()">復原</button>`, 4200);
             }
+            clearPendingEditedIds([targetId]);
+            if (isLocalOnlyPrivateDelete) {
+                return;
+            }
+            markExpensesDeleted([targetId], delIso);
+            markPendingCloudDeleteIds([targetId]);
             if (!isApplyingCloudData) {
                 if (isSyncHeldUntilAction()) setSyncHeldUntilAction(false);
                 if (isCloudAutoSyncEnabled() && isProtectedHoldRequired()) {
@@ -2599,9 +2869,9 @@
                     setImportedHoldState(false);
                 }
                 if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isBrowserOffline()) {
-                    enqueueCloudSync({ silent: true, mergeBeforePush: true, forceOverwrite: false, touchedIds: new Set([String(id)]) });
+                    enqueueCloudSync({ silent: true, mergeBeforePush: true, forceOverwrite: false, touchedIds: new Set([targetId]) });
                 } else {
-                    markOfflinePendingMutation({ touchedIds: [id], hasDelete: true });
+                    markOfflinePendingMutation({ touchedIds: [targetId], hasDelete: true });
                     if (isBrowserOffline()) {
                         updateCloudSyncBadge('離線待同步', 'secondary');
                     }
@@ -2670,7 +2940,7 @@
                 <div class="expense-item-card">
                     <div class="expense-row-main">
                         <div class="expense-left-col">
-                            <div class="expense-summary-title">${isOrphan ? `<span class="badge bg-warning-subtle text-warning-emphasis border me-1" style="font-size:0.7rem;">${escapeHtmlAttr(item.dayLabel)}</span>` : ''}${escapeHtmlAttr(item.name)}</div>
+                            <div class="expense-summary-title">${isOrphan ? `<span class="badge bg-warning-subtle text-warning-emphasis border me-1" style="font-size:0.7rem;">${escapeHtmlAttr(item.dayLabel)}</span>` : ''}${(isPurePrivateExpense(item) && !shouldUploadPrivateExpenses()) ? `<span class="private-local-badge" title="純私帳僅留在本機，不上傳雲端"><i class="fas fa-lock"></i>僅本機</span>` : ''}${escapeHtmlAttr(item.name)}</div>
                             <div class="expense-summary-payer">付款人: ${escapeHtmlAttr(item.payer)} · ${escapeHtmlAttr(splitText)}</div>
                         </div>
                         <div class="expense-right-col">
@@ -3272,6 +3542,7 @@
             saveTripToRegistry(next);
             refreshDerivedConfigGlobals(next);
             initDynamicConfigUI();
+            syncPrivatePrefToggleUI();
             populateSettingsFormFromConfig();
             updateCalculations(false);
         }
