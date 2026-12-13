@@ -102,6 +102,7 @@
         .type-toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .split-members-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
         .expense-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .expense-action-grid.is-single-col-mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
         .category-toggle-btn, .type-toggle-btn, .split-member-btn {
             border: 1px solid #CBD5E1; background: #FFF; color: var(--ink-secondary);
@@ -119,7 +120,10 @@
             font-size: 0.82rem; font-weight: 600; padding: 7px 12px; border-radius: 999px; transition: all 0.15s ease;
         }
         .btn-subtle-sync:hover { background: #EEF2FF; color: var(--accent-deep); border-color: #93C5FD; }
-        .expense-grid-btn { width: 100%; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+        .expense-grid-btn {
+            width: 100%; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
+            gap: 4px; text-align: center; white-space: normal; line-height: 1.35; padding: 8px 10px;
+        }
         .btn-rate-refresh { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-weight: 600; white-space: nowrap; }
 
         /* 總覽切換列 */
@@ -457,6 +461,10 @@
         }
         :root[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
 
+        @media (max-width: 480px) {
+            .expense-action-grid { grid-template-columns: 1fr; }
+            .expense-grid-btn { font-size: 0.8rem; padding: 8px 10px; }
+        }
         @media (max-width: 430px) {
             .settings-split-mode-grid { grid-template-columns: 1fr; }
             .settings-day-row { grid-template-columns: 62px 56px minmax(0, 1fr) 32px; gap: 4px; }
@@ -774,8 +782,8 @@
                             </button>
                         </div>
                         <div class="expense-action-grid">
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="openCloudPullChoiceModal()"><i class="fas fa-cloud-download-alt me-1 text-primary"></i>⬇ 從雲端拉取（合併／取代）</button>
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="pushAllToGoogleSheet(false)" style="border-color:#FCA5A5;color:#B91C1C;"><i class="fas fa-cloud-upload-alt me-1"></i>⬆ 整批覆蓋上傳（本機➔雲端）</button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="openCloudPullChoiceModal()"><i class="fas fa-cloud-download-alt text-primary"></i><span>從雲端拉取（合併／取代）</span></button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="pushAllToGoogleSheet(false)" style="border-color:#FCA5A5;color:#B91C1C;"><i class="fas fa-cloud-upload-alt"></i><span>整批覆蓋上傳（本機➔雲端）</span></button>
                         </div>
                         <div class="text-muted mt-2" id="cloudSyncHintText" style="font-size: 0.75rem;"><b>從雲端拉取</b>可選「對比補上」或「完整取代」；<b>整批覆蓋上傳</b>會以目前本機帳本覆蓋 Google Sheet，操作前請留意方向。</div>
                     </div>
@@ -1377,18 +1385,83 @@
             showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已復原「${escapeHtmlAttr(item.name)}」`, 2000);
         }
 
+        const PARENT_THEME_STORAGE_KEY = 'tokyo_theme_mode';
+
+        function resolveInitialThemeMode() {
+            try {
+                const urlTheme = new URLSearchParams(window.location.search).get('theme');
+                if (urlTheme === 'dark' || urlTheme === 'light') return urlTheme;
+            } catch {}
+            try {
+                if (window.parent && window.parent !== window) {
+                    const parentTheme = window.parent.document?.documentElement?.getAttribute('data-theme');
+                    if (parentTheme === 'dark' || parentTheme === 'light') return parentTheme;
+                }
+            } catch {}
+            try {
+                const parentSaved = localStorage.getItem(PARENT_THEME_STORAGE_KEY);
+                if (parentSaved === 'dark' || parentSaved === 'light') return parentSaved;
+                const localSaved = localStorage.getItem(THEME_STORAGE_KEY);
+                if (localSaved === 'dark' || localSaved === 'light') return localSaved;
+            } catch {}
+            return 'light';
+        }
+
+        function notifyParentThemeChange(mode) {
+            const normalized = mode === 'dark' ? 'dark' : 'light';
+            try { localStorage.setItem(PARENT_THEME_STORAGE_KEY, normalized); } catch {}
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'THEME_MODE_CHANGED',
+                        mode: normalized,
+                        theme: normalized
+                    }, '*');
+                }
+            } catch {}
+        }
+
         function applyThemeMode(mode) {
-            const isDark = mode === 'dark';
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            const normalized = mode === 'dark' ? 'dark' : 'light';
+            const isDark = normalized === 'dark';
+            document.documentElement.setAttribute('data-theme', normalized);
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) {
+                btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                const label = isDark ? '切換淺色模式' : '切換深色模式';
+                btn.setAttribute('title', label);
+                btn.setAttribute('aria-label', label);
+            }
             const icon = document.getElementById('themeToggleIcon');
             if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
-            try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch {}
+            try { localStorage.setItem(THEME_STORAGE_KEY, normalized); } catch {}
         }
 
         function toggleThemeMode() {
-            const cur = document.documentElement.getAttribute('data-theme');
-            applyThemeMode(cur === 'dark' ? 'light' : 'dark');
+            const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const next = cur === 'dark' ? 'light' : 'dark';
+            applyThemeMode(next);
+            notifyParentThemeChange(next);
         }
+
+        window.addEventListener('message', (event) => {
+            const data = event && event.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'SET_THEME_MODE' || data.type === 'THEME_MODE_CHANGED') {
+                const incoming = data.mode || data.theme;
+                if (incoming === 'dark' || incoming === 'light') applyThemeMode(incoming);
+            } else if (data.type === 'SET_TRIP_ID') {
+                const incoming = data.theme || data.mode;
+                if (incoming === 'dark' || incoming === 'light') applyThemeMode(incoming);
+            }
+        });
+
+        window.addEventListener('storage', (event) => {
+            if (!event || !event.key) return;
+            if (event.key === THEME_STORAGE_KEY || event.key === PARENT_THEME_STORAGE_KEY) {
+                if (event.newValue === 'dark' || event.newValue === 'light') applyThemeMode(event.newValue);
+            }
+        });
 
         function showActionConfirmModal({ titleHtml, descHtml, buttons = [] }) {
             const modalEl = document.getElementById('actionConfirmModal');
@@ -3506,7 +3579,12 @@
                     }
                 });
             }
-            applyThemeMode(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+            applyThemeMode(resolveInitialThemeMode());
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: 'EXPENSE_IFRAME_READY' }, '*');
+                }
+            } catch {}
             const savedUrl = localStorage.getItem(SK.gasUrl);
             if (savedUrl) document.getElementById('gasSyncUrlInput').value = savedUrl;
 

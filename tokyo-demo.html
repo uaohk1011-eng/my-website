@@ -1253,11 +1253,31 @@
             } catch (e) {}
         })();
 
+        function getCurrentThemeMode() {
+            return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        }
+
+        function notifyExpenseIframeThemeChange(mode = getCurrentThemeMode()) {
+            const normalized = mode === 'dark' ? 'dark' : 'light';
+            try {
+                localStorage.setItem('universal_expense_theme_mode_v1', normalized);
+            } catch (e) {}
+            const frame = document.getElementById('expenseIframe');
+            if (frame && frame.contentWindow) {
+                frame.contentWindow.postMessage({
+                    type: 'SET_THEME_MODE',
+                    theme: normalized,
+                    mode: normalized
+                }, '*');
+            }
+        }
+
         function getExpenseHandshakePayload({ tripId, title, scriptUrl } = {}) {
             const rateVal = localStorage.getItem(STORAGE_KEYS.rateJpy100) || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
             const targetTripId = tripId || TRIP_CONFIG.tripId;
             const targetTitle = title || TRIP_CONFIG.tripTitle;
             const targetScriptUrl = scriptUrl || TRIP_CONFIG.defaultGasWebAppUrl;
+            const currentTheme = getCurrentThemeMode();
             return {
                 type: 'SET_TRIP_ID',
                 tripId: targetTripId,
@@ -1276,6 +1296,8 @@
                 members: 'Kaho,Dicken,Jason',
                 gasUrl: targetScriptUrl,
                 scriptUrl: targetScriptUrl,
+                theme: currentTheme,
+                mode: currentTheme,
                 forceOverride: true
             };
         }
@@ -1304,6 +1326,15 @@
             if (!data || typeof data !== 'object') return;
             if (data.type === 'EXPENSE_IFRAME_READY' || data.type === 'REQUEST_TRIP_CONFIG') {
                 notifyExpenseIframeTripChange();
+                notifyExpenseIframeThemeChange();
+            } else if (data.type === 'THEME_MODE_CHANGED' || data.type === 'SET_THEME_MODE') {
+                const incoming = data.mode || data.theme;
+                if (incoming === 'dark' || incoming === 'light') {
+                    localStorage.setItem(STORAGE_KEYS.themeMode, incoming);
+                    applyThemeMode(incoming);
+                }
+            } else if (data.type === 'CLOSE_EXPENSE_IFRAME') {
+                closeExpenseIframe();
             }
         });
 
@@ -1348,6 +1379,7 @@
                 start: '2026-12-03',
                 members: 'Kaho,Dicken,Jason',
                 gasUrl: TRIP_CONFIG.defaultGasWebAppUrl,
+                theme: getCurrentThemeMode(),
                 ret: getCurrentPageFileName(),
                 _t: String(Date.now())
             });
@@ -1757,6 +1789,7 @@
             const next = current === 'dark' ? 'light' : 'dark';
             localStorage.setItem(STORAGE_KEYS.themeMode, next);
             applyThemeMode(next);
+            notifyExpenseIframeThemeChange(next);
             showCopyToast(`<i class="fas ${next === 'dark' ? 'fa-moon' : 'fa-sun'} text-warning me-1"></i> 已切換為${next === 'dark' ? '深夜模式' : '日間模式'}`, 1600);
         }
 
