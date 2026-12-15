@@ -1219,7 +1219,7 @@
            1. 旅程設定與開支頁 (iframe) 跨頁同步
            ========================================================= */
         const TRIP_CONFIG = {
-            tripId: 'tokyo_2056_12',
+            tripId: 'tokyo_2026_12',
             tripTitle: '東京6日遊',
             periodLabel: '2026-12-03 to 2026-12-08',
             baseCurrency: 'HKD',
@@ -1333,8 +1333,25 @@
                     localStorage.setItem(STORAGE_KEYS.themeMode, incoming);
                     applyThemeMode(incoming);
                 }
-            } else if (data.type === 'CLOSE_EXPENSE_IFRAME') {
+            } else if (
+                data.type === 'CLOSE_EXPENSE_IFRAME' ||
+                data.type === 'NAVIGATE_BACK' ||
+                data.type === 'CLOSE_EXPENSE_MODAL' ||
+                data.type === 'CLOSE_IFRAME' ||
+                data.action === 'closeExpense'
+            ) {
                 closeExpenseIframe();
+            } else if (data.type === 'EXPENSE_RATE_UPDATED' && Number(data.rate) > 0) {
+                localStorage.setItem(STORAGE_KEYS.rateJpy100, Number(data.rate).toFixed(2));
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const overlay = document.getElementById('expenseIframeOverlay');
+                if (overlay && overlay.classList.contains('active')) {
+                    closeExpenseIframe();
+                }
             }
         });
 
@@ -1359,12 +1376,14 @@
 
         function getCurrentPageFileName() {
             const parts = (window.location.pathname || '').split('/').filter(Boolean);
-            return parts.length ? parts[parts.length - 1] : 'tokyo-demo_3_4.html';
+            return parts.length ? parts[parts.length - 1] : 'tokyo-demo.html';
         }
 
         function getExpenseFinalUrl() {
             const rateVal = localStorage.getItem(STORAGE_KEYS.rateJpy100) || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
             const activeTripId = TRIP_CONFIG.tripId;
+            const retFile = getCurrentPageFileName();
+            const parentOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '';
             const params = new URLSearchParams({
                 tripId: activeTripId,
                 trip: activeTripId,
@@ -1380,7 +1399,9 @@
                 members: 'Kaho,Dicken,Jason',
                 gasUrl: TRIP_CONFIG.defaultGasWebAppUrl,
                 theme: getCurrentThemeMode(),
-                ret: getCurrentPageFileName(),
+                ret: retFile,
+                returnUrl: retFile,
+                ...(parentOrigin ? { parentOrigin } : {}),
                 _t: String(Date.now())
             });
             return `expense-final.html?${params.toString()}`;
@@ -1410,6 +1431,8 @@
             overlay.classList.add('active');
             overlay.setAttribute('aria-hidden', 'false');
             document.body.classList.add('expense-iframe-open');
+            document.querySelectorAll('.bottom-bar .bar-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('navBtn-accounting')?.classList.add('active');
         }
 
         function closeExpenseIframe() {
