@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -135,14 +135,6 @@
             background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 0.78rem; color: var(--ink-primary);
         }
 
-        .quick-chip-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-        .quick-chip-btn {
-            border: 1px solid #CBD5E1; background: var(--bg-elevated); color: var(--ink-secondary);
-            border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;
-            cursor: pointer; transition: all 0.14s ease; touch-action: manipulation; line-height: 1.35;
-        }
-        .quick-chip-btn:hover { border-color: var(--accent); color: var(--accent-deep); background: var(--bg-tint); }
-        .quick-chip-btn:active { transform: scale(0.95); background: var(--bg-tint); border-color: var(--accent); }
 
         .form-submit-tactile {
             min-height: 44px; border-radius: 12px; font-size: 0.94rem; letter-spacing: 0.02em;
@@ -656,12 +648,8 @@
                             <div class="split-members-group" id="expSplitToggle"></div>
                         </div>
                         <div class="col-12">
-                            <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
-                                <label class="form-label small text-muted mb-0">消費項目名稱</label>
-                                <span class="text-muted" id="recentNameHint" style="font-size:0.7rem;">點選快速填入</span>
-                            </div>
+                            <label class="form-label small text-muted mb-1">消費項目名稱</label>
                             <input type="text" id="expName" class="form-control form-control-sm" placeholder="例如：交通卡增值、景點門票、晚餐">
-                            <div class="quick-chip-bar" id="quickNameChips"></div>
                         </div>
                         <div class="col-12">
                             <label class="form-label small text-muted mb-1">幣別與金額</label>
@@ -702,6 +690,17 @@
                     <div class="text-secondary mt-2 d-flex flex-wrap justify-content-around gap-2 num-tabular" style="font-size: 0.9rem;">
                         <span><span id="baseCurrencyLabel1">HKD</span> 支出: <b id="subTotalBase">$0.00</b></span>
                         <span id="foreignSubtotalWrap"><span id="foreignCurrencyLabel1">JPY</span> 支出: <b id="subTotalForeign">¥0</b></span>
+                    </div>
+     <div id="personalSplitRatioBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
+                        <div class="d-flex flex-wrap justify-content-around gap-2 text-secondary">
+                            <span><i class="fas fa-user text-primary me-1"></i>私人消費: <b class="text-primary" id="ovPersonalOnlyAmt">$0.00</b> <span class="text-muted" id="ovPersonalOnlyPct">(0%)</span></span>
+                            <span><i class="fas fa-users text-teal me-1" style="color:var(--teal);"></i>團體分攤: <b class="text-dark" id="ovPersonalGroupAmt">$0.00</b> <span class="text-muted" id="ovPersonalGroupPct">(0%)</span></span>
+                        </div>
+                    </div>
+                    <div id="groupAvgSplitBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
+                        <div class="d-flex justify-content-center text-secondary">
+                            <span><i class="fas fa-user-friends text-primary me-1"></i>各人平均總開支: <b class="text-primary" id="ovGroupAvgPerPersonAmt">$0.00</b></span>
+                        </div>
                     </div>
                     <div class="category-breakdown-box" id="categoryBreakdownBox"></div>
                 </div>
@@ -876,26 +875,10 @@
                             <div id="vaultSubView-logs" class="vault-scroll-list" style="display:none;"></div>
                         </div>
                     </div>
-
-                    <div class="data-suite-subcard local-clear-zone" id="localClearZoneCard">
-                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                            <div class="accounting-title mb-0"><i class="fas fa-broom me-2 text-danger"></i>清空本地資料</div>
-                            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border" id="localClearSyncStatePill" style="font-size: 0.74rem;">清空將停止雲端同步</span>
-                        </div>
-                        <div class="app-callout is-danger is-compact mb-3">
-                            <span class="app-callout-icon"><i class="fas fa-exclamation-triangle"></i></span>
-                            <div class="app-callout-body">清除這台裝置目前的本機開支資料（<b>保留本機保險箱與操作日誌</b>），同時會<b>自動停止雲端同步</b>。</div>
-                        </div>
-                        <div class="d-flex justify-content-end pt-2 border-top">
-                            <button type="button" class="btn btn-outline-danger btn-sm fw-bold px-3 py-2" style="border-radius: 12px;" onclick="clearLocalLedgerKeepVault()">
-                                <i class="fas fa-broom me-1"></i>清空本地資料並停止同步
-                            </button>
-                        </div>
-                    </div>
                 </div>
-            </div>
-        </div>
-    </div>
+           </div>
+       </div>
+</div>
 
     <!-- ================= 行程設定畫面 ================= -->
     <div id="tab-settings" class="main-tab-content">
@@ -1052,7 +1035,7 @@
 
             <template id="settingsContent-danger">
                 <div class="pt-3">
-                    <p class="small text-muted mb-3">執行前需驗證防誤觸密碼，並會自動保留一份本機備份。</p>
+                    <p class="small text-muted mb-3">執行前需驗證防誤觸密碼，清空本機開支並自動停止雲端同步（保留本機保險箱）。</p>
                     <div class="d-grid">
                         <button type="button" class="btn btn-outline-danger fw-bold py-2" style="border-radius: 12px;" onclick="handleResetAction()"><i class="fas fa-trash-alt me-1"></i>重置開支狀態...</button>
                     </div>
@@ -1745,7 +1728,7 @@
         const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
         const getExpenses = () => { try { const a = JSON.parse(localStorage.getItem(SK.expenses) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
-        const getGasSyncUrl = () => (document.getElementById('gasSyncUrlInput')?.value || localStorage.getItem(SK.gasUrl) || TRIP_CONFIG.defaultGasWebAppUrl).trim();
+        const getGasSyncUrl = () => (document.getElementById('gasSyncUrlInput')?.value || TRIP_CONFIG.defaultGasWebAppUrl || '').trim();
         const isCloudAutoSyncEnabled = () => (localStorage.getItem(SK.gasAutoSync) ?? 'true') === 'true';
         const isSyncHeldUntilAction = () => localStorage.getItem(SK.gasSyncHold) === 'true';
         const isLocalClearedState = () => localStorage.getItem(SK.localCleared) === 'true';
@@ -2400,7 +2383,6 @@
                         changedDayLabels.forEach(dl => expandedDayGroups.add(dl));
                     }
                     updateCalculations(false);
-                    renderQuickInputChips();
                     renderLocalVaultUI();
                     syncDataSuiteHeaderSummary();
                 } finally {
@@ -2514,8 +2496,7 @@
                                             mergedChangedDays.forEach(dl => expandedDayGroups.add(dl));
                                         }
                                         updateCalculations(false);
-                                        renderQuickInputChips();
-                                        renderLocalVaultUI();
+                                                            renderLocalVaultUI();
                                         syncDataSuiteHeaderSummary();
                                     } finally {
                                         isApplyingCloudData = false;
@@ -3089,11 +3070,11 @@
             document.getElementById('expAmount').value = '';
             expandedDayGroups.add(dayLabel);
             updateCalculations();
-            renderQuickInputChips();
             showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已新增：${escapeHtmlAttr(newItem.name)} (${formatItemCurrencyAmount(newItem.currency, newItem.amount)})`, 2200);
         }
 
         const dirtyEditingExpenseIds = new Set();
+        const sessionLocalPrivateIds = new Set();
 
         function toggleExpenseEdit(id) {
             const sid = String(id || '').trim();
@@ -3106,22 +3087,29 @@
                     finishExpenseEdit(sid);
                     return;
                 }
+                sessionLocalPrivateIds.delete(sid);
                 editingExpenseIds.delete(sid);
                 expandedEditMoreFieldsIds.delete(sid);
                 expandedEditShareIds.delete(sid);
                 updateCalculations(false);
             } else {
                 dirtyEditingExpenseIds.delete(sid);
+                const curItem = getExpenses().find(x => String(x.id) === sid);
+                if (curItem && isLocalOnlyPrivateExpense(curItem)) {
+                    sessionLocalPrivateIds.add(sid);
+                } else {
+                    sessionLocalPrivateIds.delete(sid);
+                }
                 editingExpenseIds.add(sid);
                 updateCalculations(false);
             }
         }
 
         function handleItemMutationSync(records, idx, prevItem, updatedItem) {
-            const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(prevItem);
-            const isNowPrivate = isPurePrivateExpense(updatedItem);
             const itemId = String(updatedItem.id).trim();
             const isCurrentlyEditing = editingExpenseIds.has(itemId);
+            const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(prevItem) || (isCurrentlyEditing && sessionLocalPrivateIds.has(itemId));
+            const isNowPrivate = isPurePrivateExpense(updatedItem);
 
             // 情況 1：原本已是雲端／公帳記錄 -> 永遠維持可同步身分，不降級為僅本機私帳
             if (!wasLocalOnlyPrivate) {
@@ -3140,31 +3128,31 @@
                 return;
             }
 
-            // 情況 2：原本是本機私帳，且修改後不再符合「付款人 === 唯一分擔人」 -> 保留原 ID 直接轉為公帳上雲
+            // 情況 2：原本是本機私帳，且修改後不再符合「付款人 === 唯一分擔人」
+            // 編輯中先維持僅本機私帳狀態，等確定收合（finishExpenseEdit）時再正式轉為公帳並排入同步
             if (wasLocalOnlyPrivate && !isNowPrivate) {
+                records[idx] = updatedItem;
+                localStorage.setItem(SK.expenses, JSON.stringify(records));
+                if (isCurrentlyEditing) {
+                    updatedItem.cloudSynced = false;
+                    dirtyEditingExpenseIds.add(itemId);
+                    return;
+                }
                 const nowIso = updatedItem.updatedAt || new Date().toISOString();
                 updatedItem.cloudSynced = true;
                 if (!updatedItem.cloudId) updatedItem.cloudId = itemId;
                 updatedItem.updatedAt = nowIso;
-                records[idx] = updatedItem;
-
                 unmarkExpensesDeleted([itemId]);
                 clearPendingCloudDeleteIds([itemId]);
-                appendLocalOpLog('public_convert', updatedItem, `私帳直接轉為公帳 [${itemId}]`, prevItem);
-
-                if (isCurrentlyEditing) {
-                    dirtyEditingExpenseIds.add(itemId);
-                    localStorage.setItem(SK.expenses, JSON.stringify(records));
-                    markExpensesEdited([itemId]);
-                    markOfflinePendingMutation({ touchedIds: [itemId] });
-                    return;
-                }
-
+                appendLocalOpLog('public_convert', updatedItem, `私帳轉為公帳 [${itemId}]`, prevItem);
                 saveExpenses(records, { touchedIds: new Set([itemId]) });
                 return;
             }
 
             // 情況 3：原本是本機私帳，修改後仍符合「付款人 === 唯一分擔人」 -> 留在原本機私帳，不上傳
+            if (isCurrentlyEditing) {
+                dirtyEditingExpenseIds.delete(itemId);
+            }
             updatedItem.cloudSynced = false;
             localStorage.setItem(SK.expenses, JSON.stringify(records));
         }
@@ -3321,6 +3309,7 @@
             const sid = String(id || '').trim();
             editingExpenseIds.delete(sid);
             dirtyEditingExpenseIds.delete(sid);
+            sessionLocalPrivateIds.delete(sid);
             expandedEditMoreFieldsIds.delete(sid);
             expandedEditShareIds.delete(sid);
 
@@ -3337,14 +3326,19 @@
                 return;
             }
 
+            // 原本沒有雲端身分，且現在已不是純私帳（例如編輯時改為多人分攤），確定收合時才正式轉為公帳
+            const wasUnconfirmedLocalPrivate = !item.cloudSynced && !item.cloudId && !isPurePrivateExpense(item);
             item.cloudSynced = true;
             if (!item.cloudId) item.cloudId = sid;
             unmarkExpensesDeleted([sid]);
             clearPendingCloudDeleteIds([sid]);
+            if (wasUnconfirmedLocalPrivate) {
+                appendLocalOpLog('public_convert', item, `確認收合並轉為公帳 [${sid}]`);
+            }
             saveExpenses(records, { touchedIds: new Set([sid]) });
             showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已完成修改並排入同步`, 1800);
         }
-
+            
         function renderExpenseCardHtml(item, rate100, isOrphan = false) {
             const amt = Number(item.amount || 0);
             const baseVal = convertToBase(item.currency, amt, rate100);
@@ -3379,10 +3373,11 @@
                 const currSel = HAS_FOREIGN_CURR
                     ? `<select class="inline-select fw-bold flex-shrink-0" style="width:auto;" onchange="updateItemField('${escapeHtmlAttr(itemIdStr)}','currency',this.value)"><option value="${FOREIGN_CURR}" ${item.currency === FOREIGN_CURR ? 'selected' : ''}>${FOREIGN_CURR}</option><option value="${BASE_CURR}" ${item.currency === BASE_CURR ? 'selected' : ''}>${BASE_CURR}</option></select>`
                     : `<span class="inline-select fw-bold flex-shrink-0" style="width:auto;">${BASE_CURR}</span>`;
-                const cloudSoloNoticeHtml = (!isLocalOnlyPrivateExpense(item) && isPurePrivateExpense(item))
+                const hasCloudIdentity = Boolean(item && (item.cloudSynced === true || item.cloudId));
+                const cloudSoloNoticeHtml = (hasCloudIdentity && isPurePrivateExpense(item))
                     ? `<div class="app-callout is-compact mb-2">
                         <span class="app-callout-icon"><i class="fas fa-cloud"></i></span>
-                        <div class="app-callout-body">此帳目已存於雲端，更改為單人分攤也不會變成「僅本機」紀錄。</div>
+                        <div class="app-callout-body">此帳目已標記為雲端／同步紀錄，更改為單人分攤也不會變成「僅本機」紀錄。</div>
                        </div>`
                     : '';
 
@@ -3529,9 +3524,40 @@
 
             const lblMap = { group: `團體共同開支折合 (${BASE_CURR})`, personal: `${overviewMember} 個人總開支折合 (${BASE_CURR})`, all: `總開支折合 (${BASE_CURR})` };
             document.getElementById('overviewTotalLabel').textContent = lblMap[overviewMode];
-            document.getElementById('grandTotalBase').textContent = formatBaseAmount(ovBase + (HAS_FOREIGN_CURR ? ovForeign * (rate100 / 100) : 0), 2);
+            const grandTotalVal = ovBase + (HAS_FOREIGN_CURR ? ovForeign * (rate100 / 100) : 0);
+            document.getElementById('grandTotalBase').textContent = formatBaseAmount(grandTotalVal, 2);
             document.getElementById('subTotalBase').textContent = `${BASE_SYM}${ovBase.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             if (HAS_FOREIGN_CURR) document.getElementById('subTotalForeign').textContent = formatForeignAmount(ovForeign);
+
+            const ratioBox = document.getElementById('personalSplitRatioBox');
+            if (ratioBox) {
+                if (overviewMode === 'personal') {
+                    ratioBox.style.display = 'block';
+                    const myPers = persMap[overviewMember] || 0;
+                    const myGrp = grpMap[overviewMember] || 0;
+                    const mySum = myPers + myGrp;
+                    const persPct = mySum > 0.001 ? Math.round((myPers / mySum) * 100) : 0;
+                    const grpPct = mySum > 0.001 ? (100 - persPct) : 0;
+                    document.getElementById('ovPersonalOnlyAmt').textContent = `${BASE_SYM}${myPers.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    document.getElementById('ovPersonalOnlyPct').textContent = `(${persPct}%)`;
+                    document.getElementById('ovPersonalGroupAmt').textContent = `${BASE_SYM}${myGrp.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    document.getElementById('ovPersonalGroupPct').textContent = `(${grpPct}%)`;
+                } else {
+                    ratioBox.style.display = 'none';
+                }
+            }
+
+            const groupAvgBox = document.getElementById('groupAvgSplitBox');
+            if (groupAvgBox) {
+                if (overviewMode === 'group') {
+                    groupAvgBox.style.display = 'block';
+                    const memberCount = ALL_MEMBERS.length || 1;
+                    const avgPerPerson = grandTotalVal / memberCount;
+                    document.getElementById('ovGroupAvgPerPersonAmt').textContent = `${BASE_SYM}${avgPerPerson.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                } else {
+                    groupAvgBox.style.display = 'none';
+                }
+            }
 
             const catBox = document.getElementById('categoryBreakdownBox');
             if (catBox) {
@@ -3895,39 +3921,31 @@
 
             const records = getExpenses();
             showActionConfirmModal({
-                titleHtml: `<i class="fas fa-trash-alt text-danger me-2"></i>確認清空本機紀錄`,
-                descHtml: `密碼驗證通過。確定要將這台裝置的 <b>${records.length} 筆</b>開支紀錄全部清空為「無消費紀錄」嗎？<br><span class="text-muted">（執行前會自動將現有紀錄快照備份至本機保險箱。）</span>`,
+                titleHtml: `<i class="fas fa-broom text-danger me-2"></i>確認清空本地資料`,
+                descHtml: `密碼驗證通過。確定要清空這台裝置目前的 <b>${records.length} 筆</b>本機開支紀錄嗎？<br><span class="text-muted">（清空前會自動留底至本機保險箱，並自動停止雲端同步，不會刪除 Google Sheet 雲端資料。）</span>`,
                 buttons: [
                     {
                         variant: 'danger',
-                        label: '<i class="fas fa-trash-alt me-1"></i> 確定清空本機紀錄',
+                        label: '<i class="fas fa-broom me-1"></i> 確定清空本地資料並停止同步',
                         onClick: () => {
                             if (records.length) captureFullLedgerToLocalVault();
-                            const nowIso = new Date().toISOString();
-                            localStorage.removeItem(SK.tombstones);
-                            localStorage.removeItem(SK.pendingEdited);
-                            localStorage.removeItem(SK.pendingCloudDelete);
-                            clearOfflinePendingState();
-                            setLocalClearedState(false);
+                            setSyncHeldUntilAction(false);
+                            localStorage.setItem(SK.gasAutoSync, 'false');
+                            setLocalClearedState(true);
                             setRestoredGuardState(false);
                             setImportedHoldState(false);
-                            setSyncHeldUntilAction(false);
-                            setLastSeenResetAt(nowIso);
+                            clearOfflinePendingState();
+                            localStorage.removeItem(SK.pendingEdited);
+                            localStorage.removeItem(SK.pendingCloudDelete);
+                            localStorage.removeItem(SK.tombstones);
                             localStorage.setItem(SK.expenses, '[]');
                             if (HAS_FOREIGN_CURR) {
                                 document.getElementById('rateForeign100').value = DEFAULT_RATE.toFixed(2);
                                 localStorage.setItem(SK.rate, DEFAULT_RATE.toFixed(2));
                             }
+                            syncAutoSyncControlsUI();
                             updateCalculations(false);
-                            if (isCloudAutoSyncEnabled() && getGasSyncUrl()) {
-                                enqueueCloudSync({
-                                    silent: true,
-                                    mergeBeforePush: false,
-                                    forceOverwrite: true,
-                                    resetAt: nowIso
-                                });
-                            }
-                            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已清空本機開支紀錄`);
+                            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已清空本地資料並停止雲端同步`);
                         }
                     },
                     { variant: 'secondary', label: '取消' }
@@ -4046,10 +4064,80 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function resolveAllowedParentOrigin() {
+            const params = new URLSearchParams(window.location.search);
+            const rawOrigin = params.get('parentOrigin') || params.get('returnUrl') || params.get('backUrl') || document.referrer || '';
+            if (rawOrigin) {
+                try {
+                    const u = new URL(rawOrigin, window.location.origin);
+                    if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin;
+                } catch {}
+            }
+            return '*';
+        }
+
         function navigateBackToHost(e) {
             if (e) e.preventDefault();
             if (document.getElementById('tab-settings')?.classList.contains('active')) return toggleHeaderSettingsTab();
-            const ret = new URLSearchParams(window.location.search).get('returnUrl');
+
+            const params = new URLSearchParams(window.location.search);
+            const ret = params.get('returnUrl') || params.get('backUrl');
+            const isInIframe = Boolean(window.parent && window.parent !== window);
+
+            if (isInIframe) {
+                const targetOrigin = resolveAllowedParentOrigin();
+                const msgPayload = {
+                    type: 'NAVIGATE_BACK',
+                    action: 'closeExpense',
+                    source: 'expense-final',
+                    tripId: TRIP_CONFIG.tripId
+                };
+                try { window.parent.postMessage(msgPayload, targetOrigin); } catch {}
+                if (targetOrigin !== '*') {
+                    try { window.parent.postMessage(msgPayload, '*'); } catch {}
+                }
+                try {
+                    window.parent.postMessage({ type: 'CLOSE_EXPENSE_MODAL', tripId: TRIP_CONFIG.tripId }, '*');
+                    window.parent.postMessage({ type: 'CLOSE_IFRAME', tripId: TRIP_CONFIG.tripId }, '*');
+                } catch {}
+
+                // 同源父頁時，直接嘗試關閉外層 modal / overlay 或隱藏 iframe 容器
+                try {
+                    const pDoc = window.parent.document;
+                    if (pDoc) {
+                        if (typeof window.parent.closeExpenseModal === 'function') {
+                            window.parent.closeExpenseModal();
+                            return;
+                        }
+                        if (typeof window.parent.closeExpenseOverlay === 'function') {
+                            window.parent.closeExpenseOverlay();
+                            return;
+                        }
+                        const frameEl = window.frameElement;
+                        if (frameEl) {
+                            const modalContainer = frameEl.closest('.modal, [role="dialog"], .expense-modal, .expense-overlay, .iframe-modal');
+                            if (modalContainer) {
+                                const bsModal = window.parent.bootstrap?.Modal?.getInstance?.(modalContainer);
+                                if (bsModal) { bsModal.hide(); return; }
+                                modalContainer.style.display = 'none';
+                                modalContainer.classList.remove('show', 'active', 'open');
+                                return;
+                            }
+                        }
+                    }
+                } catch {}
+
+                if (ret) {
+                    try {
+                        const parsed = new URL(ret, window.location.origin);
+                        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                            window.top.location.href = parsed.href;
+                        }
+                    } catch {}
+                }
+                return;
+            }
+
             if (ret) {
                 try {
                     const parsed = new URL(ret, window.location.origin);
@@ -4058,9 +4146,6 @@
                         return;
                     }
                 } catch {}
-            }
-            if (window.parent && window.parent !== window) {
-                try { window.parent.postMessage({ type: 'NAVIGATE_BACK' }, '*'); } catch {}
             }
             if (window.history.length > 1) window.history.back();
         }
@@ -4335,35 +4420,6 @@
             });
         }
 
-        function renderQuickInputChips() {
-            const box = document.getElementById('quickNameChips');
-            if (!box) return;
-            const records = getExpenses();
-            const freqMap = new Map();
-            records.forEach((r, idx) => {
-                const name = String(r?.name || '').trim();
-                if (!name) return;
-                const prev = freqMap.get(name) || { count: 0, lastIdx: idx };
-                freqMap.set(name, { count: prev.count + 1, lastIdx: Math.min(prev.lastIdx, idx) });
-            });
-            const topRecent = Array.from(freqMap.entries())
-                .sort((a, b) => (b[1].count - a[1].count) || (a[1].lastIdx - b[1].lastIdx))
-                .slice(0, 5)
-                .map(([name]) => name);
-            const fallbackPresets = ['交通卡增值', '午餐', '晚餐', '便利店', '咖啡'];
-            const chips = Array.from(new Set([...topRecent, ...fallbackPresets])).slice(0, 6);
-            box.innerHTML = chips.map(label => `<button type="button" class="quick-chip-btn" onclick="applyQuickExpenseName('${escapeHtmlAttr(label)}')">${escapeHtmlAttr(label)}</button>`).join('');
-            const hint = document.getElementById('recentNameHint');
-            if (hint) hint.textContent = topRecent.length ? '常用／點選快速填入' : '點選快速填入';
-        }
-
-        function applyQuickExpenseName(name) {
-            const inp = document.getElementById('expName');
-            if (!inp) return;
-            inp.value = name;
-            const amtInp = document.getElementById('expAmount');
-            if (amtInp && !amtInp.value) amtInp.focus();
-        }
 
         function initDynamicConfigUI() {
             document.title = TRIP_CONFIG.tripTitle;
@@ -4408,14 +4464,13 @@
             document.getElementById('overviewMemberSelect').innerHTML = ALL_MEMBERS.map(m => `<option value="${escapeHtmlAttr(m)}" ${m === overviewMember ? 'selected' : ''}>${escapeHtmlAttr(m)}</option>`).join('');
 
             const gasInput = document.getElementById('gasSyncUrlInput');
-            if (gasInput) gasInput.value = localStorage.getItem(SK.gasUrl) || TRIP_CONFIG.defaultGasWebAppUrl;
+            if (gasInput) gasInput.value = TRIP_CONFIG.defaultGasWebAppUrl || '';
 
             applyZoneAccordionState('ledger', isZoneExpanded('ledger'));
             applyZoneAccordionState('settlement', isZoneExpanded('settlement'));
             applyZoneAccordionState('dataSuite', isZoneExpanded('dataSuite'));
             syncAutoSyncControlsUI();
             syncPrivatePrefToggleUI();
-            renderQuickInputChips();
             renderLocalVaultUI();
             updateCalculations();
         }
