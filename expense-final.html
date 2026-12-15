@@ -200,6 +200,32 @@
             background: rgba(100, 116, 139, 0.14); color: var(--ink-muted);
             border: 1px solid rgba(100, 116, 139, 0.25); margin-right: 5px; vertical-align: middle;
         }
+        .operator-identity-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 12px;
+            padding: 6px 10px; margin-bottom: 10px; font-size: 0.78rem;
+        }
+        .operator-identity-select {
+            border: 1px solid #93C5FD; background: var(--bg-card); color: var(--accent-deep);
+            font-size: 0.78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; cursor: pointer; outline: none;
+        }
+        .created-by-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 0.67rem; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+            background: var(--bg-tint); color: var(--accent-deep);
+            border: 1px solid rgba(37, 99, 235, 0.24); margin-left: 5px; vertical-align: middle;
+        }
+        .recent-updated-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 0.67rem; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+            background: rgba(217, 119, 6, 0.12); color: var(--amber);
+            border: 1px solid rgba(217, 119, 6, 0.28); margin-left: 4px; vertical-align: middle;
+        }
+        .vault-diff-box {
+            margin-top: 4px; padding: 4px 7px; border-radius: 6px;
+            background: var(--bg-elevated); border: 1px dashed var(--line-soft);
+            font-size: 0.7rem; color: var(--ink-secondary); line-height: 1.4;
+        }
 
         /* ================= 5. 分帳結算與轉帳建議 ================= */
         .member-balance-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
@@ -474,7 +500,7 @@
         :root[data-theme="dark"] .data-suite-header-sync-btn.is-armed { background: rgba(245, 158, 11, 0.2) !important; border-color: rgba(251, 191, 36, 0.5) !important; color: #FCD34D !important; }
         :root[data-theme="dark"] .overview-member-pill { background: rgba(59, 130, 246, 0.2) !important; border: 1.5px solid #60A5FA !important; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25); }
         :root[data-theme="dark"] .overview-member-tag { color: #93C5FD !important; }
-        :root[data-theme="dark"] .overview-member-select { background-color: #0F172A !important; color: #F8FAFC !important; border-color: #60A5FA !important; }
+        :root[data-theme="dark"] .overview-member-select, :root[data-theme="dark"] .operator-identity-select { background-color: #0F172A !important; color: #F8FAFC !important; border-color: #60A5FA !important; }
         :root[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
 
         @media (max-width: 480px) {
@@ -600,9 +626,13 @@
         <div class="container-custom">
             <!-- 1. 新增消費表單 -->
             <div class="accounting-zone">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                     <div class="accounting-title mb-0"><i class="fas fa-plus-circle me-2"></i>新增消費紀錄</div>
                     <span class="badge bg-secondary-subtle text-dark border flex-shrink-0 d-none" id="cloudSyncStatusBadge" style="font-size: 0.74rem;"></span>
+                </div>
+                <div class="operator-identity-bar">
+                    <span class="text-secondary fw-semibold"><i class="fas fa-user-edit text-primary me-1"></i>目前操作者（我是誰）</span>
+                    <select id="currentOperatorSelect" class="operator-identity-select" aria-label="選擇目前操作者" onchange="setCurrentOperatorName(this.value)"></select>
                 </div>
                 <form id="expenseForm" onsubmit="addExpense(event)">
                     <div class="row g-2">
@@ -696,6 +726,7 @@
                             <span><i class="fas fa-user text-primary me-1"></i>私人消費: <b class="text-primary" id="ovPersonalOnlyAmt">$0.00</b> <span class="text-muted" id="ovPersonalOnlyPct">(0%)</span></span>
                             <span><i class="fas fa-users text-teal me-1" style="color:var(--teal);"></i>團體分攤: <b class="text-dark" id="ovPersonalGroupAmt">$0.00</b> <span class="text-muted" id="ovPersonalGroupPct">(0%)</span></span>
                         </div>
+                        <div id="ovPersonalNote" class="text-muted mt-1" style="font-size:0.72rem;">※ 依分攤份數計算（含自付與團體分攤，不含幫他人代墊）</div>
                     </div>
                     <div id="groupAvgSplitBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
                         <div class="d-flex justify-content-center text-secondary">
@@ -1141,6 +1172,7 @@
                 settingsUpdatedAt: `${ns}_settings_updated_at_v1`,
                 settingsDirty: `${ns}_settings_dirty_v1`,
                 uploadPrivatePref: `${ns}_upload_private_pref_v1`,
+                currentOperator: `${ns}_current_operator_v1`,
                 ledgerOpen: `${ns}_ledger_zone_expanded_v1`,
                 settlementOpen: `${ns}_settlement_zone_expanded_v1`,
                 dataSuiteOpen: `${ns}_data_suite_expanded_v1`
@@ -1310,6 +1342,80 @@
         /* =====================================================================
          * 模組 3：全域狀態初始化與格式化工具
          * ===================================================================== */
+        function buildHostOverridePatch(rawObj, baseCfg) {
+            if (!rawObj || typeof rawObj !== 'object') return {};
+            const patch = {};
+            const title = String(rawObj.title || rawObj.tripTitle || '').trim();
+            if (title) patch.tripTitle = title;
+            if (rawObj.subtitle !== undefined || rawObj.tripSubtitle !== undefined) {
+                patch.tripSubtitle = String(rawObj.subtitle ?? rawObj.tripSubtitle ?? '').trim();
+            }
+            if (rawObj.periodLabel !== undefined) {
+                patch.periodLabel = String(rawObj.periodLabel || '').trim();
+            }
+            const baseCur = String(rawObj.baseCur || rawObj.baseCurrency || '').trim().toUpperCase();
+            if (baseCur) patch.baseCurrency = baseCur;
+            const foreignCur = rawObj.cur !== undefined ? rawObj.cur : rawObj.foreignCurrency;
+            if (foreignCur !== undefined) {
+                patch.foreignCurrency = String(foreignCur || '').trim().toUpperCase();
+            }
+            const rateNum = Number(rawObj.rate ?? rawObj.defaultRate100ToBase);
+            if (Number.isFinite(rateNum) && rateNum > 0) {
+                patch.defaultRate100ToBase = rateNum;
+            }
+            const gasUrl = String(rawObj.gasUrl || rawObj.scriptUrl || rawObj.defaultGasWebAppUrl || '').trim();
+            if (gasUrl) patch.defaultGasWebAppUrl = gasUrl;
+
+            // Parse members list if provided (comma-separated string or array)
+            const rawMembers = rawObj.members;
+            let parsedMembers = [];
+            if (Array.isArray(rawMembers)) {
+                parsedMembers = rawMembers.map(m => String(m || '').trim()).filter(Boolean);
+            } else if (typeof rawMembers === 'string' && rawMembers.trim()) {
+                parsedMembers = rawMembers.split(/[,，、]+/).map(m => m.trim()).filter(Boolean);
+            }
+            if (parsedMembers.length > 0) {
+                const uniqueMembers = Array.from(new Set(parsedMembers));
+                patch.members = uniqueMembers;
+                const prevShares = (baseCfg && baseCfg.memberShares) || {};
+                const nextShares = {};
+                uniqueMembers.forEach(m => { nextShares[m] = Number(prevShares[m]) > 0 ? Number(prevShares[m]) : 1; });
+                patch.memberShares = nextShares;
+                if (!uniqueMembers.includes(baseCfg?.defaultPayer)) {
+                    patch.defaultPayer = uniqueMembers[0];
+                }
+                if ((baseCfg?.defaultSplitMode || 'all') === 'all') {
+                    patch.defaultSplitMembers = [...uniqueMembers];
+                }
+            }
+
+            // Parse days & start date if provided
+            const daysCount = parseInt(rawObj.days, 10);
+            const startParts = parseCalendarYMD(rawObj.start || rawObj.startDate);
+            if ((Number.isFinite(daysCount) && daysCount > 0) || startParts) {
+                const count = (Number.isFinite(daysCount) && daysCount > 0)
+                    ? Math.min(daysCount, 60)
+                    : (Array.isArray(baseCfg?.days) && baseCfg.days.length ? baseCfg.days.length : 1);
+                const anchor = startParts || parseCalendarYMD(baseCfg?.days?.[0]?.fullDate) || getSystemTodayParts();
+                const generatedDays = [];
+                for (let i = 0; i < count; i++) {
+                    const p = addCalendarDays(anchor, i);
+                    generatedDays.push({
+                        dayLabel: `Day ${i + 1}`,
+                        date: formatShortDateDDMM(p),
+                        fullDate: formatFullDateSlash(p)
+                    });
+                }
+                patch.days = generatedDays;
+                if (!patch.periodLabel && generatedDays.length > 0) {
+                    const firstIso = generatedDays[0].fullDate.replace(/\//g, '-');
+                    const lastIso = generatedDays[generatedDays.length - 1].fullDate.replace(/\//g, '-');
+                    patch.periodLabel = generatedDays.length > 1 ? `${firstIso} to ${lastIso}` : firstIso;
+                }
+            }
+            return patch;
+        }
+
         function loadInitialTripConfig() {
             const params = new URLSearchParams(window.location.search);
             let encoded = params.get('cfg');
@@ -1328,7 +1434,14 @@
             const reg = getTripsRegistry();
             const qTrip = sanitizeTripId(params.get('tripId') || params.get('trip'), '');
             const activeId = qTrip || localStorage.getItem(GLOBAL_ACTIVE_TRIP_ID_KEY) || DEFAULT_TRIP_CONFIG.tripId;
-            return reg[activeId] ? sanitizeTripConfig(reg[activeId]) : saveTripToRegistry({ ...DEFAULT_TRIP_CONFIG, tripId: activeId });
+            const existingCfg = reg[activeId] ? sanitizeTripConfig(reg[activeId]) : { ...DEFAULT_TRIP_CONFIG, tripId: activeId };
+
+            const queryObj = Object.fromEntries(params.entries());
+            const hostPatch = buildHostOverridePatch(queryObj, existingCfg);
+            if (Object.keys(hostPatch).length > 0) {
+                return saveTripToRegistry({ ...existingCfg, ...hostPatch, tripId: activeId });
+            }
+            return reg[activeId] ? existingCfg : saveTripToRegistry(existingCfg);
         }
 
         let TRIP_CONFIG = loadInitialTripConfig();
@@ -1410,6 +1523,73 @@
             return splitList.length === 1 ? `個人(${splitList[0]})` : `${splitList.length}人分(${splitList.join(', ')})`;
         }
 
+        function getCurrentOperatorName(fallbackPayer = '') {
+            const saved = String(localStorage.getItem(SK.currentOperator) || '').trim();
+            if (saved && ALL_MEMBERS.includes(saved)) return saved;
+            const uiVal = String(document.getElementById('currentOperatorSelect')?.value || '').trim();
+            if (uiVal && ALL_MEMBERS.includes(uiVal)) return uiVal;
+            const payer = String(fallbackPayer || document.getElementById('expPayer')?.value || '').trim();
+            if (payer) return payer;
+            return TRIP_CONFIG.defaultPayer || ALL_MEMBERS[0] || '本機使用者';
+        }
+
+        function setCurrentOperatorName(name) {
+            const clean = String(name || '').trim();
+            if (!clean) return;
+            localStorage.setItem(SK.currentOperator, clean);
+            const sel = document.getElementById('currentOperatorSelect');
+            if (sel && sel.value !== clean) sel.value = clean;
+            if (ALL_MEMBERS.includes(clean)) {
+                const payerSel = document.getElementById('expPayer');
+                if (payerSel && payerSel.value !== clean) {
+                    payerSel.value = clean;
+                    onFormPayerChange(clean);
+                }
+                overviewMember = clean;
+                const ovSel = document.getElementById('overviewMemberSelect');
+                if (ovSel && ovSel.value !== clean) ovSel.value = clean;
+            }
+            updateCalculations(false);
+            showCopyToast(`<i class="fas fa-user-check text-primary me-1"></i> 目前操作者已設為：<b>${escapeHtmlAttr(clean)}</b>（付款人與個人檢視已同步）`, 2000);
+        }
+
+        function buildExpenseSnapshotSummary(item) {
+            if (!item || typeof item !== 'object') return null;
+            const splitWith = normalizeSplitWith(item);
+            const shareMap = getItemMemberShares(item);
+            return {
+                dayLabel: String(item.dayLabel || ''),
+                name: String(item.name || ''),
+                payer: String(item.payer || ''),
+                category: String(item.category || ''),
+                currency: String(item.currency || BASE_CURR),
+                amount: Number(item.amount || 0),
+                splitSummary: formatSplitSummary(splitWith, shareMap)
+            };
+        }
+
+        function formatExpenseDiffSummary(prevItem, nextItem) {
+            const before = buildExpenseSnapshotSummary(prevItem);
+            const after = buildExpenseSnapshotSummary(nextItem);
+            if (!before || !after) return '';
+            const diffs = [];
+            if (before.name !== after.name) diffs.push(`名稱「${before.name}」➔「${after.name}」`);
+            if (before.currency !== after.currency || before.amount !== after.amount) {
+                diffs.push(`金額 ${formatItemCurrencyAmount(before.currency, before.amount)} ➔ ${formatItemCurrencyAmount(after.currency, after.amount)}`);
+            }
+            if (before.payer !== after.payer) diffs.push(`付款人 ${before.payer} ➔ ${after.payer}`);
+            if (before.dayLabel !== after.dayLabel) diffs.push(`日期 ${before.dayLabel} ➔ ${after.dayLabel}`);
+            if (before.category !== after.category) diffs.push(`類別 ${before.category} ➔ ${after.category}`);
+            if (before.splitSummary !== after.splitSummary) diffs.push(`分攤 ${before.splitSummary} ➔ ${after.splitSummary}`);
+            return diffs.join('；');
+        }
+
+        function isSelfPaidSoloExpense(item) {
+            const splitList = normalizeSplitWith(item);
+            const payer = String(item?.payer || '').trim();
+            return splitList.length === 1 && payer !== '' && String(splitList[0]).trim() === payer;
+        }
+
         /* =====================================================================
          * 模組 4：Toast 提示、彈窗、深色模式與摺疊控制
          * ===================================================================== */
@@ -1463,7 +1643,7 @@
             );
             const effectiveDelIso = new Date(effectiveDelTs).toISOString();
 
-            recordLocalVaultMutation('delete', item, `刪除於 ${item.dayLabel} [${sid}]`, item);
+            recordLocalVaultMutation('delete', item, `刪除於 ${item.dayLabel} [${sid}]`, item, getCurrentOperatorName(item.payer));
             clearPendingEditedIds([sid]);
 
             if (wasLocalOnlyPrivate) {
@@ -1580,12 +1760,64 @@
             notifyParentThemeChange(next);
         }
 
+        function applyHostTripConfigMessage(data) {
+            if (!data || typeof data !== 'object') return;
+            const incomingTripId = sanitizeTripId(data.tripId || data.trip, '');
+            const targetTripId = incomingTripId || TRIP_CONFIG.tripId;
+            const reg = getTripsRegistry();
+            const baseCfg = reg[targetTripId]
+                ? sanitizeTripConfig(reg[targetTripId])
+                : { ...DEFAULT_TRIP_CONFIG, tripId: targetTripId };
+
+            const patch = buildHostOverridePatch(data, baseCfg);
+            const hasForce = Boolean(data.forceOverride);
+            const isDifferentTrip = targetTripId !== TRIP_CONFIG.tripId;
+
+            if (isDifferentTrip || hasForce || Object.keys(patch).length > 0) {
+                flushAllPendingDeletesImmediately();
+                const merged = saveTripToRegistry({ ...baseCfg, ...patch, tripId: targetTripId });
+                localStorage.setItem(GLOBAL_ACTIVE_TRIP_ID_KEY, merged.tripId);
+                refreshDerivedConfigGlobals(merged);
+                if (HAS_FOREIGN_CURR && Number(patch.defaultRate100ToBase) > 0 && !localStorage.getItem(SK.rate)) {
+                    localStorage.setItem(SK.rate, Number(patch.defaultRate100ToBase).toFixed(2));
+                }
+                initDynamicConfigUI();
+                if (document.getElementById('tab-settings')?.classList.contains('active')) {
+                    populateSettingsFormFromConfig();
+                }
+                if (isDifferentTrip && getGasSyncUrl() && isCloudAutoSyncEnabled() && !isBrowserOffline() && !isProtectedHoldRequired()) {
+                    syncFromGoogleSheet(true);
+                }
+            }
+        }
+
+        function notifyHostIframeReady() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    const targetOrigin = resolveAllowedParentOrigin();
+                    const payload = {
+                        type: 'EXPENSE_IFRAME_READY',
+                        source: 'expense-final',
+                        tripId: TRIP_CONFIG.tripId
+                    };
+                    window.parent.postMessage(payload, targetOrigin);
+                    if (targetOrigin !== '*') {
+                        window.parent.postMessage(payload, '*');
+                    }
+                }
+            } catch {}
+        }
+
         window.addEventListener('message', (event) => {
             const data = event && event.data;
             if (!data || typeof data !== 'object') return;
-            if (data.type === 'SET_THEME_MODE' || data.type === 'THEME_MODE_CHANGED' || data.type === 'SET_TRIP_ID') {
+            if (data.type === 'SET_THEME_MODE' || data.type === 'THEME_MODE_CHANGED') {
                 const incoming = data.mode || data.theme;
                 if (incoming === 'dark' || incoming === 'light') applyThemeMode(incoming);
+            } else if (data.type === 'SET_TRIP_ID') {
+                const incomingTheme = data.mode || data.theme;
+                if (incomingTheme === 'dark' || incomingTheme === 'light') applyThemeMode(incomingTheme);
+                applyHostTripConfigMessage(data);
             }
         });
 
@@ -2040,6 +2272,9 @@
                     String(a.currency || '') !== String(b.currency || '') ||
                     Number(a.amount || 0) !== Number(b.amount || 0) ||
                     String(a.updatedAt || '') !== String(b.updatedAt || '') ||
+                    String(a.createdBy || '') !== String(b.createdBy || '') ||
+                    String(a.updatedBy || '') !== String(b.updatedBy || '') ||
+                    String(a.lastDiffSummary || '') !== String(b.lastDiffSummary || '') ||
                     JSON.stringify(a.splitWith || []) !== JSON.stringify(b.splitWith || []) ||
                     JSON.stringify(a.splitShares || {}) !== JSON.stringify(b.splitShares || {})
                 ) {
@@ -2082,6 +2317,10 @@
                     currency, amount: amt,
                     ...(row.cloudId ? { cloudId: String(row.cloudId).trim() } : {}),
                     ...(fromCloud || row.cloudSynced === true || Boolean(row.cloudId) ? { cloudSynced: true } : {}),
+                    ...(row.createdBy ? { createdBy: String(row.createdBy).trim() } : {}),
+                    ...(row.createdAt ? { createdAt: String(row.createdAt).trim() } : {}),
+                    ...(row.updatedBy ? { updatedBy: String(row.updatedBy).trim() } : {}),
+                    ...(row.lastDiffSummary ? { lastDiffSummary: String(row.lastDiffSummary).trim() } : {}),
                     updatedAt: row.updatedAt || row.updated_at || undefined
                 });
                 return acc;
@@ -2722,31 +2961,50 @@
         const getLocalOpLogs = () => { try { return JSON.parse(localStorage.getItem(SK.vaultLogs) || '[]'); } catch { return []; } };
         const getLocalVaultMeta = () => { try { return JSON.parse(localStorage.getItem(SK.vaultMeta) || '{}'); } catch { return {}; } };
 
-        function appendLocalOpLog(action, item, detail = '', prevItem = null) {
+        function appendLocalOpLog(action, item, detail = '', prevItem = null, actorOverride = '') {
             const logs = getLocalOpLogs();
+            const actor = String(actorOverride || item?.updatedBy || item?.createdBy || getCurrentOperatorName(item?.payer)).trim();
+            const diffSummary = (action === 'update' && prevItem && item) ? formatExpenseDiffSummary(prevItem, item) : '';
             logs.unshift({
                 logId: `log_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-                timestamp: new Date().toISOString(), action,
+                timestamp: new Date().toISOString(), action, actor,
                 itemId: String(item?.id || ''), itemName: String(item?.name || ''),
                 currency: item?.currency || BASE_CURR, amount: Number(item?.amount || 0),
-                detail, currentItem: item?.id && item.id !== 'ALL' ? { ...item } : null, prevItem: prevItem ? { ...prevItem } : null
+                detail, diffSummary,
+                beforeSummary: prevItem ? buildExpenseSnapshotSummary(prevItem) : null,
+                afterSummary: (item?.id && item.id !== 'ALL' && action !== 'delete') ? buildExpenseSnapshotSummary(item) : null,
+                currentItem: item?.id && item.id !== 'ALL' ? { ...item } : null,
+                prevItem: prevItem ? { ...prevItem } : null
             });
             if (logs.length > MAX_OP_LOGS) logs.length = MAX_OP_LOGS;
             localStorage.setItem(SK.vaultLogs, JSON.stringify(logs));
         }
 
-        function recordLocalVaultMutation(action, item, detail = '', prevItem = null) {
+        function recordLocalVaultMutation(action, item, detail = '', prevItem = null, actorOverride = '') {
             if (isApplyingCloudData || !item?.id) return;
             const id = String(item.id), map = getLocalVaultMap(), ex = map.get(id), now = new Date().toISOString();
+            const actor = String(actorOverride || item?.updatedBy || item?.createdBy || getCurrentOperatorName(item?.payer)).trim();
+            const diffSummary = (action === 'update' && prevItem) ? formatExpenseDiffSummary(prevItem, item) : (ex?.lastDiffSummary || '');
+            const prevHistory = Array.isArray(ex?.history) ? ex.history : [];
+            const nextHistory = (action === 'update' && prevItem)
+                ? [{ at: now, actor, diffSummary, before: buildExpenseSnapshotSummary(prevItem) }, ...prevHistory].slice(0, 10)
+                : prevHistory;
             map.set(id, {
-                id, origin: action === 'delete' ? (ex?.origin || 'deleted_local') : (action === 'create' || ex?.origin === 'created' ? 'created' : 'edited'),
-                deletedInLocal: action === 'delete', deletedAt: action === 'delete' ? now : null, savedAt: now,
+                id,
+                origin: action === 'delete' ? (ex?.origin || 'deleted_local') : (action === 'create' || ex?.origin === 'created' ? 'created' : 'edited'),
+                deletedInLocal: action === 'delete',
+                deletedAt: action === 'delete' ? now : null,
+                deletedBy: action === 'delete' ? actor : (ex?.deletedBy || null),
+                savedAt: now,
+                lastActor: actor,
+                lastDiffSummary: diffSummary,
+                history: nextHistory,
                 item: action === 'delete' ? (ex?.item || item) : { ...item }
             });
             let arr = Array.from(map.values()).sort((a, b) => Date.parse(b.savedAt || 0) - Date.parse(a.savedAt || 0)).slice(0, MAX_VAULT_ITEMS);
             localStorage.setItem(SK.vaultItems, JSON.stringify(arr));
             localStorage.setItem(SK.vaultMeta, JSON.stringify({ ...getLocalVaultMeta(), lastUpdatedAt: now }));
-            appendLocalOpLog(action, item, detail, prevItem);
+            appendLocalOpLog(action, item, detail, prevItem, actor);
             renderLocalVaultUI();
         }
 
@@ -2817,7 +3075,8 @@
                         variant: 'success',
                         label: '<i class="fas fa-check me-1"></i> 確定還原此筆紀錄',
                         onClick: () => {
-                            const restored = { ...entry.item, id: sid, updatedAt: new Date().toISOString() };
+                            const op = getCurrentOperatorName(entry.item?.payer);
+                            const restored = { ...entry.item, id: sid, createdBy: entry.item?.createdBy || entry.item?.payer || op, updatedBy: op, updatedAt: new Date().toISOString() };
                             const records = getExpenses();
                             const idx = records.findIndex(x => String(x.id) === sid);
                             idx >= 0 ? (records[idx] = restored) : records.unshift(restored);
@@ -2957,24 +3216,40 @@
 
             const itemsBox = document.getElementById('vaultSubView-items');
             if (itemsBox) {
-                itemsBox.innerHTML = entries.length ? entries.map(e => `
+                itemsBox.innerHTML = entries.length ? entries.map(e => {
+                    const actorTag = e.deletedInLocal && e.deletedBy
+                        ? ` · 由 ${escapeHtmlAttr(e.deletedBy)} 刪除`
+                        : (e.lastActor ? ` · 操作者: ${escapeHtmlAttr(e.lastActor)}` : '');
+                    const diffHtml = e.lastDiffSummary
+                        ? `<div class="vault-diff-box"><i class="fas fa-history me-1 text-primary"></i>最近變更：${escapeHtmlAttr(e.lastDiffSummary)}</div>`
+                        : '';
+                    return `
                     <div class="vault-item-row ${e.deletedInLocal ? 'is-deleted' : ''}">
                         <div style="min-width:0;flex:1;">
                             <div class="vault-item-title fw-bold text-truncate"><span class="vault-origin-badge ${e.deletedInLocal ? 'vault-origin-deleted' : 'vault-origin-created'}">${e.deletedInLocal ? '已刪' : '留底'}</span>${escapeHtmlAttr(e.item?.name)}</div>
-                            <div class="text-muted" style="font-size:0.74rem;">${escapeHtmlAttr(e.item?.dayLabel)} · ${escapeHtmlAttr(e.item?.payer)} · ${formatItemCurrencyAmount(e.item?.currency, e.item?.amount)}</div>
+                            <div class="text-muted" style="font-size:0.74rem;">${escapeHtmlAttr(e.item?.dayLabel)} · ${escapeHtmlAttr(e.item?.payer)} · ${formatItemCurrencyAmount(e.item?.currency, e.item?.amount)}${actorTag}</div>
+                            ${diffHtml}
                         </div>
                         <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="restoreSingleItemFromVault('${escapeHtmlAttr(e.id)}')">還原</button>
-                    </div>`).join('') : `<div class="text-center text-muted small py-3">尚無本機留底資料</div>`;
+                    </div>`;
+                }).join('') : `<div class="text-center text-muted small py-3">尚無本機留底資料</div>`;
             }
             const logsBox = document.getElementById('vaultSubView-logs');
             if (logsBox) {
-                logsBox.innerHTML = logs.length ? logs.map(l => `
+                logsBox.innerHTML = logs.length ? logs.map(l => {
+                    const actorBadge = l.actor ? `<span class="badge bg-primary-subtle text-primary-emphasis border me-1" style="font-size:0.66rem;">${escapeHtmlAttr(l.actor)}</span>` : '';
+                    const diffLine = l.diffSummary
+                        ? `<div class="vault-diff-box">${escapeHtmlAttr(l.diffSummary)}</div>`
+                        : '';
+                    return `
                     <div class="vault-item-row">
                         <div style="min-width:0;flex:1;">
-                            <div class="fw-bold text-truncate"><span class="vault-origin-badge vault-origin-edited">${escapeHtmlAttr(l.action)}</span>${escapeHtmlAttr(l.itemName)}</div>
+                            <div class="fw-bold text-truncate"><span class="vault-origin-badge vault-origin-edited">${escapeHtmlAttr(l.action)}</span>${actorBadge}${escapeHtmlAttr(l.itemName)}</div>
                             <div class="text-muted" style="font-size:0.72rem;">${new Date(l.timestamp).toLocaleTimeString('zh-TW', { hour12: false })} ${escapeHtmlAttr(l.detail)}</div>
+                            ${diffLine}
                         </div>
-                    </div>`).join('') : `<div class="text-center text-muted small py-3">尚無操作日誌</div>`;
+                    </div>`;
+                }).join('') : `<div class="text-center text-muted small py-3">尚無操作日誌</div>`;
             }
         }
 
@@ -3045,20 +3320,26 @@
             const amount = parseFloat(document.getElementById('expAmount').value);
             if (isNaN(amount) || amount < 0) return;
 
+            const nowIso = new Date().toISOString();
+            const operator = getCurrentOperatorName(payer);
             const newItem = {
                 id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 date: meta.date, dayLabel, payer, category,
-                expType: (splitWith.length === 1 && getTotalSharesForList(splitWith, splitShares) === 1) ? 'personal' : 'group',
+                expType: (splitWith.length === 1 && String(splitWith[0]).trim() === String(payer).trim()) ? 'personal' : 'group',
                 splitWith, splitShares,
                 name: document.getElementById('expName').value.trim() || category,
                 currency: document.getElementById('expCurrency').value,
-                amount, updatedAt: new Date().toISOString()
+                amount,
+                createdBy: operator,
+                createdAt: nowIso,
+                updatedBy: operator,
+                updatedAt: nowIso
             };
 
             const records = getExpenses();
             records.unshift(newItem);
             setLocalClearedState(false);
-            recordLocalVaultMutation('create', newItem, `新增於 ${dayLabel}`);
+            recordLocalVaultMutation('create', newItem, `新增於 ${dayLabel}`, null, operator);
             if (isPurePrivateExpense(newItem) && !shouldUploadPrivateExpenses()) {
                 newItem.cloudSynced = false;
                 localStorage.setItem(SK.expenses, JSON.stringify(records));
@@ -3157,14 +3438,29 @@
             localStorage.setItem(SK.expenses, JSON.stringify(records));
         }
 
+        function commitActualItemUpdate(records, idx, prev, item, logDetail, skipListRerender = false) {
+            const diff = formatExpenseDiffSummary(prev, item);
+            if (!diff) {
+                updateCalculations(skipListRerender);
+                return false;
+            }
+            const operator = getCurrentOperatorName(item.payer);
+            if (!item.createdBy) item.createdBy = prev.createdBy || item.payer || operator;
+            item.updatedBy = operator;
+            item.updatedAt = new Date().toISOString();
+            item.lastDiffSummary = diff;
+            recordLocalVaultMutation('update', item, logDetail, prev, operator);
+            handleItemMutationSync(records, idx, prev, item);
+            updateCalculations(skipListRerender);
+            return true;
+        }
+
         function setItemCategory(id, cat) {
             const sid = String(id || '').trim(), records = getExpenses(), idx = records.findIndex(x => String(x.id) === sid), item = idx >= 0 ? records[idx] : null;
-            if (!item) return;
-            const prev = { ...item, splitWith: [...(item.splitWith || [])] };
-            item.category = cat; item.updatedAt = new Date().toISOString();
-            recordLocalVaultMutation('update', item, `類別：${prev.category} ➔ ${cat}`, prev);
-            handleItemMutationSync(records, idx, prev, item);
-            updateCalculations(false);
+            if (!item || String(item.category || '') === String(cat || '')) return;
+            const prev = { ...item, splitWith: [...(item.splitWith || [])], splitShares: { ...(item.splitShares || {}) } };
+            item.category = cat;
+            commitActualItemUpdate(records, idx, prev, item, `類別：${prev.category} ➔ ${cat}`, false);
         }
 
         function updateItemMemberShare(id, member, val) {
@@ -3175,14 +3471,13 @@
             const prev = { ...item, splitWith: [...(item.splitWith || [])], splitShares: { ...(item.splitShares || {}) } };
             const splitWith = normalizeSplitWith(item);
             const shares = getItemMemberShares(item);
-            shares[member] = Number(num.toFixed(2));
+            const nextVal = Number(num.toFixed(2));
+            if (Number(shares[member]) === nextVal) return updateCalculations(false);
+            shares[member] = nextVal;
             item.splitWith = splitWith;
             item.splitShares = shares;
             item.expType = (splitWith.length === 1 && getTotalSharesForList(splitWith, shares) === 1) ? 'personal' : 'group';
-            item.updatedAt = new Date().toISOString();
-            recordLocalVaultMutation('update', item, `份數：${formatSplitSummary(splitWith, shares)}`, prev);
-            handleItemMutationSync(records, idx, prev, item);
-            updateCalculations(false);
+            commitActualItemUpdate(records, idx, prev, item, `份數：${formatSplitSummary(splitWith, shares)}`, false);
         }
 
         function resetItemMemberShares(id) {
@@ -3195,11 +3490,8 @@
             item.splitWith = splitWith;
             item.splitShares = shares;
             item.expType = (splitWith.length === 1 && getTotalSharesForList(splitWith, shares) === 1) ? 'personal' : 'group';
-            item.updatedAt = new Date().toISOString();
-            recordLocalVaultMutation('update', item, `重設預設份數：${formatSplitSummary(splitWith, shares)}`, prev);
-            handleItemMutationSync(records, idx, prev, item);
-            updateCalculations(false);
-            showCopyToast(`<i class="fas fa-undo text-primary me-1"></i> 已重設為預設份數`, 1600);
+            const changed = commitActualItemUpdate(records, idx, prev, item, `重設預設份數：${formatSplitSummary(splitWith, shares)}`, false);
+            if (changed) showCopyToast(`<i class="fas fa-undo text-primary me-1"></i> 已重設為預設份數`, 1600);
         }
 
         function toggleItemSplitMember(id, m) {
@@ -3216,10 +3508,7 @@
             cur.forEach(x => shares[x] = getMemberDefaultShare(x));
             item.splitWith = cur; item.splitShares = shares;
             item.expType = (cur.length === 1 && getTotalSharesForList(cur, shares) === 1) ? 'personal' : 'group';
-            item.updatedAt = new Date().toISOString();
-            recordLocalVaultMutation('update', item, `分攤：${formatSplitSummary(cur, shares)}`, prev);
-            handleItemMutationSync(records, idx, prev, item);
-            updateCalculations(false);
+            commitActualItemUpdate(records, idx, prev, item, `分攤：${formatSplitSummary(cur, shares)}`, false);
         }
 
         function updateItemField(id, field, val) {
@@ -3229,18 +3518,22 @@
             if (field === 'amount') {
                 const n = parseFloat(val);
                 if (isNaN(n) || n < 0) return updateCalculations(true);
+                if (Number(item.amount || 0) === n) return updateCalculations(true);
                 item.amount = n;
             } else if (field === 'dayLabel') {
+                if (String(item.dayLabel || '') === String(val || '')) return;
                 item.dayLabel = val;
                 item.date = dayMetaList.find(d => d.dayLabel === val)?.date || item.date;
                 expandedDayGroups.add(val);
+            } else if (field === 'name') {
+                const cleanName = String(val || '').trim() || item.category || '消費';
+                if (String(item.name || '').trim() === cleanName) return updateCalculations(true);
+                item.name = cleanName;
             } else {
+                if (String(item[field] || '') === String(val || '')) return;
                 item[field] = val;
             }
-            item.updatedAt = new Date().toISOString();
-            recordLocalVaultMutation('update', item, `修改 ${field}`, prev);
-            handleItemMutationSync(records, idx, prev, item);
-            updateCalculations(field === 'amount' || field === 'name');
+            commitActualItemUpdate(records, idx, prev, item, `修改 ${field}`, field === 'amount' || field === 'name');
         }
 
         function removeExpense(id) {
@@ -3436,11 +3729,23 @@
                     </div>`;
             }
 
+            const creatorName = String(item.createdBy || '').trim();
+            const editorName = String(item.updatedBy || '').trim();
+            const diffText = String(item.lastDiffSummary || '').trim();
+            const wasEdited = Boolean(diffText);
+            const createdBadgeHtml = creatorName
+                ? `<span class="created-by-badge" title="由 ${escapeHtmlAttr(creatorName)} 成立">${escapeHtmlAttr(creatorName)}成立</span>`
+                : '';
+            const updateTitleTip = diffText ? `最近變更：${diffText}` : (editorName ? `最後由 ${editorName} 更新` : '此項目曾被修改');
+            const updatedBadgeHtml = wasEdited
+                ? `<span class="recent-updated-badge" title="${escapeHtmlAttr(updateTitleTip)}"><i class="fas fa-pen"></i>${editorName ? `最近被 ${escapeHtmlAttr(editorName)} 更新過` : '最近更新過'}</span>`
+                : '';
+
             return `
                 <div class="expense-item-card">
                     <div class="expense-row-main">
                         <div class="expense-left-col">
-                            <div class="expense-summary-title">${isOrphan ? `<span class="badge bg-warning-subtle text-warning-emphasis border me-1" style="font-size:0.7rem;">${escapeHtmlAttr(item.dayLabel)}</span>` : ''}${isLocalOnlyPrivateExpense(item) ? `<span class="private-local-badge" title="純私帳僅留在本機，不上傳雲端"><i class="fas fa-lock"></i>僅本機</span>` : ''}${escapeHtmlAttr(item.name)}</div>
+                            <div class="expense-summary-title">${isOrphan ? `<span class="badge bg-warning-subtle text-warning-emphasis border me-1" style="font-size:0.7rem;">${escapeHtmlAttr(item.dayLabel)}</span>` : ''}${isLocalOnlyPrivateExpense(item) ? `<span class="private-local-badge" title="純私帳僅留在本機，不上傳雲端"><i class="fas fa-lock"></i>僅本機</span>` : ''}${escapeHtmlAttr(item.name)}${createdBadgeHtml}${updatedBadgeHtml}</div>
                             <div class="expense-summary-payer">付款人: ${escapeHtmlAttr(item.payer)} · ${escapeHtmlAttr(splitText)}</div>
                         </div>
                         <div class="expense-right-col">
@@ -3499,7 +3804,7 @@
                 const amt = Number(item.amount || 0), baseAmt = convertToBase(item.currency, amt, rate100);
                 const splitWith = normalizeSplitWith(item), sMap = getItemMemberShares(item);
                 const totalShares = getTotalSharesForList(splitWith, sMap) || 1;
-                const isSolo = splitWith.length === 1 && totalShares === 1;
+                const isSolo = isSelfPaidSoloExpense(item);
 
                 const catKey = String(item.category || DEFAULT_CATEGORIES[0] || '其他').trim() || '其他';
                 if (overviewMode === 'all' || (overviewMode === 'group' && !isSolo)) {
@@ -3594,7 +3899,7 @@
 
                 const filtered = records.filter(it => {
                     const sw = normalizeSplitWith(it);
-                    const isPers = sw.length === 1 && getTotalSharesForList(sw, getItemMemberShares(it)) === 1;
+                    const isPers = isSelfPaidSoloExpense(it);
                     return (fDay === 'ALL' || it.dayLabel === fDay) && (fPayer === 'ALL' || it.payer === fPayer) &&
                            (fType === 'ALL' || (fType === 'personal' && isPers) || (fType === 'group' && !isPers));
                 });
@@ -3728,7 +4033,14 @@
         function exportExpensesJson() {
             const rate100 = parseFloat(document.getElementById('rateForeign100')?.value) || DEFAULT_RATE;
             const records = getExpenses();
-            downloadJsonFile({ tripId: TRIP_CONFIG.tripId, trip: TRIP_CONFIG.tripTitle, exportedAt: new Date().toISOString(), exchangeRate: { foreign100ToBase: rate100 }, expenses: records }, TRIP_CONFIG.exportFilePrefix);
+            downloadJsonFile({
+                tripId: TRIP_CONFIG.tripId,
+                trip: TRIP_CONFIG.tripTitle,
+                exportedAt: new Date().toISOString(),
+                exchangeRate: { foreign100ToBase: rate100 },
+                settings: TripSettingsCloudSync.buildSyncableSettingsPayload(TRIP_CONFIG),
+                expenses: records
+            }, TRIP_CONFIG.exportFilePrefix);
             showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已下載 JSON 備份（${records.length} 筆）`);
         }
 
@@ -3749,6 +4061,13 @@
                     const parsed = JSON.parse(String(ev.target.result || ''));
                     const list = normalizeImportedExpenseList(Array.isArray(parsed) ? parsed : parsed?.expenses);
                     if (!list.length) throw new Error('檔案內沒有有效的開支紀錄');
+                    const importedRate = parseFloat(parsed?.exchangeRate?.foreign100ToBase);
+                    if (HAS_FOREIGN_CURR && importedRate > 0) {
+                        const fmtRate = importedRate.toFixed(2);
+                        const rateInp = document.getElementById('rateForeign100');
+                        if (rateInp) rateInp.value = fmtRate;
+                        localStorage.setItem(SK.rate, fmtRate);
+                    }
                     const curRecords = getExpenses();
 
                     const applyImportMode = (mode) => {
@@ -3911,6 +4230,7 @@
         }
 
         async function handleResetAction() {
+            flushAllPendingDeletesImmediately();
             const res = await openInputPromptModal({
                 titleHtml: `<i class="fas fa-lock text-danger me-2"></i>驗證重置防誤觸密碼`,
                 fields: [{ id: 'pass', label: '請輸入重置密碼（預設 0000）', type: 'password', placeholder: '輸入密碼' }],
@@ -4066,7 +4386,7 @@
 
         function resolveAllowedParentOrigin() {
             const params = new URLSearchParams(window.location.search);
-            const rawOrigin = params.get('parentOrigin') || params.get('returnUrl') || params.get('backUrl') || document.referrer || '';
+            const rawOrigin = params.get('parentOrigin') || params.get('returnUrl') || params.get('backUrl') || params.get('ret') || document.referrer || '';
             if (rawOrigin) {
                 try {
                     const u = new URL(rawOrigin, window.location.origin);
@@ -4080,14 +4400,15 @@
             if (e) e.preventDefault();
             if (document.getElementById('tab-settings')?.classList.contains('active')) return toggleHeaderSettingsTab();
 
+            flushAllPendingDeletesImmediately();
             const params = new URLSearchParams(window.location.search);
-            const ret = params.get('returnUrl') || params.get('backUrl');
+            const ret = params.get('returnUrl') || params.get('backUrl') || params.get('ret');
             const isInIframe = Boolean(window.parent && window.parent !== window);
 
             if (isInIframe) {
                 const targetOrigin = resolveAllowedParentOrigin();
                 const msgPayload = {
-                    type: 'NAVIGATE_BACK',
+                    type: 'CLOSE_EXPENSE_IFRAME',
                     action: 'closeExpense',
                     source: 'expense-final',
                     tripId: TRIP_CONFIG.tripId
@@ -4096,51 +4417,35 @@
                 if (targetOrigin !== '*') {
                     try { window.parent.postMessage(msgPayload, '*'); } catch {}
                 }
-                try {
-                    window.parent.postMessage({ type: 'CLOSE_EXPENSE_MODAL', tripId: TRIP_CONFIG.tripId }, '*');
-                    window.parent.postMessage({ type: 'CLOSE_IFRAME', tripId: TRIP_CONFIG.tripId }, '*');
-                } catch {}
 
-                // 同源父頁時，直接嘗試關閉外層 modal / overlay 或隱藏 iframe 容器
+                // 同源父頁備援：直接呼叫父頁關閉函式或隱藏外層 overlay
                 try {
-                    const pDoc = window.parent.document;
-                    if (pDoc) {
-                        if (typeof window.parent.closeExpenseModal === 'function') {
-                            window.parent.closeExpenseModal();
+                    if (typeof window.parent.closeExpenseIframe === 'function') {
+                        window.parent.closeExpenseIframe();
+                        return;
+                    }
+                    if (typeof window.parent.closeExpenseOverlay === 'function') {
+                        window.parent.closeExpenseOverlay();
+                        return;
+                    }
+                    const frameEl = window.frameElement;
+                    if (frameEl) {
+                        const modalContainer = frameEl.closest('.expense-iframe-overlay, .modal, [role="dialog"], .expense-modal, .expense-overlay, .iframe-modal');
+                        if (modalContainer) {
+                            const bsModal = window.parent.bootstrap?.Modal?.getInstance?.(modalContainer);
+                            if (bsModal) { bsModal.hide(); return; }
+                            modalContainer.style.display = 'none';
+                            modalContainer.classList.remove('show', 'active', 'open');
                             return;
-                        }
-                        if (typeof window.parent.closeExpenseOverlay === 'function') {
-                            window.parent.closeExpenseOverlay();
-                            return;
-                        }
-                        const frameEl = window.frameElement;
-                        if (frameEl) {
-                            const modalContainer = frameEl.closest('.modal, [role="dialog"], .expense-modal, .expense-overlay, .iframe-modal');
-                            if (modalContainer) {
-                                const bsModal = window.parent.bootstrap?.Modal?.getInstance?.(modalContainer);
-                                if (bsModal) { bsModal.hide(); return; }
-                                modalContainer.style.display = 'none';
-                                modalContainer.classList.remove('show', 'active', 'open');
-                                return;
-                            }
                         }
                     }
                 } catch {}
-
-                if (ret) {
-                    try {
-                        const parsed = new URL(ret, window.location.origin);
-                        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-                            window.top.location.href = parsed.href;
-                        }
-                    } catch {}
-                }
                 return;
             }
 
             if (ret) {
                 try {
-                    const parsed = new URL(ret, window.location.origin);
+                    const parsed = new URL(ret, window.location.href);
                     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
                         window.location.href = parsed.href;
                         return;
@@ -4164,6 +4469,7 @@
         }
 
         function switchActiveTripById(targetId) {
+            flushAllPendingDeletesImmediately();
             const nextId = sanitizeTripId(targetId, '');
             if (!nextId || nextId === TRIP_CONFIG.tripId) return;
             const reg = getTripsRegistry();
@@ -4450,6 +4756,17 @@
             // 天數、成員與類別下拉與按鈕
             document.getElementById('expDate').innerHTML = dayMetaList.map(d => `<option value="${escapeHtmlAttr(d.dateVal)}">${escapeHtmlAttr(d.dayLabel)} (${escapeHtmlAttr(d.date)})</option>`).join('');
             document.getElementById('expPayer').innerHTML = ALL_MEMBERS.map(m => `<option value="${escapeHtmlAttr(m)}" ${m === TRIP_CONFIG.defaultPayer ? 'selected' : ''}>${escapeHtmlAttr(m)}</option>`).join('');
+            const opSel = document.getElementById('currentOperatorSelect');
+            let resolvedInitialOperator = '';
+            if (opSel) {
+                const savedOp = String(localStorage.getItem(SK.currentOperator) || '').trim();
+                const activeOp = ALL_MEMBERS.includes(savedOp) ? savedOp : (ALL_MEMBERS.includes(TRIP_CONFIG.defaultPayer) ? TRIP_CONFIG.defaultPayer : ALL_MEMBERS[0]);
+                if (!savedOp && activeOp) localStorage.setItem(SK.currentOperator, activeOp);
+                opSel.innerHTML = ALL_MEMBERS.map(m => `<option value="${escapeHtmlAttr(m)}" ${m === activeOp ? 'selected' : ''}>${escapeHtmlAttr(m)}</option>`).join('');
+                resolvedInitialOperator = activeOp;
+                const payerSel = document.getElementById('expPayer');
+                if (payerSel && ALL_MEMBERS.includes(activeOp)) payerSel.value = activeOp;
+            }
             document.getElementById('expCategoryToggle').innerHTML = DEFAULT_CATEGORIES.map((c, i) => `<button type="button" class="category-toggle-btn ${i === 0 ? 'active' : ''}" data-category="${escapeHtmlAttr(c)}" onclick="selectFormCategory(this.dataset.category)">${escapeHtmlAttr(c)}</button>`).join('');
             selectFormCategory(DEFAULT_CATEGORIES[0]);
 
@@ -4460,7 +4777,9 @@
             document.getElementById('filterDaySelect').innerHTML = `<option value="ALL">全部天數</option>` + dayMetaList.map(d => `<option value="${escapeHtmlAttr(d.dayLabel)}">${escapeHtmlAttr(d.dayLabel)} (${escapeHtmlAttr(d.date)})</option>`).join('');
             document.getElementById('filterPayerSelect').innerHTML = `<option value="ALL">全部付款人</option>` + ALL_MEMBERS.map(m => `<option value="${escapeHtmlAttr(m)}">${escapeHtmlAttr(m)} 付款</option>`).join('');
 
-            if (!ALL_MEMBERS.includes(overviewMember)) overviewMember = ALL_MEMBERS[0];
+            if (!ALL_MEMBERS.includes(overviewMember)) {
+                overviewMember = ALL_MEMBERS.includes(resolvedInitialOperator) ? resolvedInitialOperator : ALL_MEMBERS[0];
+            }
             document.getElementById('overviewMemberSelect').innerHTML = ALL_MEMBERS.map(m => `<option value="${escapeHtmlAttr(m)}" ${m === overviewMember ? 'selected' : ''}>${escapeHtmlAttr(m)}</option>`).join('');
 
             const gasInput = document.getElementById('gasSyncUrlInput');
@@ -4522,6 +4841,7 @@
             } else {
                 syncAutoSyncControlsUI();
             }
+            notifyHostIframeReady();
         });
     </script>
 </body>
