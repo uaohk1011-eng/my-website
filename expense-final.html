@@ -167,8 +167,35 @@
         .category-stat-pct { font-size: 0.7rem; color: var(--ink-muted); margin-left: 3px; }
 
         /* ================= 4. 流水帳與日期群組 ================= */
-        .ledger-filter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
-        .ledger-filter-select { width: 100% !important; min-width: 0; font-size: 0.78rem; padding: 5px 22px 5px 8px; }
+        .ledger-day-chip-strip {
+            display: flex; align-items: center; gap: 6px; overflow-x: auto;
+            padding: 2px 1px 6px; margin-bottom: 8px; scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .ledger-day-chip-strip::-webkit-scrollbar { display: none; }
+        .ledger-day-chip {
+            flex: 0 0 auto; border: 1px solid var(--line-soft); background: var(--bg-elevated);
+            color: var(--ink-secondary); border-radius: 999px; padding: 4px 11px;
+            font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+            transition: all 0.15s ease; touch-action: manipulation;
+        }
+        .ledger-day-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+        .ledger-day-chip.active {
+            background: var(--accent); color: #FFFFFF; border-color: var(--accent);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24);
+        }
+        .ledger-filter-subrow {
+            display: flex; align-items: center; gap: 6px; width: 100%;
+        }
+        .ledger-filter-select { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding: 5px 22px 5px 8px; border-radius: 10px; }
+        .ledger-fold-btn {
+            flex: 0 0 auto; border: 1px solid var(--line-soft); background: var(--bg-elevated);
+            color: var(--ink-secondary); border-radius: 10px; padding: 5px 9px;
+            font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 4px; touch-action: manipulation;
+        }
+        .ledger-fold-btn:hover { background: var(--bg-tint); color: var(--accent-deep); border-color: rgba(37, 99, 235, 0.28); }
+
         .expense-list-container { display: flex; flex-direction: column; gap: 11px; }
         .day-group-wrapper { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-card); overflow: hidden; }
         .day-group-header {
@@ -177,22 +204,85 @@
             cursor: pointer; text-align: left; color: var(--ink-primary); font-weight: 700; font-size: 0.92rem;
             touch-action: manipulation;
         }
-        .day-group-header:hover { background: #EEF2FF; }
+        .day-group-header:hover { background: var(--bg-tint); }
         .day-group-meta { display: flex; align-items: center; gap: 7px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-        .day-group-body { display: none; padding: 9px; background: #F8FAFC; border-top: 1px solid var(--line-soft); }
-        .day-group-body.open { display: flex; flex-direction: column; gap: 8px; }
+        .day-group-body { display: none; padding: 10px 9px; background: var(--bg-elevated); border-top: 1px solid var(--line-soft); }
+        .day-group-body.open { display: flex; flex-direction: column; gap: 9px; }
         .collapse-chevron { transition: transform 0.2s ease; color: var(--ink-muted); }
         .is-expanded .collapse-chevron { transform: rotate(180deg); }
 
-        .expense-item-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 9px 11px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03); }
-        .expense-row-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
-        .expense-left-col { flex: 1 1 auto; min-width: 0; overflow: hidden; }
-        .expense-summary-title { font-size: 0.88rem; font-weight: 700; color: var(--ink-primary); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .expense-summary-payer { font-size: 0.75rem; font-weight: 500; color: var(--ink-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .expense-right-col { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; white-space: nowrap; }
-        .expense-amount-main { font-size: 0.86rem; font-weight: 700; color: var(--accent); margin-right: 2px; }
-        .expense-amount-stack { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.18; margin-right: 2px; }
-        .expense-amount-hkd { font-size: 0.7rem; font-weight: 500; color: var(--ink-muted); margin-top: 1px; }
+        /* v4 兩層三行卡片（配合主頁配色系統） */
+        .expense-item-card {
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r-md);
+            padding: 11px 12px 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            display: flex; flex-direction: column;
+        }
+        .expense-row-main {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; width: 100%; min-width: 0;
+        }
+        .expense-left-col {
+            flex: 1 1 auto; min-width: 0;
+            display: flex; flex-direction: column; gap: 3px;
+        }
+        .expense-summary-title {
+            font-size: 0.94rem; font-weight: 700; color: #0F172A;
+            line-height: 1.38; letter-spacing: -0.01em;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; word-break: break-word; margin-bottom: 2px;
+        }
+        .expense-summary-line {
+            font-size: 0.74rem; font-weight: 450; color: #64748B;
+            line-height: 1.35;
+        }
+        .expense-summary-line strong { font-weight: 600; color: #475569; }
+        :root[data-theme="dark"] .expense-summary-title { color: #F8FAFC; }
+        :root[data-theme="dark"] .expense-summary-line { color: #94A3B8; }
+        :root[data-theme="dark"] .expense-summary-line strong { color: #CBD5E1; }
+        .expense-summary-split {
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; word-break: break-word;
+        }
+        .expense-right-col {
+            flex: 0 0 auto; display: flex; flex-direction: column;
+            justify-content: center; align-items: flex-end; text-align: right;
+            font-variant-numeric: tabular-nums; padding-left: 4px;
+        }
+        .expense-amount-main { font-size: 0.98rem; font-weight: 700; color: var(--ink-primary); line-height: 1.2; letter-spacing: -0.01em; }
+        .expense-amount-hkd { font-size: 0.72rem; font-weight: 600; color: var(--accent); line-height: 1.2; margin-top: 3px; }
+
+        .expense-card-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; margin-top: 8px; padding-top: 7px;
+            border-top: 1px solid var(--line-soft);
+        }
+        .expense-footer-tags {
+            display: flex; flex-wrap: wrap; align-items: center;
+            gap: 5px; flex: 1 1 auto; min-width: 0;
+        }
+        .soft-meta-tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+            background: var(--bg-tint); color: var(--accent-deep);
+            line-height: 1.3;
+        }
+        .soft-meta-tag.is-private {
+            background: rgba(100, 116, 139, 0.12); color: var(--ink-secondary);
+        }
+        .soft-meta-tag.is-edited {
+            background: rgba(217, 119, 6, 0.12); color: var(--amber);
+        }
+        .expense-card-edit-btn {
+            flex: 0 0 auto; border: 1px solid transparent; background: transparent;
+            color: var(--ink-muted); border-radius: 8px; padding: 3px 8px;
+            font-size: 0.74rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 4px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .expense-card-edit-btn:hover, .expense-card-edit-btn.is-active {
+            background: var(--bg-tint); color: var(--accent-deep);
+            border-color: rgba(37, 99, 235, 0.22);
+        }
         .expense-edit-panel { margin-top: 10px; border-top: 1px solid #CBD5E1; background: var(--bg-elevated); border-radius: var(--r-md); padding: 12px; }
         .private-local-badge {
             display: inline-flex; align-items: center; gap: 3px;
@@ -510,8 +600,23 @@
         :root[data-theme="dark"] .btn-private-sync-toggle.is-enabled {
             background: rgba(59, 130, 246, 0.22) !important; border-color: #60A5FA !important; color: #93C5FD !important;
         }
-        :root[data-theme="dark"] .private-local-badge {
-            background: rgba(148, 163, 184, 0.18); color: #CBD5E1; border-color: rgba(148, 163, 184, 0.35);
+        :root[data-theme="dark"] .private-local-badge,
+        :root[data-theme="dark"] .soft-meta-tag.is-private {
+            background: rgba(148, 163, 184, 0.18) !important; color: #CBD5E1 !important; border-color: rgba(148, 163, 184, 0.35) !important;
+        }
+        :root[data-theme="dark"] .ledger-day-chip:not(.active),
+        :root[data-theme="dark"] .ledger-fold-btn {
+            background-color: #0F172A !important; color: var(--ink-secondary) !important; border-color: var(--line-soft) !important;
+        }
+        :root[data-theme="dark"] .ledger-day-chip.active {
+            background-color: var(--accent) !important; color: #FFFFFF !important; border-color: var(--accent) !important;
+        }
+        :root[data-theme="dark"] .expense-card-edit-btn {
+            color: var(--ink-muted) !important;
+        }
+        :root[data-theme="dark"] .expense-card-edit-btn:hover,
+        :root[data-theme="dark"] .expense-card-edit-btn.is-active {
+            background: var(--bg-tint) !important; color: var(--accent-deep) !important;
         }
         :root[data-theme="dark"] .text-dark, :root[data-theme="dark"] .text-muted, :root[data-theme="dark"] .text-secondary { color: var(--ink-secondary) !important; }
         :root[data-theme="dark"] .modal-content { background-color: var(--bg-card); color: var(--ink-primary); border: 1px solid var(--line-soft) !important; }
@@ -753,20 +858,21 @@
                     </div>
                 </button>
                 <div class="collapsible-zone-body" id="ledgerZoneCollapsibleBody">
-                    <div class="pt-3 mb-2">
-                        <div class="ledger-filter-row">
-                            <select id="filterDaySelect" class="form-select form-select-sm fw-bold text-primary ledger-filter-select" onchange="onFilterChange()"><option value="ALL">全部天數</option></select>
+                    <div class="pt-3 mb-3">
+                        <select id="filterDaySelect" class="d-none" onchange="onFilterChange()"><option value="ALL">全部天數</option></select>
+                        <div id="ledgerDayChipStrip" class="ledger-day-chip-strip" role="tablist" aria-label="篩選天數">
+                            <button type="button" class="ledger-day-chip active" data-day="ALL" onclick="selectLedgerDayChip('ALL')">全部</button>
+                        </div>
+                        <div class="ledger-filter-subrow">
                             <select id="filterPayerSelect" class="form-select form-select-sm fw-bold text-dark ledger-filter-select" onchange="onFilterChange()"><option value="ALL">全部付款人</option></select>
                             <select id="filterTypeSelect" class="form-select form-select-sm fw-bold text-dark ledger-filter-select" onchange="onFilterChange()">
                                 <option value="ALL">全部類型</option>
                                 <option value="personal">個人消費</option>
                                 <option value="group">團體消費</option>
                             </select>
+                            <button type="button" class="ledger-fold-btn" onclick="setAllDayGroupsExpanded(true)" title="全部展開"><i class="fas fa-folder-open"></i>展開</button>
+                            <button type="button" class="ledger-fold-btn" onclick="setAllDayGroupsExpanded(false)" title="全部摺疊"><i class="fas fa-folder"></i>摺疊</button>
                         </div>
-                    </div>
-                    <div class="d-flex justify-content-end gap-2 mb-3">
-                        <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.78rem;" onclick="setAllDayGroupsExpanded(true)"><i class="fas fa-folder-open me-1"></i>全部展開</button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.78rem;" onclick="setAllDayGroupsExpanded(false)"><i class="fas fa-folder me-1"></i>全部摺疊</button>
                     </div>
                     <div id="historyCardList" class="expense-list-container"></div>
                 </div>
@@ -3953,30 +4059,37 @@
             const editorName = String(item.updatedBy || '').trim();
             const diffText = String(item.lastDiffSummary || '').trim();
             const wasEdited = Boolean(diffText);
+            const privateTagHtml = isLocalOnlyPrivateExpense(item)
+                ? `<span class="soft-meta-tag is-private" title="私帳僅留在本機，不上傳雲端"><i class="fas fa-lock"></i>僅本機</span>`
+                : '';
             const createdBadgeHtml = creatorName
-                ? `<span class="created-by-badge" title="由 ${escapeHtmlAttr(creatorName)} 成立">${escapeHtmlAttr(creatorName)}成立</span>`
+                ? `<span class="soft-meta-tag" title="由 ${escapeHtmlAttr(creatorName)} 成立">${escapeHtmlAttr(creatorName)} 成立</span>`
                 : '';
             const updateTitleTip = diffText ? `最近變更：${diffText}` : (editorName ? `最後由 ${editorName} 更新` : '此項目曾被修改');
             const updatedBadgeHtml = wasEdited
-                ? `<span class="recent-updated-badge" title="${escapeHtmlAttr(updateTitleTip)}"><i class="fas fa-pen"></i>${editorName ? `最近被 ${escapeHtmlAttr(editorName)} 更新過` : '最近更新過'}</span>`
+                ? `<span class="soft-meta-tag is-edited" title="${escapeHtmlAttr(updateTitleTip)}"><i class="fas fa-pen"></i>${editorName ? `${escapeHtmlAttr(editorName)} 更新` : '最近更新'}</span>`
                 : '';
 
-            const metaBadgesRowHtml = (createdBadgeHtml || updatedBadgeHtml)
-                ? `<div class="expense-meta-badges">${createdBadgeHtml}${updatedBadgeHtml}</div>`
-                : '';
+            const pureSplitNames = splitWith.some(m => (shareMap[m] ?? getMemberDefaultShare(m)) !== 1)
+                ? splitWith.map(m => `${m}×${formatShareNumber(shareMap[m] ?? getMemberDefaultShare(m))}`).join(', ')
+                : splitWith.join(', ');
 
             return `
                 <div class="expense-item-card" data-item-id="${escapeHtmlAttr(itemIdStr)}">
                     <div class="expense-row-main">
                         <div class="expense-left-col">
-                            <div class="expense-summary-title">${isOrphan ? `<span class="badge bg-warning-subtle text-warning-emphasis border me-1" style="font-size:0.7rem;">${escapeHtmlAttr(item.dayLabel)}</span>` : ''}${isLocalOnlyPrivateExpense(item) ? `<span class="private-local-badge" title="私帳僅留在本機，不上傳雲端"><i class="fas fa-lock"></i>僅本機</span>` : ''}${escapeHtmlAttr(item.name)}</div>
-                            ${metaBadgesRowHtml}
-                            <div class="expense-summary-payer">付款人: ${escapeHtmlAttr(item.payer)} · ${escapeHtmlAttr(splitText)}</div>
+                            <div class="expense-summary-title">${escapeHtmlAttr(item.name)}</div>
+                            <div class="expense-summary-line"><strong>${escapeHtmlAttr(item.payer)}</strong> 付款</div>
+                            <div class="expense-summary-line expense-summary-split">分攤：${escapeHtmlAttr(pureSplitNames)}</div>
                         </div>
                         <div class="expense-right-col">
-                            ${equivText ? `<div class="expense-amount-stack"><span class="expense-amount-main">${origText}</span><span class="expense-amount-hkd">≈ ${equivText}</span></div>` : `<span class="expense-amount-main">${origText}</span>`}
-                            <button type="button" class="btn ${isEditing ? 'btn-primary' : 'btn-outline-primary'} btn-sm py-0 px-2" style="font-size:0.78rem;" data-exp-action="toggle-edit" title="${isEditing ? '收合編輯' : '編輯開支'}"><i class="fas ${isEditing ? 'fa-chevron-up' : 'fa-edit'}"></i></button>
+                            <span class="expense-amount-main">${origText}</span>
+                            ${equivText ? `<span class="expense-amount-hkd">≈ ${equivText}</span>` : ''}
                         </div>
+                    </div>
+                    <div class="expense-card-footer">
+                        <div class="expense-footer-tags">${privateTagHtml}${createdBadgeHtml}${updatedBadgeHtml}</div>
+                        <button type="button" class="expense-card-edit-btn ${isEditing ? 'is-active' : ''}" data-exp-action="toggle-edit" title="${isEditing ? '收合編輯' : '編輯開支'}"><i class="fas ${isEditing ? 'fa-chevron-up' : 'fa-pen-to-square'}"></i>${isEditing ? '收合' : '編輯'}</button>
                     </div>
                     ${editPanelHtml}
                 </div>`;
@@ -3996,8 +4109,20 @@
             updateCalculations();
         }
 
+        function selectLedgerDayChip(dayVal) {
+            const sel = document.getElementById('filterDaySelect');
+            if (sel) sel.value = dayVal;
+            document.querySelectorAll('#ledgerDayChipStrip .ledger-day-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.day === dayVal);
+            });
+            onFilterChange();
+        }
+
         function onFilterChange() {
-            const d = document.getElementById('filterDaySelect')?.value;
+            const d = document.getElementById('filterDaySelect')?.value || 'ALL';
+            document.querySelectorAll('#ledgerDayChipStrip .ledger-day-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.day === d);
+            });
             if (d && d !== 'ALL') { expandedDayGroups.clear(); expandedDayGroups.add(d); }
             updateCalculations();
         }
@@ -4884,6 +5009,15 @@
             selectFormCurrency(currOpts[0]);
 
             document.getElementById('filterDaySelect').innerHTML = `<option value="ALL">全部天數</option>` + dayMetaList.map(d => `<option value="${escapeHtmlAttr(d.dayLabel)}">${escapeHtmlAttr(d.dayLabel)} (${escapeHtmlAttr(d.date)})</option>`).join('');
+            const dayChipStrip = document.getElementById('ledgerDayChipStrip');
+            if (dayChipStrip) {
+                const curDay = document.getElementById('filterDaySelect')?.value || 'ALL';
+                dayChipStrip.innerHTML = `<button type="button" class="ledger-day-chip ${curDay === 'ALL' ? 'active' : ''}" data-day="ALL" onclick="selectLedgerDayChip('ALL')">全部</button>` +
+                    dayMetaList.map(d => {
+                        const labelText = d.date ? `${d.dayLabel} (${d.date})` : d.dayLabel;
+                        return `<button type="button" class="ledger-day-chip ${curDay === d.dayLabel ? 'active' : ''}" data-day="${escapeHtmlAttr(d.dayLabel)}" onclick="selectLedgerDayChip('${escapeHtmlAttr(d.dayLabel)}')">${escapeHtmlAttr(labelText)}</button>`;
+                    }).join('');
+            }
             document.getElementById('filterPayerSelect').innerHTML = `<option value="ALL">全部付款人</option>` + ALL_MEMBERS.map(m => `<option value="${escapeHtmlAttr(m)}">${escapeHtmlAttr(m)}</option>`).join('');
             const ovSel = document.getElementById('overviewMemberSelect');
             ovSel.innerHTML = ALL_MEMBERS.map(m => `<option value="${escapeHtmlAttr(m)}">${escapeHtmlAttr(m)}</option>`).join('');
