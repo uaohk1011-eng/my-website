@@ -11,6 +11,8 @@
         /* ================= 1. 主題變數與基礎設定 ================= */
         :root {
             --bg-canvas: #EEF2F7; --bg-card: #FFFFFF; --bg-elevated: #F8FAFC; --bg-tint: #EEF4FF;
+            --bg-input: #FFFFFF; --bg-seg: #E2E8F0; --bg-transfer: linear-gradient(145deg, #EFF6FF 0%, #EEF2FF 100%);
+            --border-input: #CBD5E1; --border-transfer: rgba(37, 99, 235, 0.22);
             --ink-primary: #0F172A; --ink-secondary: #334155; --ink-muted: #475569;
             --accent: #2563EB; --accent-deep: #1E40AF; --teal: #0D9488; --amber: #D97706; --rose: #DC2626;
             --line: rgba(15, 23, 42, 0.08); --line-soft: #E2E8F0;
@@ -20,6 +22,8 @@
         }
         :root[data-theme="dark"] {
             --bg-canvas: #090D16; --bg-card: #111827; --bg-elevated: #172033; --bg-tint: rgba(59, 130, 246, 0.16);
+            --bg-input: #0F172A; --bg-seg: #0F172A; --bg-transfer: linear-gradient(145deg, #131E33 0%, #192640 100%);
+            --border-input: #263349; --border-transfer: rgba(96, 165, 250, 0.28);
             --ink-primary: #F8FAFC; --ink-secondary: #CBD5E1; --ink-muted: #94A3B8;
             --accent: #3B82F6; --accent-deep: #93C5FD; --teal: #2DD4BF; --amber: #F59E0B; --rose: #F87171;
             --line: rgba(148, 163, 184, 0.16); --line-soft: #263349;
@@ -59,36 +63,21 @@
         .header-icon-btn:active { transform: scale(0.96); }
         .header-icon-btn.is-active { background: #FFF; color: #1E3A8A; border-color: #FFF; }
 
-        .accounting-zone {
-            background: var(--bg-card); border-radius: var(--r-xl); padding: 18px 16px;
-            box-shadow: var(--shadow-card); border: 1px solid var(--line); margin-bottom: 15px;
-        }
-        .accounting-title {
-            font-size: 1.02rem; font-weight: 700; color: var(--ink-primary);
-            margin-bottom: 13px; border-left: 4px solid var(--accent); padding-left: 10px;
-        }
+        .accounting-zone { background: var(--bg-card); border-radius: var(--r-xl); padding: 18px 16px; box-shadow: var(--shadow-card); border: 1px solid var(--line); margin-bottom: 15px; }
+        .accounting-title { font-size: 1.02rem; font-weight: 700; color: var(--ink-primary); margin-bottom: 13px; border-left: 4px solid var(--accent); padding-left: 10px; }
         .collapsible-zone-card { padding: 0 !important; overflow: hidden; }
-        .collapsible-zone-header {
-            width: 100%; background: var(--bg-card); border: none; padding: 14px 16px;
-            display: flex; flex-direction: column; gap: 8px; text-align: left; cursor: pointer;
-        }
+        .collapsible-zone-header { width: 100%; background: var(--bg-card); border: none; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; text-align: left; cursor: pointer; }
         .collapsible-zone-header:hover { background: var(--bg-elevated); }
         .collapsible-zone-header-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .collapsible-zone-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
         .collapsible-zone-title-group .accounting-title { margin-bottom: 0; }
-        .collapsible-zone-count-pill {
-            padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
-            background: var(--bg-tint); color: var(--accent-deep); border: 1px solid rgba(37, 99, 235, 0.2);
-        }
+        .collapsible-zone-count-pill { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--bg-tint); color: var(--accent-deep); border: 1px solid rgba(37, 99, 235, 0.2); }
         .collapsible-zone-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--ink-muted); flex-shrink: 0; }
         .collapsible-zone-body { display: none; padding: 4px 16px 17px; border-top: 1px solid var(--line); background: var(--bg-card); }
         .collapsible-zone-body.open { display: block; animation: cardReveal 0.2s ease; }
 
         /* ================= 3. 表單與按鈕控制項 ================= */
-        .inline-input, .inline-select {
-            border: 1px solid #CBD5E1; border-radius: var(--r-sm); padding: 6px 9px;
-            font-size: 0.88rem; background: #FFF; color: var(--ink-primary);
-        }
+        .inline-input, .inline-select { border: 1px solid var(--border-input); border-radius: var(--r-sm); padding: 6px 9px; font-size: 0.88rem; background: var(--bg-input); color: var(--ink-primary); }
         .inline-input { width: 100%; font-variant-numeric: tabular-nums; }
         .inline-input:focus, .inline-select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
 
@@ -98,63 +87,39 @@
         .expense-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
         .category-toggle-btn, .type-toggle-btn, .split-member-btn {
-            border: 1px solid #CBD5E1; background: #FFF; color: var(--ink-secondary);
+            border: 1px solid var(--border-input); background: var(--bg-input); color: var(--ink-secondary);
             border-radius: var(--r-sm); padding: 7px 6px; font-size: 0.84rem; font-weight: 600;
             cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center;
-            justify-content: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
-            touch-action: manipulation;
+            justify-content: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; touch-action: manipulation;
         }
         .category-toggle-btn:active, .type-toggle-btn:active, .split-member-btn:active { transform: scale(0.96); }
-        .category-toggle-btn.active, .type-toggle-btn.active, .split-member-btn.active {
-            background: var(--bg-tint); border-color: var(--accent); color: var(--accent-deep);
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
-        }
+        .category-toggle-btn.active, .type-toggle-btn.active, .split-member-btn.active { background: var(--bg-tint); border-color: var(--accent); color: var(--accent-deep); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
 
         .btn-subtle-sync {
-            background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid #CBD5E1;
-            font-size: 0.82rem; font-weight: 600; padding: 7px 12px; border-radius: 999px;
-            transition: all 0.15s ease; touch-action: manipulation;
+            background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-input);
+            font-size: 0.82rem; font-weight: 600; padding: 7px 12px; border-radius: 999px; transition: all 0.15s ease; touch-action: manipulation;
         }
-        .btn-subtle-sync:hover { background: #EEF2FF; color: var(--accent-deep); border-color: #93C5FD; }
+        .btn-subtle-sync:hover { background: var(--bg-tint); color: var(--accent-deep); border-color: #93C5FD; }
         .btn-subtle-sync:active, .btn-rate-refresh:active, .split-quick-pill:active { transform: scale(0.96); }
-        .expense-grid-btn {
-            width: 100%; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
-            gap: 4px; text-align: center; white-space: normal; line-height: 1.35; padding: 8px 10px;
-        }
+        .expense-grid-btn { width: 100%; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-align: center; white-space: normal; line-height: 1.35; padding: 8px 10px; }
         .btn-rate-refresh { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-weight: 600; white-space: nowrap; touch-action: manipulation; }
 
         .split-quick-actions { display: inline-flex; align-items: center; gap: 4px; }
-        .split-quick-pill {
-            border: 1px solid #CBD5E1; background: var(--bg-elevated); color: var(--ink-secondary);
-            border-radius: 999px; min-height: 26px; padding: 2px 10px; font-size: 0.75rem; font-weight: 700;
-            cursor: pointer; transition: all 0.14s ease; touch-action: manipulation;
-        }
+        .split-quick-pill { border: 1px solid var(--border-input); background: var(--bg-elevated); color: var(--ink-secondary); border-radius: 999px; min-height: 26px; padding: 2px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.14s ease; touch-action: manipulation; }
         .split-quick-pill:hover { border-color: var(--accent); color: var(--accent-deep); background: var(--bg-tint); }
-        .share-adjust-chip {
-            display: flex; align-items: center; justify-content: space-between; gap: 4px;
-            background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 0.78rem; color: var(--ink-primary);
-        }
+        .share-adjust-chip { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 0.78rem; color: var(--ink-primary); }
 
-
-        .form-submit-tactile {
-            min-height: 44px; border-radius: 12px; font-size: 0.94rem; letter-spacing: 0.02em;
-            box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
-            transition: transform 0.14s ease, box-shadow 0.14s ease; touch-action: manipulation;
-        }
+        .form-submit-tactile { min-height: 44px; border-radius: 12px; font-size: 0.94rem; letter-spacing: 0.02em; box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35); transition: transform 0.14s ease, box-shadow 0.14s ease; touch-action: manipulation; }
         .form-submit-tactile:active { transform: scale(0.985); }
 
         /* 總覽切換列 */
         .overview-mode-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
-        .overview-segmented { display: inline-grid; grid-template-columns: repeat(3, 1fr); background: #E2E8F0; padding: 3px; border-radius: 999px; border: 1px solid var(--line); gap: 2px; }
+        .overview-segmented { display: inline-grid; grid-template-columns: repeat(3, 1fr); background: var(--bg-seg); padding: 3px; border-radius: 999px; border: 1px solid var(--line); gap: 2px; }
         .overview-seg-btn { border: none; background: transparent; color: var(--ink-secondary); font-size: 0.83rem; font-weight: 600; padding: 5px 13px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }
         .overview-seg-btn.active { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32); }
-        .overview-member-pill {
-            display: inline-flex; align-items: center; gap: 6px; background: #EFF6FF;
-            border: 1.5px solid #60A5FA; border-radius: 999px; padding: 3px 6px 3px 10px;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
-        }
+        .overview-member-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-tint); border: 1.5px solid #60A5FA; border-radius: 999px; padding: 3px 6px 3px 10px; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12); }
         .overview-member-tag { font-size: 0.74rem; font-weight: 700; color: var(--accent-deep); white-space: nowrap; }
-        .overview-member-select { border: 1px solid #93C5FD; background: #FFF; color: var(--accent-deep); font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; cursor: pointer; outline: none; }
+        .overview-member-select { border: 1px solid #93C5FD; background: var(--bg-input); color: var(--accent-deep); font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; cursor: pointer; outline: none; }
         .category-breakdown-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-soft); text-align: left; }
         .category-breakdown-title { font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
         .category-stacked-bar { height: 8px; border-radius: 999px; overflow: hidden; display: flex; background: rgba(148, 163, 184, 0.2); margin-bottom: 9px; gap: 1px; }
@@ -167,43 +132,19 @@
         .category-stat-pct { font-size: 0.7rem; color: var(--ink-muted); margin-left: 3px; }
 
         /* ================= 4. 流水帳與日期群組 ================= */
-        .ledger-day-chip-strip {
-            display: flex; align-items: center; gap: 6px; overflow-x: auto;
-            padding: 2px 1px 6px; margin-bottom: 8px; scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
-        }
+        .ledger-day-chip-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 1px 6px; margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .ledger-day-chip-strip::-webkit-scrollbar { display: none; }
-        .ledger-day-chip {
-            flex: 0 0 auto; border: 1px solid var(--line-soft); background: var(--bg-elevated);
-            color: var(--ink-secondary); border-radius: 999px; padding: 4px 11px;
-            font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-            transition: all 0.15s ease; touch-action: manipulation;
-        }
+        .ledger-day-chip { flex: 0 0 auto; border: 1px solid var(--line-soft); background: var(--bg-elevated); color: var(--ink-secondary); border-radius: 999px; padding: 4px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; touch-action: manipulation; }
         .ledger-day-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
-        .ledger-day-chip.active {
-            background: var(--accent); color: #FFFFFF; border-color: var(--accent);
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24);
-        }
-        .ledger-filter-subrow {
-            display: flex; align-items: center; gap: 6px; width: 100%;
-        }
+        .ledger-day-chip.active { background: var(--accent); color: #FFF; border-color: var(--accent); box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24); }
+        .ledger-filter-subrow { display: flex; align-items: center; gap: 6px; width: 100%; }
         .ledger-filter-select { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding: 5px 22px 5px 8px; border-radius: 10px; }
-        .ledger-fold-btn {
-            flex: 0 0 auto; border: 1px solid var(--line-soft); background: var(--bg-elevated);
-            color: var(--ink-secondary); border-radius: 10px; padding: 5px 9px;
-            font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-            display: inline-flex; align-items: center; gap: 4px; touch-action: manipulation;
-        }
+        .ledger-fold-btn { flex: 0 0 auto; border: 1px solid var(--line-soft); background: var(--bg-elevated); color: var(--ink-secondary); border-radius: 10px; padding: 5px 9px; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; touch-action: manipulation; }
         .ledger-fold-btn:hover { background: var(--bg-tint); color: var(--accent-deep); border-color: rgba(37, 99, 235, 0.28); }
 
         .expense-list-container { display: flex; flex-direction: column; gap: 11px; }
         .day-group-wrapper { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-card); overflow: hidden; }
-        .day-group-header {
-            width: 100%; background: var(--bg-elevated); border: none; padding: 11px 13px;
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            cursor: pointer; text-align: left; color: var(--ink-primary); font-weight: 700; font-size: 0.92rem;
-            touch-action: manipulation;
-        }
+        .day-group-header { width: 100%; background: var(--bg-elevated); border: none; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; text-align: left; color: var(--ink-primary); font-weight: 700; font-size: 0.92rem; touch-action: manipulation; }
         .day-group-header:hover { background: var(--bg-tint); }
         .day-group-meta { display: flex; align-items: center; gap: 7px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
         .day-group-body { display: none; padding: 10px 9px; background: var(--bg-elevated); border-top: 1px solid var(--line-soft); }
@@ -211,115 +152,37 @@
         .collapse-chevron { transition: transform 0.2s ease; color: var(--ink-muted); }
         .is-expanded .collapse-chevron { transform: rotate(180deg); }
 
-        /* v4 兩層三行卡片（配合主頁配色系統） */
-        .expense-item-card {
-            background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r-md);
-            padding: 11px 12px 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-            display: flex; flex-direction: column;
-        }
-        .expense-row-main {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 12px; width: 100%; min-width: 0;
-        }
-        .expense-left-col {
-            flex: 1 1 auto; min-width: 0;
-            display: flex; flex-direction: column; gap: 3px;
-        }
-        .expense-summary-title {
-            font-size: 0.94rem; font-weight: 700; color: #0F172A;
-            line-height: 1.38; letter-spacing: -0.01em;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-            overflow: hidden; word-break: break-word; margin-bottom: 2px;
-        }
-        .expense-summary-line {
-            font-size: 0.74rem; font-weight: 450; color: #64748B;
-            line-height: 1.35;
-        }
-        .expense-summary-line strong { font-weight: 600; color: #475569; }
-        :root[data-theme="dark"] .expense-summary-title { color: #F8FAFC; }
-        :root[data-theme="dark"] .expense-summary-line { color: #94A3B8; }
-        :root[data-theme="dark"] .expense-summary-line strong { color: #CBD5E1; }
-        .expense-summary-split {
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-            overflow: hidden; word-break: break-word;
-        }
-        .expense-right-col {
-            flex: 0 0 auto; display: flex; flex-direction: column;
-            justify-content: center; align-items: flex-end; text-align: right;
-            font-variant-numeric: tabular-nums; padding-left: 4px;
-        }
+        .expense-item-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 11px 12px 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; }
+        .expense-row-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; }
+        .expense-left-col { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .expense-summary-title { font-size: 0.94rem; font-weight: 700; color: var(--ink-primary); line-height: 1.38; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; margin-bottom: 2px; }
+        .expense-summary-line { font-size: 0.74rem; font-weight: 450; color: var(--ink-muted); line-height: 1.35; }
+        .expense-summary-line strong { font-weight: 600; color: var(--ink-secondary); }
+        .expense-summary-split { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+        .expense-right-col { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; text-align: right; font-variant-numeric: tabular-nums; padding-left: 4px; }
         .expense-amount-main { font-size: 0.98rem; font-weight: 700; color: var(--ink-primary); line-height: 1.2; letter-spacing: -0.01em; }
         .expense-amount-hkd { font-size: 0.72rem; font-weight: 600; color: var(--accent); line-height: 1.2; margin-top: 3px; }
 
-        .expense-card-footer {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 8px; margin-top: 8px; padding-top: 7px;
-            border-top: 1px solid var(--line-soft);
-        }
-        .expense-footer-tags {
-            display: flex; flex-wrap: wrap; align-items: center;
-            gap: 5px; flex: 1 1 auto; min-width: 0;
-        }
-        .soft-meta-tag {
-            display: inline-flex; align-items: center; gap: 4px;
-            font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-            background: var(--bg-tint); color: var(--accent-deep);
-            line-height: 1.3;
-        }
-        .soft-meta-tag.is-private {
-            background: rgba(100, 116, 139, 0.12); color: var(--ink-secondary);
-        }
-        .soft-meta-tag.is-edited {
-            background: rgba(217, 119, 6, 0.12); color: var(--amber);
-        }
-        .expense-card-edit-btn {
-            flex: 0 0 auto; border: 1px solid transparent; background: transparent;
-            color: var(--ink-muted); border-radius: 8px; padding: 3px 8px;
-            font-size: 0.74rem; font-weight: 700; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 4px;
-            transition: background 0.15s ease, color 0.15s ease;
-        }
-        .expense-card-edit-btn:hover, .expense-card-edit-btn.is-active {
-            background: var(--bg-tint); color: var(--accent-deep);
-            border-color: rgba(37, 99, 235, 0.22);
-        }
-        .expense-edit-panel { margin-top: 10px; border-top: 1px solid #CBD5E1; background: var(--bg-elevated); border-radius: var(--r-md); padding: 12px; }
-        .private-local-badge {
-            display: inline-flex; align-items: center; gap: 3px;
-            font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 6px;
-            background: rgba(100, 116, 139, 0.14); color: var(--ink-muted);
-            border: 1px solid rgba(100, 116, 139, 0.25); margin-right: 5px; vertical-align: middle;
-        }
-        .operator-identity-bar {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 12px;
-            padding: 6px 10px; margin-bottom: 10px; font-size: 0.78rem;
-        }
+        .expense-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line-soft); }
+        .expense-footer-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
+        .soft-meta-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--bg-tint); color: var(--accent-deep); line-height: 1.3; }
+        .soft-meta-tag.is-private { background: rgba(100, 116, 139, 0.14); color: var(--ink-secondary); }
+        .soft-meta-tag.is-edited { background: rgba(217, 119, 6, 0.12); color: var(--amber); }
+        .expense-card-edit-btn { flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: var(--ink-muted); border-radius: 8px; padding: 3px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s ease, color 0.15s ease; }
+        .expense-card-edit-btn:hover, .expense-card-edit-btn.is-active { background: var(--bg-tint); color: var(--accent-deep); border-color: rgba(37, 99, 235, 0.22); }
+        .expense-edit-panel { margin-top: 10px; border-top: 1px solid var(--border-input); background: var(--bg-elevated); border-radius: var(--r-md); padding: 12px; }
+        .expense-edit-panel .form-label { white-space: nowrap; }
+        .expense-edit-panel .inline-input, .expense-edit-panel .inline-select { height: 34px; padding: 4px 9px; font-size: 0.86rem; }
+        .expense-edit-panel .curr-amount-group { display: flex; gap: 6px; }
+
+        .operator-identity-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; margin-bottom: 10px; font-size: 0.78rem; }
         .operator-identity-select {
-            border: 1px solid #93C5FD; background: var(--bg-card); color: var(--accent-deep);
-            font-size: 0.78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; cursor: pointer; outline: none;
+            appearance: none; -webkit-appearance: none; border: 1px solid #93C5FD; background: var(--bg-input); color: var(--accent-deep);
+            font-size: 0.78rem; font-weight: 700; padding: 2px 26px 2px 10px; border-radius: 999px; cursor: pointer; outline: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232563EB' d='M2.5 4.5L6 8l3.5-3.5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 9px center;
         }
-        .expense-meta-badges {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
-            margin-top: 3px;
-        }
-        .created-by-badge {
-            display: inline-flex; align-items: center; gap: 3px;
-            font-size: 0.65rem; font-weight: 700; padding: 1px 6px; border-radius: 6px;
-            background: var(--bg-tint); color: var(--accent-deep);
-            border: 1px solid rgba(37, 99, 235, 0.24); line-height: 1.25;
-        }
-        .recent-updated-badge {
-            display: inline-flex; align-items: center; gap: 3px;
-            font-size: 0.65rem; font-weight: 700; padding: 1px 6px; border-radius: 6px;
-            background: rgba(217, 119, 6, 0.12); color: var(--amber);
-            border: 1px solid rgba(217, 119, 6, 0.28); line-height: 1.25;
-        }
-        .vault-diff-box {
-            margin-top: 4px; padding: 4px 7px; border-radius: 6px;
-            background: var(--bg-elevated); border: 1px dashed var(--line-soft);
-            font-size: 0.7rem; color: var(--ink-secondary); line-height: 1.4;
-        }
+        .vault-diff-box { margin-top: 4px; padding: 4px 7px; border-radius: 6px; background: var(--bg-elevated); border: 1px dashed var(--line-soft); font-size: 0.7rem; color: var(--ink-secondary); line-height: 1.4; }
 
         /* ================= 5. 分帳結算與轉帳建議 ================= */
         .member-balance-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
@@ -348,176 +211,58 @@
         .member-metric-label { font-size: 0.72rem; font-weight: 600; color: var(--ink-muted); }
         .member-metric-val { font-size: 0.94rem; font-weight: 700; color: var(--ink-primary); }
         .member-metric-val.is-paid { color: var(--teal); }
-        .member-sub-breakdown {
-            margin-top: 8px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
-            font-size: 0.73rem; color: var(--ink-muted);
-        }
-        .member-sub-pill {
-            background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--r-sm);
-            padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
-        }
+        .member-sub-breakdown { margin-top: 8px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 0.73rem; color: var(--ink-muted); }
+        .member-sub-pill { background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--r-sm); padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
         .member-sub-pill b { color: var(--ink-secondary); font-weight: 700; }
 
-        .transfer-modern-box { background: linear-gradient(145deg, #EFF6FF 0%, #EEF2FF 100%); border: 1px solid rgba(37, 99, 235, 0.22); border-radius: var(--r-lg); padding: 13px; }
+        .transfer-modern-box { background: var(--bg-transfer); border: 1px solid var(--border-transfer); border-radius: var(--r-lg); padding: 13px; }
         .transfer-modern-header { font-size: 0.88rem; font-weight: 700; color: var(--accent-deep); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .transfer-header-left { display: inline-flex; align-items: center; gap: 7px; }
         .transfer-header-icon { width: 24px; height: 24px; border-radius: 7px; background: rgba(37, 99, 235, 0.14); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
         .transfer-modern-list { display: flex; flex-direction: column; gap: 8px; }
-        .transfer-modern-row {
-            background: #FFF; border: 1px solid rgba(37, 99, 235, 0.16); border-radius: var(--r-md);
-            padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        }
+        .transfer-modern-row { background: var(--bg-input); border: 1px solid rgba(37, 99, 235, 0.16); border-radius: var(--r-md); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .transfer-modern-route { display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
         .transfer-person-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.86rem; color: var(--ink-primary); min-width: 0; }
         .transfer-person-chip span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 84px; }
-        .transfer-arrow-pill { padding: 2px 7px; border-radius: 999px; background: #EFF6FF; color: var(--accent); font-size: 0.7rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
-        .transfer-badge-amt {
-            background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF;
-            border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; font-weight: 700;
-            white-space: nowrap; flex-shrink: 0; margin-left: auto;
-        }
+        .transfer-arrow-pill { padding: 2px 7px; border-radius: 999px; background: var(--bg-tint); color: var(--accent-deep); font-size: 0.7rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .transfer-badge-amt { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; margin-left: auto; }
         @media (max-width: 440px) {
-            .transfer-modern-row {
-                flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 11px;
-            }
-            .transfer-modern-route {
-                justify-content: space-between; width: 100%;
-            }
+            .transfer-modern-row { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 11px; }
+            .transfer-modern-route { justify-content: space-between; width: 100%; }
             .transfer-person-chip span:last-child { max-width: 96px; }
-            .transfer-badge-amt {
-                margin-left: 0; text-align: center; width: 100%; padding: 5px 12px; font-size: 0.88rem;
-            }
+            .transfer-badge-amt { margin-left: 0; text-align: center; width: 100%; padding: 5px 12px; font-size: 0.88rem; }
         }
-        .transfer-modern-empty { background: #FFF; border: 1px dashed rgba(13, 148, 136, 0.35); border-radius: var(--r-md); padding: 12px; font-size: 0.85rem; font-weight: 600; color: #0F766E; text-align: center; }
+        .transfer-modern-empty { background: var(--bg-input); border: 1px dashed rgba(13, 148, 136, 0.35); border-radius: var(--r-md); padding: 12px; font-size: 0.85rem; font-weight: 600; color: var(--teal); text-align: center; }
 
         /* ================= 6. 雲端同步、保險箱與設定頁 ================= */
         .data-suite-summary-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding-top: 8px; border-top: 1px dashed var(--line-soft); font-size: 0.75rem; }
         .data-suite-summary-item { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-secondary); font-weight: 600; }
-        .data-suite-header-sync-btn, .btn-auto-sync-toggle {
-            display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-radius: 999px; font-weight: 700;
-            border: 1px solid #F59E0B; background: #FFFBEB; color: #92400E; cursor: pointer; transition: all 0.16s ease;
-        }
+        .data-suite-header-sync-btn, .btn-auto-sync-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-radius: 999px; font-weight: 700; border: 1px solid #F59E0B; background: #FFFBEB; color: #92400E; cursor: pointer; transition: all 0.16s ease; }
         .data-suite-header-sync-btn { padding: 3px 10px; font-size: 0.74rem; }
         .btn-auto-sync-toggle { padding: 6px 12px; font-size: 0.8rem; }
         .data-suite-header-sync-btn.is-stopped, .btn-auto-sync-toggle.is-stopped { background: linear-gradient(135deg, #0D9488, #0F766E); border-color: transparent; color: #FFF; }
         .data-suite-header-sync-btn.is-armed { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+        .btn-private-sync-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; font-weight: 700; padding: 6px 12px; font-size: 0.8rem; border: 1px solid var(--border-input); background: var(--bg-input); color: var(--ink-secondary); cursor: pointer; transition: all 0.16s ease; }
+        .btn-private-sync-toggle.is-enabled { background: var(--bg-tint); border-color: #60A5FA; color: var(--accent-deep); }
 
-        .btn-private-sync-toggle {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-            border-radius: 999px; font-weight: 700; padding: 6px 12px; font-size: 0.8rem;
-            border: 1px solid #CBD5E1; background: var(--bg-card); color: var(--ink-secondary);
-            cursor: pointer; transition: all 0.16s ease;
-        }
-        .btn-private-sync-toggle.is-enabled { background: #EFF6FF; border-color: #60A5FA; color: #1D4ED8; }
-
-        /* ================= 統一語意提醒框架 (Callout) ================= */
+        /* 統一語意提醒框架 (Callout) */
         .app-callout {
-            --cb-bg: rgba(37, 99, 235, 0.06);
-            --cb-border: rgba(37, 99, 235, 0.24);
-            --cb-accent: #2563EB;
-            --cb-ink: #1E3A8A;
-            --cb-icon-bg: rgba(37, 99, 235, 0.14);
-
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: var(--cb-bg);
-            border: 1px solid var(--cb-border);
-            border-left: 3.5px solid var(--cb-accent);
-            color: var(--cb-ink);
-            font-size: 0.8rem;
-            line-height: 1.5;
-            text-align: left;
+            --cb-bg: rgba(37, 99, 235, 0.06); --cb-border: rgba(37, 99, 235, 0.24); --cb-accent: #2563EB; --cb-ink: #1E3A8A; --cb-icon-bg: rgba(37, 99, 235, 0.14);
+            display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px;
+            background: var(--cb-bg); border: 1px solid var(--cb-border); border-left: 3.5px solid var(--cb-accent);
+            color: var(--cb-ink); font-size: 0.8rem; line-height: 1.5; text-align: left;
         }
-        .app-callout-icon {
-            flex: 0 0 22px;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--cb-icon-bg);
-            color: var(--cb-accent);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.72rem;
-            margin-top: 1px;
-        }
+        .app-callout-icon { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: var(--cb-icon-bg); color: var(--cb-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; margin-top: 1px; }
         .app-callout-body { flex: 1 1 auto; min-width: 0; }
-        .app-callout-title {
-            font-weight: 700;
-            font-size: 0.82rem;
-            margin-bottom: 2px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-        }
-        .app-callout.is-warning {
-            --cb-bg: #FFFBEB;
-            --cb-border: rgba(245, 158, 11, 0.36);
-            --cb-accent: #D97706;
-            --cb-ink: #78350F;
-            --cb-icon-bg: rgba(245, 158, 11, 0.18);
-        }
-        .app-callout.is-danger {
-            --cb-bg: #FEF2F2;
-            --cb-border: rgba(239, 68, 68, 0.32);
-            --cb-accent: #DC2626;
-            --cb-ink: #7F1D1D;
-            --cb-icon-bg: rgba(239, 68, 68, 0.16);
-        }
-        .app-callout.is-teal {
-            --cb-bg: rgba(13, 148, 136, 0.07);
-            --cb-border: rgba(13, 148, 136, 0.28);
-            --cb-accent: #0D9488;
-            --cb-ink: #115E59;
-            --cb-icon-bg: rgba(13, 148, 136, 0.15);
-        }
-        .app-callout.is-compact {
-            padding: 8px 10px;
-            border-radius: 10px;
-            font-size: 0.76rem;
-            gap: 8px;
-        }
-        .app-callout.is-compact .app-callout-icon {
-            flex-basis: 19px;
-            width: 19px;
-            height: 19px;
-            font-size: 0.66rem;
-        }
+        .app-callout-title { font-weight: 700; font-size: 0.82rem; margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .app-callout.is-warning { --cb-bg: #FFFBEB; --cb-border: rgba(245, 158, 11, 0.36); --cb-accent: #D97706; --cb-ink: #78350F; --cb-icon-bg: rgba(245, 158, 11, 0.18); }
+        .app-callout.is-danger { --cb-bg: #FEF2F2; --cb-border: rgba(239, 68, 68, 0.32); --cb-accent: #DC2626; --cb-ink: #7F1D1D; --cb-icon-bg: rgba(239, 68, 68, 0.16); }
+        .app-callout.is-teal { --cb-bg: rgba(13, 148, 136, 0.07); --cb-border: rgba(13, 148, 136, 0.28); --cb-accent: #0D9488; --cb-ink: #115E59; --cb-icon-bg: rgba(13, 148, 136, 0.15); }
+        .app-callout.is-compact { padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; gap: 8px; }
+        .app-callout.is-compact .app-callout-icon { flex-basis: 19px; width: 19px; height: 19px; font-size: 0.66rem; }
         .auto-sync-stop-banner { display: none; margin: 10px 0; }
         .auto-sync-stop-banner.is-visible { display: flex; }
 
-        :root[data-theme="dark"] .app-callout {
-            --cb-bg: rgba(59, 130, 246, 0.12);
-            --cb-border: rgba(96, 165, 250, 0.28);
-            --cb-accent: #60A5FA;
-            --cb-ink: #DBEAFE;
-            --cb-icon-bg: rgba(59, 130, 246, 0.22);
-        }
-        :root[data-theme="dark"] .app-callout.is-warning {
-            --cb-bg: rgba(245, 158, 11, 0.12);
-            --cb-border: rgba(251, 191, 36, 0.32);
-            --cb-accent: #FBBF24;
-            --cb-ink: #FEF3C7;
-            --cb-icon-bg: rgba(245, 158, 11, 0.22);
-        }
-        :root[data-theme="dark"] .app-callout.is-danger {
-            --cb-bg: rgba(239, 68, 68, 0.13);
-            --cb-border: rgba(248, 113, 113, 0.32);
-            --cb-accent: #F87171;
-            --cb-ink: #FEE2E2;
-            --cb-icon-bg: rgba(239, 68, 68, 0.22);
-        }
-        :root[data-theme="dark"] .app-callout.is-teal {
-            --cb-bg: rgba(45, 212, 191, 0.11);
-            --cb-border: rgba(45, 212, 191, 0.28);
-            --cb-accent: #2DD4BF;
-            --cb-ink: #CCFBF1;
-            --cb-icon-bg: rgba(45, 212, 191, 0.2);
-        }
         #cloudSyncStatusBadge.is-auto-sync-stopped { background: linear-gradient(135deg, #DC2626, #B91C1C) !important; color: #FFF !important; border: 1px solid #991B1B !important; font-weight: 700; }
         #cloudSyncStatusBadge.is-sync-held { background: #FEF3C7 !important; color: #92400E !important; border: 1px solid #F59E0B !important; font-weight: 700; }
 
@@ -536,7 +281,7 @@
         .vault-drawer-panel { margin-top: 12px; border-top: 1px dashed var(--line-soft); padding-top: 12px; display: none; }
         .vault-drawer-panel.open { display: block; }
         .vault-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-        .vault-subtab-btn { border: 1px solid #CBD5E1; background: var(--bg-elevated); color: var(--ink-secondary); border-radius: var(--r-sm); padding: 6px 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+        .vault-subtab-btn { border: 1px solid var(--border-input); background: var(--bg-elevated); color: var(--ink-secondary); border-radius: var(--r-sm); padding: 6px 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
         .vault-subtab-btn.active { background: rgba(13, 148, 136, 0.14); border-color: var(--teal); color: #0F766E; }
         .vault-item-row { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
         .vault-item-row.is-deleted { opacity: 0.68; }
@@ -549,99 +294,37 @@
 
         /* 設定頁面元件 */
         .settings-chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
-        .settings-member-chip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; background: var(--bg-elevated); border: 1px solid var(--line-soft); border-radius: 16px; padding: 6px 10px 6px 8px; font-size: 0.85rem; font-weight: 700; color: var(--ink-primary); }
+        .settings-member-chip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: 16px; padding: 6px 10px 6px 8px; font-size: 0.85rem; font-weight: 700; color: var(--ink-primary); }
         .settings-chip-action { border: none; background: transparent; color: var(--ink-muted); padding: 4px 6px; font-size: 0.82rem; cursor: pointer; border-radius: 50%; }
         .settings-chip-action.danger:hover { color: var(--rose); background: rgba(220, 38, 38, 0.12); }
         .settings-day-row { display: grid; grid-template-columns: 72px 66px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-bottom: 8px; }
         .settings-split-mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
         .settings-trip-pill { padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--bg-tint); color: var(--accent-deep); border: 1px solid rgba(37, 99, 235, 0.25); }
 
-        #backToTopBtn {
-            position: fixed; bottom: 22px; right: 18px; width: 44px; height: 44px;
-            background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; border: none; border-radius: 50%;
-            box-shadow: var(--shadow-float); display: flex; align-items: center; justify-content: center;
-            cursor: pointer; z-index: 1050; opacity: 0; visibility: hidden; transition: opacity 0.25s ease;
-        }
+        #backToTopBtn { position: fixed; bottom: 22px; right: 18px; width: 44px; height: 44px; background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; border: none; border-radius: 50%; box-shadow: var(--shadow-float); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1050; opacity: 0; visibility: hidden; transition: opacity 0.25s ease; }
         #backToTopBtn.show { opacity: 1; visibility: visible; }
-        #copyToast {
-            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-            background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px;
-            font-size: 0.85rem; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
-            z-index: 2000; display: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
-            align-items: center; gap: 10px;
-        }
-        .toast-undo-btn {
-            border: 1px solid rgba(255,255,255,0.35); background: #2563EB; color: #FFF;
-            border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
-        }
+        #copyToast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28); z-index: 2000; display: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; align-items: center; gap: 10px; }
+        .toast-undo-btn { border: 1px solid rgba(255,255,255,0.35); background: #2563EB; color: #FFF; border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
         .toast-undo-btn:hover { background: #1D4ED8; }
 
-        /* ================= 7. 深夜模式統一覆寫 ================= */
-        :root[data-theme="dark"] .bg-light, :root[data-theme="dark"] .bg-white,
-        :root[data-theme="dark"] .expense-item-card, :root[data-theme="dark"] .day-group-header,
-        :root[data-theme="dark"] .expense-edit-panel, :root[data-theme="dark"] .member-balance-card {
-            background-color: var(--bg-elevated) !important; color: var(--ink-secondary) !important; border-color: var(--line) !important;
-        }
-        :root[data-theme="dark"] .day-group-body { background-color: #111827 !important; border-top-color: var(--line) !important; }
-        :root[data-theme="dark"] .form-control, :root[data-theme="dark"] .form-select,
-        :root[data-theme="dark"] .input-group-text, :root[data-theme="dark"] .inline-input,
-        :root[data-theme="dark"] .inline-select, :root[data-theme="dark"] .overview-segmented,
-        :root[data-theme="dark"] .member-metric-box, :root[data-theme="dark"] .transfer-modern-row,
-        :root[data-theme="dark"] .category-toggle-btn, :root[data-theme="dark"] .type-toggle-btn,
-        :root[data-theme="dark"] .split-member-btn, :root[data-theme="dark"] .btn-subtle-sync,
-        :root[data-theme="dark"] .settings-member-chip, :root[data-theme="dark"] .split-quick-pill,
-        :root[data-theme="dark"] .share-adjust-chip, :root[data-theme="dark"] .btn-private-sync-toggle {
-            background-color: #0F172A !important; color: var(--ink-primary) !important; border-color: var(--line-soft) !important;
-        }
-        :root[data-theme="dark"] .category-toggle-btn.active, :root[data-theme="dark"] .type-toggle-btn.active,
-        :root[data-theme="dark"] .split-member-btn.active {
-            background-color: rgba(59, 130, 246, 0.24) !important; border-color: #60A5FA !important; color: #DBEAFE !important;
-        }
-        :root[data-theme="dark"] .btn-private-sync-toggle.is-enabled {
-            background: rgba(59, 130, 246, 0.22) !important; border-color: #60A5FA !important; color: #93C5FD !important;
-        }
-        :root[data-theme="dark"] .private-local-badge,
-        :root[data-theme="dark"] .soft-meta-tag.is-private {
-            background: rgba(148, 163, 184, 0.18) !important; color: #CBD5E1 !important; border-color: rgba(148, 163, 184, 0.35) !important;
-        }
-        :root[data-theme="dark"] .ledger-day-chip:not(.active),
-        :root[data-theme="dark"] .ledger-fold-btn {
-            background-color: #0F172A !important; color: var(--ink-secondary) !important; border-color: var(--line-soft) !important;
-        }
-        :root[data-theme="dark"] .ledger-day-chip.active {
-            background-color: var(--accent) !important; color: #FFFFFF !important; border-color: var(--accent) !important;
-        }
-        :root[data-theme="dark"] .expense-card-edit-btn {
-            color: var(--ink-muted) !important;
-        }
-        :root[data-theme="dark"] .expense-card-edit-btn:hover,
-        :root[data-theme="dark"] .expense-card-edit-btn.is-active {
-            background: var(--bg-tint) !important; color: var(--accent-deep) !important;
-        }
+        /* ================= 7. 深夜模式 Bootstrap 與語意微調 ================= */
+        :root[data-theme="dark"] .bg-light, :root[data-theme="dark"] .bg-white { background-color: var(--bg-elevated) !important; color: var(--ink-secondary) !important; border-color: var(--line) !important; }
+        :root[data-theme="dark"] .day-group-body { background-color: var(--bg-card) !important; }
+        :root[data-theme="dark"] .form-control, :root[data-theme="dark"] .form-select, :root[data-theme="dark"] .input-group-text { background-color: var(--bg-input) !important; color: var(--ink-primary) !important; border-color: var(--line-soft) !important; }
         :root[data-theme="dark"] .text-dark, :root[data-theme="dark"] .text-muted, :root[data-theme="dark"] .text-secondary { color: var(--ink-secondary) !important; }
         :root[data-theme="dark"] .modal-content { background-color: var(--bg-card); color: var(--ink-primary); border: 1px solid var(--line-soft) !important; }
-        :root[data-theme="dark"] .transfer-modern-box { background: linear-gradient(145deg, #131E33 0%, #192640 100%) !important; border: 1px solid rgba(96, 165, 250, 0.28) !important; }
-        :root[data-theme="dark"] .transfer-modern-header { color: #93C5FD !important; }
-        :root[data-theme="dark"] .transfer-header-icon { background: rgba(59, 130, 246, 0.22) !important; color: #60A5FA !important; }
-        :root[data-theme="dark"] .member-sub-pill { background-color: var(--bg-card) !important; border-color: var(--line) !important; }
-        :root[data-theme="dark"] .transfer-arrow-pill { background-color: rgba(59, 130, 246, 0.2) !important; color: #93C5FD !important; }
-        :root[data-theme="dark"] .transfer-modern-empty { background-color: #0F172A !important; border-color: rgba(45, 212, 191, 0.35) !important; color: #2DD4BF !important; }
-        :root[data-theme="dark"] #cloudSyncStatusBadge.is-sync-held { background: rgba(245, 158, 11, 0.22) !important; color: #FCD34D !important; border: 1px solid rgba(251, 191, 36, 0.55) !important; }
+        :root[data-theme="dark"] .app-callout { --cb-bg: rgba(59, 130, 246, 0.12); --cb-border: rgba(96, 165, 250, 0.28); --cb-accent: #60A5FA; --cb-ink: #DBEAFE; --cb-icon-bg: rgba(59, 130, 246, 0.22); }
+        :root[data-theme="dark"] .app-callout.is-warning { --cb-bg: rgba(245, 158, 11, 0.12); --cb-border: rgba(251, 191, 36, 0.32); --cb-accent: #FBBF24; --cb-ink: #FEF3C7; --cb-icon-bg: rgba(245, 158, 11, 0.22); }
+        :root[data-theme="dark"] .app-callout.is-danger { --cb-bg: rgba(239, 68, 68, 0.13); --cb-border: rgba(248, 113, 113, 0.32); --cb-accent: #F87171; --cb-ink: #FEE2E2; --cb-icon-bg: rgba(239, 68, 68, 0.22); }
+        :root[data-theme="dark"] .app-callout.is-teal { --cb-bg: rgba(45, 212, 191, 0.11); --cb-border: rgba(45, 212, 191, 0.28); --cb-accent: #2DD4BF; --cb-ink: #CCFBF1; --cb-icon-bg: rgba(45, 212, 191, 0.2); }
+        :root[data-theme="dark"] #cloudSyncStatusBadge.is-sync-held { background: rgba(245, 158, 11, 0.22) !important; color: #FCD34D !important; border-color: rgba(251, 191, 36, 0.55) !important; }
         :root[data-theme="dark"] #cloudSyncStatusBadge.bg-secondary-subtle { background: rgba(148, 163, 184, 0.2) !important; color: #E2E8F0 !important; border-color: rgba(148, 163, 184, 0.4) !important; }
         :root[data-theme="dark"] .data-suite-header-sync-btn.is-armed { background: rgba(245, 158, 11, 0.2) !important; border-color: rgba(251, 191, 36, 0.5) !important; color: #FCD34D !important; }
-        :root[data-theme="dark"] .overview-member-pill { background: rgba(59, 130, 246, 0.2) !important; border: 1.5px solid #60A5FA !important; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25); }
-        :root[data-theme="dark"] .overview-member-tag { color: #93C5FD !important; }
-        :root[data-theme="dark"] .overview-member-select, :root[data-theme="dark"] .operator-identity-select { background-color: #0F172A !important; color: #F8FAFC !important; border-color: #60A5FA !important; }
+        :root[data-theme="dark"] .operator-identity-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2393C5FD' d='M2.5 4.5L6 8l3.5-3.5z'/%3E%3C/svg%3E"); }
         :root[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
 
-        @media (max-width: 480px) {
-            .expense-action-grid { grid-template-columns: 1fr; }
-            .expense-grid-btn { font-size: 0.8rem; padding: 8px 10px; }
-        }
-        @media (max-width: 430px) {
-            .settings-split-mode-grid { grid-template-columns: 1fr; }
-            .settings-day-row { grid-template-columns: 62px 56px minmax(0, 1fr) 32px; gap: 4px; }
-        }
+        @media (max-width: 480px) { .expense-action-grid { grid-template-columns: 1fr; } .expense-grid-btn { font-size: 0.8rem; padding: 8px 10px; } }
+        @media (max-width: 430px) { .settings-split-mode-grid { grid-template-columns: 1fr; } .settings-day-row { grid-template-columns: 62px 56px minmax(0, 1fr) 32px; gap: 4px; } }
     </style>
 </head>
 <body>
@@ -1078,7 +761,7 @@
                     <div class="d-flex justify-content-end mb-2">
                         <span class="badge bg-primary-subtle text-primary-emphasis border" id="settingsMemberCountBadge" style="font-size: 0.75rem;">共 3 人</span>
                     </div>
-                    <p class="small text-muted mb-2">可設定每人預設分攤「佔幾份」（預設皆為 <strong>1 份</strong>；例如夫婦設為 <strong>2 份</strong>）。</p>
+                    <p class="small text-muted mb-2">可設定每人預設分攤「佔幾份」。</p>
                     <div class="settings-chip-list mb-3" id="settingsMembersList"></div>
                     <div class="input-group input-group-sm mb-3">
                         <input type="text" id="settingsNewMemberInput" class="form-control" placeholder="輸入新參與人名字" onkeydown="if(event.key==='Enter'){event.preventDefault();addMemberInSettings();}">
@@ -1588,8 +1271,52 @@
             const num = Number(val || 0), dec = Math.abs(num % 1) > 0.001 ? 2 : 0;
             return `${FOREIGN_SYM || FOREIGN_CURR + ' '}${num.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
         };
-        const formatItemCurrencyAmount = (curr, amt) => (HAS_FOREIGN_CURR && curr === FOREIGN_CURR) ? formatForeignAmount(amt) : formatBaseAmount(amt, 2);
-        const convertToBase = (curr, amt, rate100) => (HAS_FOREIGN_CURR && curr === FOREIGN_CURR) ? Number(amt || 0) * (rate100 / 100) : Number(amt || 0);
+        const CURRENCY_SYMBOL_FALLBACK = {
+            HKD: '$', USD: 'USD$', TWD: 'NT$', JPY: '¥',
+            CNY: '¥', EUR: '€', GBP: '£', KRW: '₩', THB: '฿', SGD: 'S$'
+        };
+
+        function getCurrencyDisplayPrefix(curr) {
+            const code = String(curr || '').trim().toUpperCase();
+            if (!code || code === BASE_CURR) return BASE_SYM || `${BASE_CURR} `;
+            if (HAS_FOREIGN_CURR && code === FOREIGN_CURR) {
+                return FOREIGN_SYM || `${FOREIGN_CURR} `;
+            }
+            const sym = CURRENCY_SYMBOL_FALLBACK[code];
+            return sym ? `${code} ${sym}` : `${code} `;
+        }
+
+        const formatItemCurrencyAmount = (curr, amt) => {
+            const code = String(curr || BASE_CURR).trim().toUpperCase();
+            const num = Number(amt || 0);
+            if (code === BASE_CURR) return formatBaseAmount(num, 2);
+            if (HAS_FOREIGN_CURR && code === FOREIGN_CURR) return formatForeignAmount(num);
+            const dec = Math.abs(num % 1) > 0.001 ? 2 : 0;
+            const formattedNum = num.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+            return `${getCurrencyDisplayPrefix(code)}${formattedNum}`;
+        };
+
+        function getEffectiveItemRate100(itemOrCurr, activeRate100) {
+            const isObj = itemOrCurr && typeof itemOrCurr === 'object';
+            const code = String(isObj ? (itemOrCurr.currency || BASE_CURR) : (itemOrCurr || BASE_CURR)).trim().toUpperCase();
+            if (code === BASE_CURR) return 100;
+            if (HAS_FOREIGN_CURR && code === FOREIGN_CURR) {
+                return Number(activeRate100) > 0 ? Number(activeRate100) : DEFAULT_RATE;
+            }
+            const frozen = isObj ? Number(itemOrCurr.rate100ToBase) : NaN;
+            return (Number.isFinite(frozen) && frozen > 0) ? frozen : null;
+        }
+
+        function convertItemToBase(itemOrCurr, amtOrRate, maybeRate100) {
+            const isObj = itemOrCurr && typeof itemOrCurr === 'object';
+            const code = String(isObj ? (itemOrCurr.currency || BASE_CURR) : (itemOrCurr || BASE_CURR)).trim().toUpperCase();
+            const amt = isObj ? Number(itemOrCurr.amount || 0) : Number(amtOrRate || 0);
+            const activeRate = isObj ? amtOrRate : maybeRate100;
+            if (code === BASE_CURR) return amt;
+            const effRate = getEffectiveItemRate100(itemOrCurr, activeRate);
+            return (effRate !== null && effRate > 0) ? amt * (effRate / 100) : 0;
+        }
+        const convertToBase = (curr, amt, rate100) => convertItemToBase(curr, amt, rate100);
         const getMemberDefaultShare = m => (Number(MEMBER_SHARES[m]) > 0 ? Number(MEMBER_SHARES[m]) : 1);
         const formatShareNumber = v => Number.isInteger(Number(v)) ? String(v) : String(Number(Number(v).toFixed(2)));
 
@@ -2144,182 +1871,107 @@
             return isNaN(seenMs) || seenMs <= 0 || cloudMs > seenMs;
         };
 
-        let isCloudResetPromptOpen = false;
-        function promptCloudResetDecision({ cloudResetAt, cloudExpenses, rate100, settingsData }) {
-            const cloudStr = String(cloudResetAt || '').trim();
-            if (!cloudStr || isCloudResetPromptOpen) return;
-            isCloudResetPromptOpen = true;
+        let activeCloudConflictPromptType = '';
+        function promptCloudConflictDecision(kind, { cloudStamp, cloudExpenses, rate100, settingsData }) {
+            const stampStr = String(cloudStamp || '').trim();
+            if (!stampStr || activeCloudConflictPromptType) return;
+            activeCloudConflictPromptType = kind;
+            const isReset = kind === 'reset';
             const allLocal = getExpenses();
             const localPrivateKeep = allLocal.filter(x => isLocalOnlyPrivateExpense(x));
             const cloudCount = Array.isArray(cloudExpenses) ? cloudExpenses.length : 0;
             const localCount = allLocal.length;
-            const statusText = cloudCount === 0
-                ? '雲端資料目前已被其他裝置清空（0 筆紀錄）'
-                : `雲端已執行重置並更新為 ${cloudCount} 筆紀錄`;
+
+            const titleHtml = isReset
+                ? `<i class="fas fa-exclamation-triangle text-warning me-2"></i>偵測到雲端已重置／清空`
+                : `<i class="fas fa-exclamation-triangle text-warning me-2"></i>偵測到雲端已被整批復原／覆蓋`;
+            const statusText = isReset
+                ? (cloudCount === 0 ? '雲端資料目前已被其他裝置清空（0 筆紀錄）' : `雲端已執行重置並更新為 ${cloudCount} 筆紀錄`)
+                : `雲端帳本剛剛被其他裝置執行「整批覆蓋／還原」（目前雲端 <b>${cloudCount}</b> 筆）`;
             const privateKeepNote = localPrivateKeep.length > 0
-                ? `<br><span class="text-success-emphasis"><i class="fas fa-lock me-1"></i>偵測到 <b>${localPrivateKeep.length}</b> 筆「僅本機私帳」，跟隨雲端時將會完整保留，不會被清空。</span>`
+                ? `<br><span class="text-success-emphasis"><i class="fas fa-lock me-1"></i>偵測到 <b>${localPrivateKeep.length}</b> 筆「${isReset ? '僅本機私帳' : '限本機／私帳'}」，${isReset ? '跟隨雲端' : '覆蓋'}時將會完整保留，不會被${isReset ? '清空' : '蓋掉'}。</span>`
                 : '';
+            const calloutMsg = isReset
+                ? '為避免舊資料意外覆蓋雲端，系統已暫時停止自動上傳，請選擇處理方式：'
+                : '為避免本機舊墓碑或舊資料與雲端產生出入，系統已暫停自動上傳，請選擇處理方式：';
+
+            const applyCloudAlignment = () => {
+                activeCloudConflictPromptType = '';
+                const cleanCloud = Array.isArray(cloudExpenses) ? cloudExpenses : [];
+                const latestLocalAll = getExpenses();
+                const preservedPrivates = latestLocalAll.filter(x => isLocalOnlyPrivateExpense(x));
+                const cloudIdSet = new Set(cleanCloud.map(x => String(x.id)));
+                const mergedNext = [...preservedPrivates.filter(x => !cloudIdSet.has(String(x.id))), ...cleanCloud];
+                if (!isReset && latestLocalAll.length > 0) captureFullLedgerToLocalVault();
+
+                isApplyingCloudData = true;
+                try {
+                    localStorage.setItem(SK.expenses, JSON.stringify(mergedNext));
+                    localStorage.removeItem(SK.pendingEdited);
+                    localStorage.removeItem(SK.pendingCloudDelete);
+                    localStorage.removeItem(SK.tombstones);
+                    clearOfflinePendingState();
+                    if (isReset) {
+                        setLocalClearedState(false);
+                        setSyncHeldUntilAction(false);
+                        setLastSeenResetAt(stampStr);
+                    } else {
+                        clearAllGuardFlags();
+                        setLastSeenRestoredAt(stampStr);
+                    }
+                    if (settingsData) TripSettingsCloudSync.applyCloudSettingsResponse(settingsData, true);
+                    if (HAS_FOREIGN_CURR && Number(rate100) > 0) {
+                        const fmt = Number(rate100).toFixed(2);
+                        const rInp = document.getElementById('rateForeign100');
+                        if (rInp) rInp.value = fmt;
+                        localStorage.setItem(SK.rate, fmt);
+                    }
+                    updateCalculations(false);
+                    if (!isReset) { renderLocalVaultUI(); syncDataSuiteHeaderSummary(); }
+                } finally {
+                    isApplyingCloudData = false;
+                }
+                updateCloudSyncBadge('已同步', 'success');
+                const keptMsg = preservedPrivates.length > 0 ? `（已保留 ${preservedPrivates.length} 筆${isReset ? '本機私帳' : '限本機資料'}）` : '';
+                showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> ${isReset ? '已跟隨雲端最新狀態' : '已由雲端覆蓋對齊'}（共 ${mergedNext.length} 筆）${keptMsg}`);
+            };
+
+            const pauseAndKeepLocal = () => {
+                activeCloudConflictPromptType = '';
+                setSyncHeldUntilAction(false);
+                localStorage.setItem(SK.gasAutoSync, 'false');
+                syncAutoSyncControlsUI();
+                showCopyToast(`<i class="fas fa-pause-circle text-warning me-1"></i> 已${isReset ? '暫停' : '停止自動'}同步並保留本機${isReset ? '紀錄' : '資料'}`);
+            };
 
             showActionConfirmModal({
-                titleHtml: `<i class="fas fa-exclamation-triangle text-warning me-2"></i>偵測到雲端已重置／清空`,
-                descHtml: `${statusText}，而這台裝置目前仍有 <b>${localCount}</b> 筆本機紀錄。${privateKeepNote}<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-shield-alt"></i></span><div class="app-callout-body">為避免舊資料意外覆蓋雲端，系統已暫時停止自動上傳，請選擇處理方式：</div></div>`,
+                titleHtml,
+                descHtml: `${statusText}，而這台裝置目前仍有 <b>${localCount}</b> 筆本機紀錄。${privateKeepNote}<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-shield-alt"></i></span><div class="app-callout-body">${calloutMsg}</div></div>`,
                 buttons: [
                     {
                         variant: 'danger',
-                        label: '<i class="fas fa-sync-alt me-1"></i> 繼續同步（跟隨雲端最新狀態）',
-                        sublabel: localPrivateKeep.length > 0
-                            ? `清空公帳並對齊雲端最新狀態，同時保留本機 ${localPrivateKeep.length} 筆私帳。`
-                            : '將會清空這台裝置目前的本機紀錄，並對齊雲端最新狀態。',
-                        onClick: () => {
-                            isCloudResetPromptOpen = false;
-                            const cleanCloud = Array.isArray(cloudExpenses) ? cloudExpenses : [];
-                            const latestLocalAll = getExpenses();
-                            const preservedPrivates = latestLocalAll.filter(x => isLocalOnlyPrivateExpense(x));
-                            const cloudIdSet = new Set(cleanCloud.map(x => String(x.id)));
-                            const mergedAfterReset = [
-                                ...preservedPrivates.filter(x => !cloudIdSet.has(String(x.id))),
-                                ...cleanCloud
-                            ];
-                            isApplyingCloudData = true;
-                            try {
-                                localStorage.setItem(SK.expenses, JSON.stringify(mergedAfterReset));
-                                localStorage.removeItem(SK.pendingEdited);
-                                localStorage.removeItem(SK.pendingCloudDelete);
-                                localStorage.removeItem(SK.tombstones);
-                                clearOfflinePendingState();
-                                setLocalClearedState(false);
-                                setSyncHeldUntilAction(false);
-                                setLastSeenResetAt(cloudStr);
-                                if (settingsData) TripSettingsCloudSync.applyCloudSettingsResponse(settingsData, true);
-                                if (HAS_FOREIGN_CURR && Number(rate100) > 0) {
-                                    const fmt = Number(rate100).toFixed(2);
-                                    const rInp = document.getElementById('rateForeign100');
-                                    if (rInp) rInp.value = fmt;
-                                    localStorage.setItem(SK.rate, fmt);
-                                }
-                                updateCalculations(false);
-                            } finally {
-                                isApplyingCloudData = false;
-                            }
-                            const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-                            updateCloudSyncBadge(`已同步 ${t}`, 'success');
-                            const keptMsg = preservedPrivates.length > 0 ? `（已保留 ${preservedPrivates.length} 筆本機私帳）` : '';
-                            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已跟隨雲端最新狀態（共 ${mergedAfterReset.length} 筆）${keptMsg}`);
-                        }
+                        label: isReset ? '<i class="fas fa-sync-alt me-1"></i> 繼續同步（跟隨雲端最新狀態）' : '<i class="fas fa-cloud-download-alt me-1"></i> 被雲覆蓋本機資料（不含限本機）',
+                        sublabel: isReset
+                            ? (localPrivateKeep.length > 0 ? `清空公帳並對齊雲端最新狀態，同時保留本機 ${localPrivateKeep.length} 筆私帳。` : '將會清空這台裝置目前的本機紀錄，並對齊雲端最新狀態。')
+                            : (localPrivateKeep.length > 0 ? `以雲端最新 ${cloudCount} 筆覆蓋本機公帳並解除舊刪除阻擋，同時保留本機 ${localPrivateKeep.length} 筆限本機／私帳。` : `以雲端最新 ${cloudCount} 筆完整覆蓋本機帳本，並解除舊刪除阻擋以對齊雲端。`),
+                        onClick: applyCloudAlignment
                     },
                     {
                         variant: 'secondary',
-                        label: '<i class="fas fa-pause-circle me-1"></i> 暫不同步（保留本機紀錄）',
-                        sublabel: '停止自動同步並保留本機現有資料，可自行備份或決定是否上傳本機資料到雲端。',
-                        onClick: () => {
-                            isCloudResetPromptOpen = false;
-                            setSyncHeldUntilAction(false);
-                            localStorage.setItem(SK.gasAutoSync, 'false');
-                            syncAutoSyncControlsUI();
-                            showCopyToast(`<i class="fas fa-pause-circle text-warning me-1"></i> 已暫停同步並保留本機紀錄`);
-                        }
+                        label: isReset ? '<i class="fas fa-pause-circle me-1"></i> 暫不同步（保留本機紀錄）' : '<i class="fas fa-pause-circle me-1"></i> 停止同步（保留本機資料）',
+                        sublabel: isReset ? '停止自動同步並保留本機現有資料，可自行備份或決定是否上傳本機資料到雲端。' : '關閉自動同步並保留這台裝置現有紀錄，避免覆蓋本機或回寫衝突資料到雲端。',
+                        onClick: pauseAndKeepLocal
                     }
                 ]
             });
-            const modalEl = document.getElementById('actionConfirmModal');
-            modalEl?.addEventListener('hidden.bs.modal', () => {
-                if (isCloudResetPromptOpen) {
-                    isCloudResetPromptOpen = false;
-                    setSyncHeldUntilAction(false);
-                    localStorage.setItem(SK.gasAutoSync, 'false');
-                    syncAutoSyncControlsUI();
-                }
+            document.getElementById('actionConfirmModal')?.addEventListener('hidden.bs.modal', () => {
+                if (activeCloudConflictPromptType === kind) pauseAndKeepLocal();
             }, { once: true });
         }
-
-        let isCloudOverwritePromptOpen = false;
-        function promptCloudOverwriteDecision({ cloudRestoredAt, cloudExpenses, rate100, settingsData }) {
-            const cloudStr = String(cloudRestoredAt || '').trim();
-            if (!cloudStr || isCloudOverwritePromptOpen) return;
-            isCloudOverwritePromptOpen = true;
-            const allLocal = getExpenses();
-            const localPrivateKeep = allLocal.filter(x => isLocalOnlyPrivateExpense(x));
-            const cloudCount = Array.isArray(cloudExpenses) ? cloudExpenses.length : 0;
-            const localCount = allLocal.length;
-            const privateKeepNote = localPrivateKeep.length > 0
-                ? `<br><span class="text-success-emphasis"><i class="fas fa-lock me-1"></i>偵測到 <b>${localPrivateKeep.length}</b> 筆「限本機／私帳」，覆蓋時將會完整保留，不會被蓋掉。</span>`
-                : '';
-
-            showActionConfirmModal({
-                titleHtml: `<i class="fas fa-exclamation-triangle text-warning me-2"></i>偵測到雲端已被整批復原／覆蓋`,
-                descHtml: `雲端帳本剛剛被其他裝置執行「整批覆蓋／還原」（目前雲端 <b>${cloudCount}</b> 筆），而這台裝置目前仍有 <b>${localCount}</b> 筆本機紀錄。${privateKeepNote}<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-shield-alt"></i></span><div class="app-callout-body">為避免本機舊墓碑或舊資料與雲端產生出入，系統已暫停自動上傳，請選擇處理方式：</div></div>`,
-                buttons: [
-                    {
-                        variant: 'danger',
-                        label: '<i class="fas fa-cloud-download-alt me-1"></i> 被雲覆蓋本機資料（不含限本機）',
-                        sublabel: localPrivateKeep.length > 0
-                            ? `以雲端最新 ${cloudCount} 筆覆蓋本機公帳並解除舊刪除阻擋，同時保留本機 ${localPrivateKeep.length} 筆限本機／私帳。`
-                            : `以雲端最新 ${cloudCount} 筆完整覆蓋本機帳本，並解除舊刪除阻擋以對齊雲端。`,
-                        onClick: () => {
-                            isCloudOverwritePromptOpen = false;
-                            const cleanCloud = Array.isArray(cloudExpenses) ? cloudExpenses : [];
-                            const latestLocalAll = getExpenses();
-                            const preservedPrivates = latestLocalAll.filter(x => isLocalOnlyPrivateExpense(x));
-                            const cloudIdSet = new Set(cleanCloud.map(x => String(x.id)));
-                            const mergedAfterOverwrite = [
-                                ...preservedPrivates.filter(x => !cloudIdSet.has(String(x.id))),
-                                ...cleanCloud
-                            ];
-                            if (latestLocalAll.length > 0) {
-                                captureFullLedgerToLocalVault();
-                            }
-                            isApplyingCloudData = true;
-                            try {
-                                localStorage.setItem(SK.expenses, JSON.stringify(mergedAfterOverwrite));
-                                localStorage.removeItem(SK.pendingEdited);
-                                localStorage.removeItem(SK.pendingCloudDelete);
-                                localStorage.removeItem(SK.tombstones);
-                                clearOfflinePendingState();
-                                clearAllGuardFlags();
-                                setLastSeenRestoredAt(cloudStr);
-                                if (settingsData) TripSettingsCloudSync.applyCloudSettingsResponse(settingsData, true);
-                                if (HAS_FOREIGN_CURR && Number(rate100) > 0) {
-                                    const fmt = Number(rate100).toFixed(2);
-                                    const rInp = document.getElementById('rateForeign100');
-                                    if (rInp) rInp.value = fmt;
-                                    localStorage.setItem(SK.rate, fmt);
-                                }
-                                updateCalculations(false);
-                                renderLocalVaultUI();
-                                syncDataSuiteHeaderSummary();
-                            } finally {
-                                isApplyingCloudData = false;
-                            }
-                            const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-                            updateCloudSyncBadge(`已同步 ${t}`, 'success');
-                            const keptMsg = preservedPrivates.length > 0 ? `（已保留 ${preservedPrivates.length} 筆限本機資料）` : '';
-                            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已由雲端覆蓋對齊（共 ${mergedAfterOverwrite.length} 筆）${keptMsg}`);
-                        }
-                    },
-                    {
-                        variant: 'secondary',
-                        label: '<i class="fas fa-pause-circle me-1"></i> 停止同步（保留本機資料）',
-                        sublabel: '關閉自動同步並保留這台裝置現有紀錄，避免覆蓋本機或回寫衝突資料到雲端。',
-                        onClick: () => {
-                            isCloudOverwritePromptOpen = false;
-                            setSyncHeldUntilAction(false);
-                            localStorage.setItem(SK.gasAutoSync, 'false');
-                            syncAutoSyncControlsUI();
-                            showCopyToast(`<i class="fas fa-pause-circle text-warning me-1"></i> 已停止自動同步並保留本機資料`);
-                        }
-                    }
-                ]
-            });
-            const modalEl = document.getElementById('actionConfirmModal');
-            modalEl?.addEventListener('hidden.bs.modal', () => {
-                if (isCloudOverwritePromptOpen) {
-                    isCloudOverwritePromptOpen = false;
-                    setSyncHeldUntilAction(false);
-                    localStorage.setItem(SK.gasAutoSync, 'false');
-                    syncAutoSyncControlsUI();
-                }
-            }, { once: true });
-        }
+        const promptCloudResetDecision = ({ cloudResetAt, cloudExpenses, rate100, settingsData }) =>
+            promptCloudConflictDecision('reset', { cloudStamp: cloudResetAt, cloudExpenses, rate100, settingsData });
+        const promptCloudOverwriteDecision = ({ cloudRestoredAt, cloudExpenses, rate100, settingsData }) =>
+            promptCloudConflictDecision('overwrite', { cloudStamp: cloudRestoredAt, cloudExpenses, rate100, settingsData });
 
         const isLocalOnlyPrivateExpense = item => {
             if (!item || typeof item !== 'object') return false;
@@ -2360,37 +2012,30 @@
             if (icon) icon.className = enabled ? 'fas fa-user-check' : 'fas fa-user-lock';
             if (lbl) lbl.textContent = enabled ? '私帳同步：已開啟（將上傳私帳）' : '私帳同步：已關閉（僅留本機）';
         }
-        const getPendingCloudDeleteIds = () => {
-            try { return new Set(JSON.parse(localStorage.getItem(SK.pendingCloudDelete) || '[]').map(String)); } catch { return new Set(); }
-        };
-        const markPendingCloudDeleteIds = ids => {
-            const s = getPendingCloudDeleteIds();
-            ids.forEach(id => {
-                const sid = String(id || '').trim();
-                if (sid) s.add(sid);
-            });
-            localStorage.setItem(SK.pendingCloudDelete, JSON.stringify([...s]));
-        };
-        const clearPendingCloudDeleteIds = ids => {
-            const s = getPendingCloudDeleteIds();
-            ids.forEach(id => s.delete(String(id || '').trim()));
-            localStorage.setItem(SK.pendingCloudDelete, JSON.stringify([...s]));
-        };
-
-        const getPendingEditedIds = () => { try { return new Set(JSON.parse(localStorage.getItem(SK.pendingEdited) || '[]').map(String)); } catch { return new Set(); } };
-        const markExpensesEdited = ids => {
-            const s = getPendingEditedIds();
-            ids.forEach(id => {
-                const sid = String(id || '').trim();
-                if (sid) s.add(sid);
-            });
-            localStorage.setItem(SK.pendingEdited, JSON.stringify([...s]));
-        };
-        const clearPendingEditedIds = ids => {
-            const s = getPendingEditedIds();
-            ids.forEach(id => s.delete(String(id || '').trim()));
-            localStorage.setItem(SK.pendingEdited, JSON.stringify([...s]));
-        };
+        function createTripIdSetStore(keyGetter) {
+            const getSet = () => {
+                try { return new Set(JSON.parse(localStorage.getItem(keyGetter()) || '[]').map(String)); } catch { return new Set(); }
+            };
+            const addIds = ids => {
+                const s = getSet();
+                ids.forEach(id => { const sid = String(id || '').trim(); if (sid) s.add(sid); });
+                localStorage.setItem(keyGetter(), JSON.stringify([...s]));
+            };
+            const removeIds = ids => {
+                const s = getSet();
+                ids.forEach(id => s.delete(String(id || '').trim()));
+                localStorage.setItem(keyGetter(), JSON.stringify([...s]));
+            };
+            return { getSet, addIds, removeIds };
+        }
+        const cloudDeleteIdStore = createTripIdSetStore(() => SK.pendingCloudDelete);
+        const editedIdStore = createTripIdSetStore(() => SK.pendingEdited);
+        const getPendingCloudDeleteIds = () => cloudDeleteIdStore.getSet();
+        const markPendingCloudDeleteIds = ids => cloudDeleteIdStore.addIds(ids);
+        const clearPendingCloudDeleteIds = ids => cloudDeleteIdStore.removeIds(ids);
+        const getPendingEditedIds = () => editedIdStore.getSet();
+        const markExpensesEdited = ids => editedIdStore.addIds(ids);
+        const clearPendingEditedIds = ids => editedIdStore.removeIds(ids);
 
         function getOfflinePendingState() {
             try {
@@ -2496,6 +2141,7 @@
                     String(a.name || '') !== String(b.name || '') ||
                     String(a.currency || '') !== String(b.currency || '') ||
                     Number(a.amount || 0) !== Number(b.amount || 0) ||
+                    Number(a.rate100ToBase || 0) !== Number(b.rate100ToBase || 0) ||
                     String(a.updatedAt || '') !== String(b.updatedAt || '') ||
                     String(a.createdBy || '') !== String(b.createdBy || '') ||
                     String(a.updatedBy || '') !== String(b.updatedBy || '') ||
@@ -2520,7 +2166,8 @@
                 const amt = parseFloat(row?.amount);
                 if (!row || isNaN(amt) || amt < 0) return acc;
                 const rawCurr = String(row.currency || '').trim().toUpperCase();
-                const currency = (HAS_FOREIGN_CURR && rawCurr === FOREIGN_CURR) ? FOREIGN_CURR : BASE_CURR;
+                const currency = rawCurr || BASE_CURR;
+                const parsedItemRate = parseFloat(row.rate100ToBase ?? row.rateJPY100);
                 const dayLabel = validDays.has(row.dayLabel) ? row.dayLabel : dayMetaList[0].dayLabel;
                 const meta = dayMetaList.find(d => d.dayLabel === dayLabel) || dayMetaList[0];
                 const payer = String(row.payer || '').trim() || ALL_MEMBERS[0];
@@ -2543,6 +2190,7 @@
                     splitWith, splitShares: parsedSplitShares,
                     name: String(row.name || row.category || '消費').trim(),
                     currency, amount: amt,
+                    ...(Number.isFinite(parsedItemRate) && parsedItemRate > 0 ? { rate100ToBase: Number(parsedItemRate.toFixed(4)) } : {}),
                     ...(row.cloudId ? { cloudId: String(row.cloudId).trim() } : {}),
                     ...(fromCloud || row.cloudSynced === true || Boolean(row.cloudId) ? { cloudSynced: true } : {}),
                     ...(row.createdBy ? { createdBy: String(row.createdBy).trim() } : {}),
@@ -2692,46 +2340,28 @@
 
         function onToggleUploadPrivatePref() {
             const next = !shouldUploadPrivateExpenses();
-            const records = getExpenses();
-            const privateCount = records.filter(x => isLocalOnlyPrivateExpense(x)).length;
-
-            if (next) {
-                showActionConfirmModal({
-                    titleHtml: `<i class="fas fa-user-check text-primary me-2"></i>確認開啟私帳同步`,
-                    descHtml: `開啟後，本機現有 <b>${privateCount}</b> 筆私帳與之後新增的私帳將會同步至雲端，所有連結至雲端的裝置皆可讀取。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳的私帳不會隨開關自動移除，<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">僅能手動移除</strong>。</div></div>`,
-                    buttons: [
-                        {
-                            variant: 'primary',
-                            label: '<i class="fas fa-check me-1"></i> 確定開啟私帳同步',
-                            sublabel: '上傳私帳紀錄。',
-                            onClick: () => applyUploadPrivatePrefChange(true)
-                        },
-                        {
-                            variant: 'secondary',
-                            label: '取消',
-                            sublabel: '維持目前僅留本機狀態。'
-                        }
-                    ]
-                });
-            } else {
-                showActionConfirmModal({
-                    titleHtml: `<i class="fas fa-user-lock text-warning me-2"></i>確認關閉私帳同步`,
-                    descHtml: `關閉後，之後新增的私帳不會再上傳至雲端。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳到雲端的私帳不會隨開關自動從雲端移除，如需清除<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">請手動刪除</strong>。</div></div>`,
-                    buttons: [
-                        {
-                            variant: 'primary',
-                            label: '<i class="fas fa-user-lock me-1"></i> 確定關閉私帳同步',
-                            sublabel: '私帳僅留本機，不再上傳至雲端。',
-                            onClick: () => applyUploadPrivatePrefChange(false)
-                        },
-                        {
-                            variant: 'secondary',
-                            label: '取消',
-                            sublabel: '維持目前同步私帳狀態。'
-                        }
-                    ]
-                });
-            }
+            const privateCount = getExpenses().filter(x => isLocalOnlyPrivateExpense(x)).length;
+            showActionConfirmModal({
+                titleHtml: next
+                    ? `<i class="fas fa-user-check text-primary me-2"></i>確認開啟私帳同步`
+                    : `<i class="fas fa-user-lock text-warning me-2"></i>確認關閉私帳同步`,
+                descHtml: next
+                    ? `開啟後，本機現有 <b>${privateCount}</b> 筆私帳與之後新增的私帳將會同步至雲端，所有連結至雲端的裝置皆可讀取。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳的私帳不會隨開關自動移除，<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">僅能手動移除</strong>。</div></div>`
+                    : `關閉後，之後新增的私帳不會再上傳至雲端。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳到雲端的私帳不會隨開關自動從雲端移除，如需清除<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">請手動刪除</strong>。</div></div>`,
+                buttons: [
+                    {
+                        variant: 'primary',
+                        label: next ? '<i class="fas fa-check me-1"></i> 確定開啟私帳同步' : '<i class="fas fa-user-lock me-1"></i> 確定關閉私帳同步',
+                        sublabel: next ? '上傳私帳紀錄。' : '私帳僅留本機，不再上傳至雲端。',
+                        onClick: () => applyUploadPrivatePrefChange(next)
+                    },
+                    {
+                        variant: 'secondary',
+                        label: '取消',
+                        sublabel: next ? '維持目前僅留本機狀態。' : '維持目前同步私帳狀態。'
+                    }
+                ]
+            });
         }
 
         async function syncFromGoogleSheet(silent = false, options = {}) {
@@ -2884,8 +2514,7 @@
                     isApplyingCloudData = false;
                 }
 
-                const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-                updateCloudSyncBadge(`已同步 ${t}`, 'success');
+                updateCloudSyncBadge('已同步', 'success');
                 if (!silent) {
                     if (keptFromCloudItems.length > 0) {
                         showCopyToast(
@@ -3187,8 +2816,7 @@
                                 clearOfflinePendingState();
                             }
 
-                            const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-                            updateCloudSyncBadge(`已同步 ${t}`, 'success');
+                            updateCloudSyncBadge('已同步', 'success');
                             if (!snap.silent) {
                                 const msg = snap.forceOverwrite
                                     ? `已整批覆蓋同步 ${syncedSummaryCount} 筆至雲端！`
@@ -3382,6 +3010,22 @@
             });
         }
 
+        function applyRestoredLedgerState(nextRecords, touchedIds, sourceType) {
+            const prevAutoSync = isCloudAutoSyncEnabled();
+            unmarkExpensesDeleted(touchedIds);
+            clearPendingEditedIds(touchedIds);
+            clearOfflinePendingState();
+            setLocalClearedState(false);
+            setRestoredGuardState(sourceType === 'vault');
+            setImportedHoldState(sourceType === 'import');
+            setSyncHeldUntilAction(true);
+            localStorage.setItem(SK.gasAutoSync, 'false');
+            localStorage.setItem(SK.expenses, JSON.stringify(nextRecords));
+            syncAutoSyncControlsUI();
+            updateCalculations(false);
+            return prevAutoSync ? '，並已暫停自動同步（恢復後需有異動才同步）' : '（恢復同步後將進入待觸發狀態）';
+        }
+
         function restoreFromLocalVault() {
             const entries = Array.from(getLocalVaultMap().values()).filter(e => !e.deletedInLocal && e.item);
             if (!entries.length) return alert('本機保險箱沒有可救回的正常留底項目。');
@@ -3412,22 +3056,9 @@
                     });
                     next = Array.from(byId.values());
                 }
-                const prevAutoSync = isCloudAutoSyncEnabled();
-                const restoredIds = entries.map(e => String(e.id));
-                unmarkExpensesDeleted(restoredIds);
-                clearPendingEditedIds(restoredIds);
-                clearOfflinePendingState();
-                setLocalClearedState(false);
-                setImportedHoldState(false);
-                setRestoredGuardState(true);
-                setSyncHeldUntilAction(true);
-                localStorage.setItem(SK.gasAutoSync, 'false');
-                localStorage.setItem(SK.expenses, JSON.stringify(next));
-                syncAutoSyncControlsUI();
-                updateCalculations(false);
+                const syncNote = applyRestoredLedgerState(next, entries.map(e => String(e.id)), 'vault');
                 renderLocalVaultUI();
                 const label = mode === 'overwrite' ? '完整覆蓋' : '合併復原';
-                const syncNote = prevAutoSync ? '，並已暫停自動同步（恢復後需有異動才同步）' : '（恢復同步後將進入待觸發狀態）';
                 showCopyToast(`<i class="fas fa-life-ring text-success me-1"></i> 已從保險箱${label}（目前共 ${next.length} 筆）${syncNote}`, 3200);
             };
 
@@ -3620,14 +3251,17 @@
 
             const nowIso = new Date().toISOString();
             const operator = getCurrentOperatorName(payer);
+            const chosenCurr = document.getElementById('expCurrency').value;
+            const currentRate100 = HAS_FOREIGN_CURR ? (parseFloat(document.getElementById('rateForeign100')?.value) || DEFAULT_RATE) : 100;
             const newItem = {
                 id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 date: meta.date, dayLabel, payer, category,
                 expType: (splitWith.length === 1 && String(splitWith[0]).trim() === String(payer).trim()) ? 'personal' : 'group',
                 splitWith, splitShares,
                 name: document.getElementById('expName').value.trim() || category,
-                currency: document.getElementById('expCurrency').value,
+                currency: chosenCurr,
                 amount,
+                ...(chosenCurr !== BASE_CURR && currentRate100 > 0 ? { rate100ToBase: Number(currentRate100.toFixed(4)) } : {}),
                 createdBy: operator,
                 createdAt: nowIso,
                 updatedBy: operator,
@@ -3654,28 +3288,63 @@
 
         const dirtyEditingExpenseIds = new Set();
         const sessionLocalPrivateIds = new Set();
+        const editingDraftSnapshots = new Map();
+
+        function cloneExpenseSnapshot(item) {
+            if (!item || typeof item !== 'object') return null;
+            return {
+                ...item,
+                splitWith: Array.isArray(item.splitWith) ? [...item.splitWith] : [],
+                ...(item.splitShares ? { splitShares: { ...item.splitShares } } : {})
+            };
+        }
+
+        function getEditingDraftItem(id) {
+            const sid = String(id || '').trim();
+            if (!sid) return null;
+            if (editingDraftSnapshots.has(sid)) {
+                return editingDraftSnapshots.get(sid);
+            }
+            const realItem = getExpenses().find(x => String(x.id) === sid);
+            if (!realItem) return null;
+            const draft = cloneExpenseSnapshot(realItem);
+            editingDraftSnapshots.set(sid, draft);
+            return draft;
+        }
+
+        function discardExpenseEditDraft(id) {
+            const sid = String(id || '').trim();
+            if (!sid) return;
+            editingDraftSnapshots.delete(sid);
+            editingExpenseIds.delete(sid);
+            dirtyEditingExpenseIds.delete(sid);
+            sessionLocalPrivateIds.delete(sid);
+            expandedEditMoreFieldsIds.delete(sid);
+            expandedEditShareIds.delete(sid);
+        }
 
         function toggleExpenseEdit(id) {
             const sid = String(id || '').trim();
             if (!sid) return;
             const isCurrentlyOpen = editingExpenseIds.has(sid);
             if (isCurrentlyOpen) {
+                // 按「收合」僅關閉編輯面板並捨棄未按「儲存」的暫存修改，不會寫入本機也不會上載雲端
                 const wasDirty = dirtyEditingExpenseIds.has(sid);
-                dirtyEditingExpenseIds.delete(sid);
-                if (wasDirty) {
-                    finishExpenseEdit(sid);
-                    return;
-                }
-                sessionLocalPrivateIds.delete(sid);
-                editingExpenseIds.delete(sid);
-                expandedEditMoreFieldsIds.delete(sid);
-                expandedEditShareIds.delete(sid);
+                discardExpenseEditDraft(sid);
                 updateCalculations(false);
+                if (wasDirty) {
+                    showCopyToast(`<i class="fas fa-times-circle text-secondary me-1"></i> 已收合（未按儲存，修改未套用）`, 2000);
+                }
             } else {
                 dirtyEditingExpenseIds.delete(sid);
                 const curItem = getExpenses().find(x => String(x.id) === sid);
-                if (curItem && isLocalOnlyPrivateExpense(curItem)) {
-                    sessionLocalPrivateIds.add(sid);
+                if (curItem) {
+                    editingDraftSnapshots.set(sid, cloneExpenseSnapshot(curItem));
+                    if (isLocalOnlyPrivateExpense(curItem)) {
+                        sessionLocalPrivateIds.add(sid);
+                    } else {
+                        sessionLocalPrivateIds.delete(sid);
+                    }
                 } else {
                     sessionLocalPrivateIds.delete(sid);
                 }
@@ -3696,8 +3365,7 @@
                 localStorage.setItem(SK.expenses, JSON.stringify(records));
                 return;
             }
-            const isCurrentlyEditing = editingExpenseIds.has(itemId);
-            const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(prevItem) || (isCurrentlyEditing && sessionLocalPrivateIds.has(itemId));
+            const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(prevItem) || sessionLocalPrivateIds.has(itemId);
             const isNowPrivate = isPurePrivateExpense(updatedItem);
 
             // 情況 1：原本已是雲端／公帳記錄 -> 永遠維持可同步身分，不降級為僅本機私帳
@@ -3706,31 +3374,17 @@
                 if (!updatedItem.cloudId) updatedItem.cloudId = itemId;
                 unmarkExpensesDeleted([itemId]);
                 clearPendingCloudDeleteIds([itemId]);
-                if (isCurrentlyEditing) {
-                    dirtyEditingExpenseIds.add(itemId);
-                    localStorage.setItem(SK.expenses, JSON.stringify(records));
-                    markExpensesEdited([itemId]);
-                    markOfflinePendingMutation({ touchedIds: [itemId] });
-                    return;
-                }
                 saveExpenses(records, { touchedIds: new Set([itemId]) });
                 return;
             }
 
-            // 情況 2：原本是本機私帳，且修改後不再符合「付款人 === 唯一分擔人」
-            // 編輯中先維持僅本機私帳狀態，等確定收合（finishExpenseEdit）時再正式轉為公帳並排入同步
+            // 情況 2：原本是本機私帳，且修改後不再符合「付款人 === 唯一分擔人」 -> 按儲存時轉為公帳並排入同步
             if (wasLocalOnlyPrivate && !isNowPrivate) {
-                records[idx] = updatedItem;
-                localStorage.setItem(SK.expenses, JSON.stringify(records));
-                if (isCurrentlyEditing) {
-                    updatedItem.cloudSynced = false;
-                    dirtyEditingExpenseIds.add(itemId);
-                    return;
-                }
                 const nowIso = updatedItem.updatedAt || new Date().toISOString();
                 updatedItem.cloudSynced = true;
                 if (!updatedItem.cloudId) updatedItem.cloudId = itemId;
                 updatedItem.updatedAt = nowIso;
+                records[idx] = updatedItem;
                 unmarkExpensesDeleted([itemId]);
                 clearPendingCloudDeleteIds([itemId]);
                 appendLocalOpLog('public_convert', updatedItem, `私帳轉為公帳 [${itemId}]`, prevItem);
@@ -3738,12 +3392,18 @@
                 return;
             }
 
-            // 情況 3：原本是本機私帳，修改後仍符合「付款人 === 唯一分擔人」 -> 留在原本機私帳，不上傳
-            if (isCurrentlyEditing) {
-                dirtyEditingExpenseIds.delete(itemId);
+            // 情況 3：原本是本機私帳，修改後仍符合「付款人 === 唯一分擔人」 -> 留在原本機私帳（除非已開啟私帳同步）
+            if (shouldUploadPrivateExpenses()) {
+                updatedItem.cloudSynced = true;
+                if (!updatedItem.cloudId) updatedItem.cloudId = itemId;
+                unmarkExpensesDeleted([itemId]);
+                clearPendingCloudDeleteIds([itemId]);
+                saveExpenses(records, { touchedIds: new Set([itemId]) });
+            } else {
+                updatedItem.cloudSynced = false;
+                records[idx] = updatedItem;
+                localStorage.setItem(SK.expenses, JSON.stringify(records));
             }
-            updatedItem.cloudSynced = false;
-            localStorage.setItem(SK.expenses, JSON.stringify(records));
         }
 
         function commitActualItemUpdate(records, idx, prev, item, logDetail, skipListRerender = false) {
@@ -3757,6 +3417,7 @@
             item.updatedBy = operator;
             item.updatedAt = new Date().toISOString();
             item.lastDiffSummary = diff;
+            records[idx] = item;
             recordLocalVaultMutation('update', item, logDetail, prev, operator);
             handleItemMutationSync(records, idx, prev, item);
             updateCalculations(skipListRerender);
@@ -3765,11 +3426,30 @@
 
         function mutateExpenseItem(id, mutator, logDetail, skipListRerender = false) {
             const sid = String(id || '').trim();
+            if (!sid) return false;
+            // 編輯面板展開期間：僅修改記憶體內的暫存草稿，不寫入 localStorage 也不觸發雲端同步，直到按下「儲存」
+            if (editingExpenseIds.has(sid)) {
+                const draft = getEditingDraftItem(sid);
+                if (!draft) return false;
+                const prevDraft = cloneExpenseSnapshot(draft);
+                if (mutator(draft, prevDraft) === false) return false;
+                const realItem = getExpenses().find(x => String(x.id) === sid);
+                if (realItem && formatExpenseDiffSummary(realItem, draft)) {
+                    dirtyEditingExpenseIds.add(sid);
+                } else {
+                    dirtyEditingExpenseIds.delete(sid);
+                }
+                if (!skipListRerender) {
+                    updateCalculations(false);
+                }
+                return true;
+            }
+
             const records = getExpenses();
             const idx = records.findIndex(x => String(x.id) === sid);
             const item = idx >= 0 ? records[idx] : null;
             if (!item) return false;
-            const prev = { ...item, splitWith: [...(item.splitWith || [])], splitShares: { ...(item.splitShares || {}) } };
+            const prev = cloneExpenseSnapshot(item);
             if (mutator(item, prev) === false) return false;
             const detail = typeof logDetail === 'function' ? logDetail(prev, item) : logDetail;
             return commitActualItemUpdate(records, idx, prev, item, detail, skipListRerender);
@@ -3833,17 +3513,39 @@
             mutateExpenseItem(id, item => {
                 if (field === 'amount') {
                     const n = parseFloat(val);
-                    if (isNaN(n) || n < 0 || Number(item.amount || 0) === n) { updateCalculations(true); return false; }
+                    if (isNaN(n) || n < 0 || Number(item.amount || 0) === n) {
+                        if (!editingExpenseIds.has(String(id || '').trim())) updateCalculations(true);
+                        return false;
+                    }
                     item.amount = n;
                 } else if (field === 'dayLabel') {
                     if (String(item.dayLabel || '') === String(val || '')) return false;
                     item.dayLabel = val;
                     item.date = dayMetaList.find(d => d.dayLabel === val)?.date || item.date;
-                    expandedDayGroups.add(val);
                 } else if (field === 'name') {
                     const cleanName = String(val || '').trim() || item.category || '消費';
-                    if (String(item.name || '').trim() === cleanName) { updateCalculations(true); return false; }
+                    if (String(item.name || '').trim() === cleanName) {
+                        if (!editingExpenseIds.has(String(id || '').trim())) updateCalculations(true);
+                        return false;
+                    }
                     item.name = cleanName;
+                } else if (field === 'rate100ToBase') {
+                    const r = parseFloat(val);
+                    if (isNaN(r) || r <= 0 || Number(item.rate100ToBase || 0) === r) {
+                        if (!editingExpenseIds.has(String(id || '').trim())) updateCalculations(true);
+                        return false;
+                    }
+                    item.rate100ToBase = Number(r.toFixed(4));
+                } else if (field === 'currency') {
+                    const nextCurr = String(val || '').trim().toUpperCase();
+                    if (!nextCurr || String(item.currency || '') === nextCurr) return false;
+                    item.currency = nextCurr;
+                    if (nextCurr === BASE_CURR) {
+                        delete item.rate100ToBase;
+                    } else if (HAS_FOREIGN_CURR && nextCurr === FOREIGN_CURR) {
+                        const curR = parseFloat(document.getElementById('rateForeign100')?.value) || DEFAULT_RATE;
+                        if (curR > 0) item.rate100ToBase = Number(curR.toFixed(4));
+                    }
                 } else {
                     if (String(item[field] || '') === String(val || '')) return false;
                     item[field] = val;
@@ -3858,16 +3560,9 @@
 
             const delIso = new Date().toISOString();
             const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(target) && !getPendingCloudDeleteIds().has(targetId);
-            const snapshotItem = {
-                ...target,
-                splitWith: [...(target.splitWith || [])],
-                ...(target.splitShares ? { splitShares: { ...target.splitShares } } : {})
-            };
+            const snapshotItem = cloneExpenseSnapshot(target);
 
-            editingExpenseIds.delete(targetId);
-            dirtyEditingExpenseIds.delete(targetId);
-            expandedEditMoreFieldsIds.delete(targetId);
-            expandedEditShareIds.delete(targetId);
+            discardExpenseEditDraft(targetId);
 
             // 先從帳本畫面暫時移除，但墓碑、保險箱刪除與雲端同步皆延後至 4 秒後正式執行
             localStorage.setItem(SK.expenses, JSON.stringify(records.filter(x => String(x.id) !== targetId)));
@@ -3915,55 +3610,76 @@
 
         function finishExpenseEdit(id) {
             const sid = String(id || '').trim();
-            editingExpenseIds.delete(sid);
-            dirtyEditingExpenseIds.delete(sid);
-            sessionLocalPrivateIds.delete(sid);
-            expandedEditMoreFieldsIds.delete(sid);
-            expandedEditShareIds.delete(sid);
+            const draft = editingDraftSnapshots.get(sid);
+
+            // 先讀取目前正在編輯的卡片輸入框最新值（防止使用者輸入後直接按儲存而尚未觸發 change 事件）
+            const cardEl = document.querySelector(`.expense-item-card[data-item-id="${CSS.escape ? CSS.escape(sid) : sid}"]`);
+            if (draft && cardEl) {
+                const nameInp = cardEl.querySelector('[data-exp-change="field"][data-field="name"]');
+                if (nameInp) {
+                    const cleanName = String(nameInp.value || '').trim() || draft.category || '消費';
+                    draft.name = cleanName;
+                }
+                const amtInp = cardEl.querySelector('[data-exp-change="field"][data-field="amount"]');
+                if (amtInp) {
+                    const n = parseFloat(amtInp.value);
+                    if (!isNaN(n) && n >= 0) draft.amount = n;
+                }
+                const rateInp = cardEl.querySelector('[data-exp-change="field"][data-field="rate100ToBase"]');
+                if (rateInp) {
+                    const r = parseFloat(rateInp.value);
+                    if (!isNaN(r) && r > 0) draft.rate100ToBase = Number(r.toFixed(4));
+                }
+            }
 
             const records = getExpenses();
-            const item = records.find(x => String(x.id) === sid);
-            updateCalculations(false);
+            const idx = records.findIndex(x => String(x.id) === sid);
+            const prevItem = idx >= 0 ? cloneExpenseSnapshot(records[idx]) : null;
+            const nextItem = draft ? cloneExpenseSnapshot(draft) : prevItem;
 
-            if (!item) return;
+            discardExpenseEditDraft(sid);
 
-            if (item.detachedFromCloud === true) {
-                item.detachedFromCloud = true;
-                item.cloudSynced = false;
-                delete item.cloudId;
-                clearPendingEditedIds([sid]);
-                localStorage.setItem(SK.expenses, JSON.stringify(records));
+            if (!prevItem || !nextItem) {
+                updateCalculations(false);
+                return;
+            }
+
+            expandedDayGroups.add(nextItem.dayLabel);
+
+            const diff = formatExpenseDiffSummary(prevItem, nextItem);
+            if (!diff) {
+                updateCalculations(false);
+                showCopyToast(`<i class="fas fa-check-circle text-secondary me-1"></i> 內容無變更，已收合`, 1600);
+                return;
+            }
+
+            const didSave = commitActualItemUpdate(records, idx, prevItem, nextItem, `儲存修改：${diff}`, false);
+            if (!didSave) return;
+
+            if (nextItem.detachedFromCloud === true) {
                 showCopyToast(`<i class="fas fa-lock text-secondary me-1"></i> 已儲存為僅本機（需整批覆蓋上傳才會上載）`, 2200);
-                return;
-            }
-
-            if (isLocalOnlyPrivateExpense(item) && !shouldUploadPrivateExpenses()) {
-                item.cloudSynced = false;
-                localStorage.setItem(SK.expenses, JSON.stringify(records));
+            } else if (isLocalOnlyPrivateExpense(nextItem) && !shouldUploadPrivateExpenses()) {
                 showCopyToast(`<i class="fas fa-lock text-secondary me-1"></i> 已儲存為僅本機私帳`, 1800);
-                return;
+            } else {
+                showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已儲存並排入同步`, 1800);
             }
-
-            // 原本沒有雲端身分，且現在已不是私帳（例如編輯時改為多人分攤），確定收合時才正式轉為公帳
-            const wasUnconfirmedLocalPrivate = !item.cloudSynced && !item.cloudId && !isPurePrivateExpense(item);
-            item.cloudSynced = true;
-            if (!item.cloudId) item.cloudId = sid;
-            unmarkExpensesDeleted([sid]);
-            clearPendingCloudDeleteIds([sid]);
-            if (wasUnconfirmedLocalPrivate) {
-                appendLocalOpLog('public_convert', item, `確認收合並轉為公帳 [${sid}]`);
-            }
-            saveExpenses(records, { touchedIds: new Set([sid]) });
-            showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已完成修改並排入同步`, 1800);
         }
-            
-        function renderExpenseCardHtml(item, rate100, isOrphan = false) {
-            const amt = Number(item.amount || 0);
-            const baseVal = convertToBase(item.currency, amt, rate100);
-            const origText = formatItemCurrencyAmount(item.currency, amt);
-            const equivText = (HAS_FOREIGN_CURR && item.currency === FOREIGN_CURR) ? `${BASE_CURR} ${BASE_SYM}${baseVal.toFixed(1)}` : '';
-            const itemIdStr = String(item.id || '').trim();
+
+        function renderExpenseCardHtml(rawItem, rate100, isOrphan = false) {
+            const itemIdStr = String(rawItem.id || '').trim();
             const isEditing = editingExpenseIds.has(itemIdStr);
+            const item = (isEditing && editingDraftSnapshots.has(itemIdStr)) ? editingDraftSnapshots.get(itemIdStr) : rawItem;
+            const amt = Number(item.amount || 0);
+            const itemCurr = String(item.currency || BASE_CURR).trim().toUpperCase();
+            const isBaseCurrItem = itemCurr === BASE_CURR;
+            const isActiveForeignItem = HAS_FOREIGN_CURR && itemCurr === FOREIGN_CURR;
+            const isFrozenForeignItem = !isBaseCurrItem && !isActiveForeignItem;
+            const effRate = getEffectiveItemRate100(item, rate100);
+            const baseVal = convertItemToBase(item, rate100);
+            const origText = formatItemCurrencyAmount(itemCurr, amt);
+            const equivText = !isBaseCurrItem
+                ? (effRate !== null ? `${BASE_CURR} ${BASE_SYM}${baseVal.toFixed(1)}` : `未設 ${itemCurr} 匯率`)
+                : '';
             const splitWith = normalizeSplitWith(item);
             const shareMap = getItemMemberShares(item);
             const splitText = formatSplitSummary(splitWith, shareMap);
@@ -3989,9 +3705,23 @@
                         <input type="number" min="0.5" step="0.5" class="form-control form-control-sm text-end fw-bold text-primary px-1 py-0" style="width:52px;height:22px;font-size:0.76rem;" value="${v}" data-exp-change="share" data-member="${escapeHtmlAttr(m)}">
                     </div>`;
                 }).join('');
-                const currSel = HAS_FOREIGN_CURR
-                    ? `<select class="inline-select fw-bold flex-shrink-0" style="width:auto;" data-exp-change="field" data-field="currency"><option value="${FOREIGN_CURR}" ${item.currency === FOREIGN_CURR ? 'selected' : ''}>${FOREIGN_CURR}</option><option value="${BASE_CURR}" ${item.currency === BASE_CURR ? 'selected' : ''}>${BASE_CURR}</option></select>`
-                    : `<span class="inline-select fw-bold flex-shrink-0" style="width:auto;">${BASE_CURR}</span>`;
+                const currOptsList = [];
+                if (isFrozenForeignItem) currOptsList.push(itemCurr);
+                if (HAS_FOREIGN_CURR && !currOptsList.includes(FOREIGN_CURR)) currOptsList.push(FOREIGN_CURR);
+                if (!currOptsList.includes(BASE_CURR)) currOptsList.push(BASE_CURR);
+                const currSel = currOptsList.length > 1
+                    ? `<select class="inline-select fw-bold flex-shrink-0" style="width:auto;" data-exp-change="field" data-field="currency">${currOptsList.map(c => `<option value="${escapeHtmlAttr(c)}" ${itemCurr === c ? 'selected' : ''}>${escapeHtmlAttr(c)}</option>`).join('')}</select>`
+                    : `<span class="inline-select fw-bold flex-shrink-0" style="width:auto;">${escapeHtmlAttr(currOptsList[0])}</span>`;
+                const frozenRateRowHtml = isFrozenForeignItem
+                    ? `<div class="mb-2">
+                        <label class="form-label small text-muted mb-1">歷史凍結匯率（100 ${escapeHtmlAttr(itemCurr)} = 多少 ${escapeHtmlAttr(BASE_CURR)}）</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">100 ${escapeHtmlAttr(itemCurr)} =</span>
+                            <input type="number" inputmode="decimal" step="0.01" class="form-control fw-bold text-primary" value="${effRate !== null ? effRate : ''}" placeholder="輸入當時匯率" data-exp-change="field" data-field="rate100ToBase">
+                            <span class="input-group-text">${escapeHtmlAttr(BASE_CURR)}</span>
+                        </div>
+                    </div>`
+                    : '';
                 const hasCloudIdentity = Boolean(item && (item.cloudSynced === true || item.cloudId));
                 const cloudSoloNoticeHtml = (hasCloudIdentity && isPurePrivateExpense(item))
                     ? `<div class="app-callout is-compact mb-2">
@@ -4003,8 +3733,8 @@
                 editPanelHtml = `
                     <div class="expense-edit-panel">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-primary"><i class="fas fa-pen me-1"></i>即時修改（本機儲存，收合同步）</span>
-                            <button type="button" class="btn btn-primary btn-sm py-0.5 px-2.5 fw-bold" style="font-size:0.76rem;border-radius:999px;" data-exp-action="finish-edit"><i class="fas fa-check me-1"></i>完成並收合</button>
+                            <span class="small fw-bold text-primary"><i class="fas fa-pen me-1"></i>編輯中（按「儲存」才寫入本機與雲端）</span>
+                            <button type="button" class="btn btn-primary btn-sm py-0.5 px-2.5 fw-bold" style="font-size:0.76rem;border-radius:999px;" data-exp-action="finish-edit"><i class="fas fa-save me-1"></i>儲存</button>
                         </div>
                         ${cloudSoloNoticeHtml}
                         <div class="row g-2 mb-2">
@@ -4017,19 +3747,20 @@
                                 <input type="text" class="inline-input fw-bold" value="${escapeHtmlAttr(item.name)}" data-exp-change="field" data-field="name">
                             </div>
                         </div>
-                        <div class="row g-2 mb-2 align-items-end">
-                            <div class="col-4" style="min-width:0;">
+                                               <div class="row g-2 mb-2">
+                            <div class="col-5" style="min-width:0;">
                                 <label class="form-label small text-muted mb-1">付款人</label>
                                 <select class="inline-select w-100 fw-bold text-primary" data-exp-change="field" data-field="payer">${payerOpts}</select>
                             </div>
-                            <div class="col-8" style="min-width:0;">
+                            <div class="col-7" style="min-width:0;">
                                 <label class="form-label small text-muted mb-1">幣別與金額</label>
-                                <div class="d-flex gap-1.5" style="min-width:0;">
+                                <div class="curr-amount-group">
                                     ${currSel}
                                     <input type="number" inputmode="decimal" class="inline-input fw-bold text-end" style="min-width:0;flex:1 1 auto;" value="${amt}" step="0.01" data-exp-change="field" data-field="amount">
                                 </div>
                             </div>
                         </div>
+                        ${frozenRateRowHtml}
                         <div class="mb-2">
                             <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
                                 <label class="form-label small text-muted mb-0">分攤成員（${escapeHtmlAttr(splitText)}）</label>
@@ -4067,7 +3798,10 @@
                 : '';
             const updateTitleTip = diffText ? `最近變更：${diffText}` : (editorName ? `最後由 ${editorName} 更新` : '此項目曾被修改');
             const updatedBadgeHtml = wasEdited
-                ? `<span class="soft-meta-tag is-edited" title="${escapeHtmlAttr(updateTitleTip)}"><i class="fas fa-pen"></i>${editorName ? `${escapeHtmlAttr(editorName)} 更新` : '最近更新'}</span>`
+                ? `<span class="soft-meta-tag is-edited" title="${escapeHtmlAttr(updateTitleTip)}"><i class="fas fa-pen"></i>${editorName ? `${escapeHtmlAttr(editorName)} 最近修改` : '最近更新'}</span>`
+                : '';
+            const frozenCurrBadgeHtml = isFrozenForeignItem
+                ? `<span class="soft-meta-tag is-private" title="${effRate !== null ? `已凍結歷史匯率：100 ${itemCurr} = ${effRate} ${BASE_CURR}` : `已停用幣別（${itemCurr}），請點編輯補填當時匯率`}"><i class="fas fa-snowflake"></i>${escapeHtmlAttr(itemCurr)}${effRate !== null ? ` · 100:${effRate}` : ' (未設匯率)'}</span>`
                 : '';
 
             const pureSplitNames = splitWith.some(m => (shareMap[m] ?? getMemberDefaultShare(m)) !== 1)
@@ -4088,7 +3822,7 @@
                         </div>
                     </div>
                     <div class="expense-card-footer">
-                        <div class="expense-footer-tags">${privateTagHtml}${createdBadgeHtml}${updatedBadgeHtml}</div>
+                        <div class="expense-footer-tags">${frozenCurrBadgeHtml}${privateTagHtml}${createdBadgeHtml}${updatedBadgeHtml}</div>
                         <button type="button" class="expense-card-edit-btn ${isEditing ? 'is-active' : ''}" data-exp-action="toggle-edit" title="${isEditing ? '收合編輯' : '編輯開支'}"><i class="fas ${isEditing ? 'fa-chevron-up' : 'fa-pen-to-square'}"></i>${isEditing ? '收合' : '編輯'}</button>
                     </div>
                     ${editPanelHtml}
@@ -4143,7 +3877,7 @@
             const countPill = document.getElementById('ledgerHeaderCountPill');
             if (countPill) countPill.textContent = `${records.length} 筆`;
 
-            let ovBase = 0, ovForeign = 0;
+            let ovBase = 0, ovForeign = 0, grandTotal = 0;
             const catBaseMap = {};
             DEFAULT_CATEGORIES.forEach(c => { catBaseMap[c] = 0; });
             const members = Array.from(new Set([...ALL_MEMBERS, ...records.flatMap(r => [r.payer, ...normalizeSplitWith(r)]).filter(Boolean)]));
@@ -4151,17 +3885,23 @@
             members.forEach(m => { paidMap[m] = persMap[m] = grpMap[m] = shareTotalMap[m] = 0; });
 
             records.forEach(item => {
-                const amt = Number(item.amount || 0), baseAmt = convertToBase(item.currency, amt, rate100);
+                const amt = Number(item.amount || 0);
+                const itemCurr = String(item.currency || BASE_CURR).trim().toUpperCase();
+                const baseAmt = convertItemToBase(item, rate100);
                 const splitWith = normalizeSplitWith(item), shareMap = getItemMemberShares(item), totalShares = getTotalSharesForList(splitWith, shareMap);
                 const isPers = splitWith.length === 1 && totalShares === 1;
                 if (paidMap[item.payer] !== undefined) paidMap[item.payer] += baseAmt;
 
                 if (overviewMode === 'all') {
-                    item.currency === FOREIGN_CURR ? (ovForeign += amt) : (ovBase += amt);
+                    if (itemCurr === BASE_CURR) ovBase += amt;
+                    else if (HAS_FOREIGN_CURR && itemCurr === FOREIGN_CURR) ovForeign += amt;
+                    grandTotal += baseAmt;
                     const cat = String(item.category || DEFAULT_CATEGORIES[0]).trim() || '其他';
                     catBaseMap[cat] = (catBaseMap[cat] || 0) + baseAmt;
                 } else if (overviewMode === 'group' && !isPers) {
-                    item.currency === FOREIGN_CURR ? (ovForeign += amt) : (ovBase += amt);
+                    if (itemCurr === BASE_CURR) ovBase += amt;
+                    else if (HAS_FOREIGN_CURR && itemCurr === FOREIGN_CURR) ovForeign += amt;
+                    grandTotal += baseAmt;
                     const cat = String(item.category || DEFAULT_CATEGORIES[0]).trim() || '其他';
                     catBaseMap[cat] = (catBaseMap[cat] || 0) + baseAmt;
                 }
@@ -4174,14 +3914,14 @@
                         isPers ? (persMap[m] += mBase) : (grpMap[m] += mBase);
                     }
                     if (overviewMode === 'personal' && m === overviewMember) {
-                        item.currency === FOREIGN_CURR ? (ovForeign += mOrig) : (ovBase += mOrig);
+                        if (itemCurr === BASE_CURR) ovBase += mOrig;
+                        else if (HAS_FOREIGN_CURR && itemCurr === FOREIGN_CURR) ovForeign += mOrig;
+                        grandTotal += mBase;
                         const cat = String(item.category || DEFAULT_CATEGORIES[0]).trim() || '其他';
                         catBaseMap[cat] = (catBaseMap[cat] || 0) + mBase;
                     }
                 });
             });
-
-            const grandTotal = ovBase + (HAS_FOREIGN_CURR ? ovForeign * (rate100 / 100) : 0);
             document.getElementById('overviewTotalLabel').textContent = overviewMode === 'all' ? `總開支折合 (${BASE_CURR})` : (overviewMode === 'group' ? `團體總開支折合 (${BASE_CURR})` : `${overviewMember} 個人開支折合 (${BASE_CURR})`);
             document.getElementById('grandTotalBase').textContent = formatBaseAmount(grandTotal, 2);
             document.getElementById('subTotalBase').textContent = `${BASE_SYM}${ovBase.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -4259,7 +3999,7 @@
                     let html = dayMetaList.map(meta => {
                         const grp = filtered.filter(i => i.dayLabel === meta.dayLabel);
                         if (!grp.length) return '';
-                        const sub = grp.reduce((s, x) => s + convertToBase(x.currency, x.amount, rate100), 0);
+                        const sub = grp.reduce((s, x) => s + convertItemToBase(x, rate100), 0);
                         const open = expandedDayGroups.has(meta.dayLabel), safe = meta.dayLabel.replace(/\s+/g, '');
                         return `<div class="day-group-wrapper">
                             <button type="button" id="dayGroupHeader-${safe}" class="day-group-header ${open ? 'is-expanded' : ''}" onclick="toggleDayGroup('${escapeHtmlAttr(meta.dayLabel)}')">
@@ -4272,7 +4012,7 @@
 
                     const orphans = filtered.filter(i => !knownDays.has(i.dayLabel));
                     if (orphans.length) {
-                        const sub = orphans.reduce((s, x) => s + convertToBase(x.currency, x.amount, rate100), 0);
+                        const sub = orphans.reduce((s, x) => s + convertItemToBase(x, rate100), 0);
                         const open = expandedDayGroups.has('__OTHER_DAYS__');
                         html += `<div class="day-group-wrapper">
                             <button type="button" id="dayGroupHeader-__OTHER_DAYS__" class="day-group-header ${open ? 'is-expanded' : ''}" onclick="toggleDayGroup('__OTHER_DAYS__')">
@@ -4363,8 +4103,7 @@
                 const ok = await syncFromGoogleSheet(false, { forcePull: true, pullMode: isReplace ? 'replace' : 'merge' });
                 if (ok && isReplace && isCloudAutoSyncEnabled()) {
                     clearAllGuardFlags();
-                    const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-                    updateCloudSyncBadge(`已同步 ${t}`, 'success');
+                    updateCloudSyncBadge('已同步', 'success');
                 }
             };
             if (!isReplace) {
@@ -4499,20 +4238,7 @@
                                     const map = new Map(getExpenses().map(i => [String(i.id), i]));
                                     imported.forEach(i => map.set(String(i.id), { ...i, updatedAt: new Date().toISOString() }));
                                     const next = Array.from(map.values());
-                                    const importedIds = imported.map(i => String(i.id));
-                                    const prevAutoSync = isCloudAutoSyncEnabled();
-                                    unmarkExpensesDeleted(importedIds);
-                                    clearPendingEditedIds(importedIds);
-                                    clearOfflinePendingState();
-                                    setLocalClearedState(false);
-                                    setRestoredGuardState(false);
-                                    setImportedHoldState(true);
-                                    setSyncHeldUntilAction(true);
-                                    localStorage.setItem(SK.gasAutoSync, 'false');
-                                    localStorage.setItem(SK.expenses, JSON.stringify(next));
-                                    syncAutoSyncControlsUI();
-                                    updateCalculations(false);
-                                    const syncNote = prevAutoSync ? '，並已暫停自動同步（恢復後需有異動才同步）' : '（恢復同步後將進入待觸發狀態）';
+                                    const syncNote = applyRestoredLedgerState(next, imported.map(i => String(i.id)), 'import');
                                     showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已合併匯入 ${imported.length} 筆紀錄${syncNote}`, 3200);
                                 }
                             },
@@ -4522,20 +4248,7 @@
                                 sublabel: '以匯入的檔案完整覆蓋目前本機開支清單。',
                                 onClick: () => {
                                     const next = imported.map(i => ({ ...i, updatedAt: new Date().toISOString() }));
-                                    const importedIds = next.map(i => String(i.id));
-                                    const prevAutoSync = isCloudAutoSyncEnabled();
-                                    unmarkExpensesDeleted(importedIds);
-                                    clearPendingEditedIds(importedIds);
-                                    clearOfflinePendingState();
-                                    setLocalClearedState(false);
-                                    setRestoredGuardState(false);
-                                    setImportedHoldState(true);
-                                    setSyncHeldUntilAction(true);
-                                    localStorage.setItem(SK.gasAutoSync, 'false');
-                                    localStorage.setItem(SK.expenses, JSON.stringify(next));
-                                    syncAutoSyncControlsUI();
-                                    updateCalculations(false);
-                                    const syncNote = prevAutoSync ? '，並已暫停自動同步（恢復後需有異動才同步）' : '（恢復同步後將進入待觸發狀態）';
+                                    const syncNote = applyRestoredLedgerState(next, next.map(i => String(i.id)), 'import');
                                     showCopyToast(`<i class="fas fa-check-circle text-success me-1"></i> 已完整取代為 ${next.length} 筆紀錄${syncNote}`, 3200);
                                 }
                             },
@@ -4823,7 +4536,7 @@
 
         function onSettingsCurrencyCodeChange(kind, val) {
             const c = String(val || '').trim().toUpperCase();
-            const map = { HKD: '$', USD: '$', TWD: 'NT$', JPY: '¥', CNY: '¥', EUR: '€', GBP: '£', KRW: '₩', THB: '฿', SGD: 'S$' };
+            const map = { HKD: '$', USD: 'USD$', TWD: 'NT$', JPY: '¥', CNY: '¥', EUR: '€', GBP: '£', KRW: '₩', THB: '฿', SGD: 'S$' };
             if (map[c]) document.getElementById(kind === 'base' ? 'cfgBaseCurrencySymbol' : 'cfgForeignCurrencySymbol').value = map[c];
         }
 
@@ -4935,6 +4648,27 @@
                 };
             });
             const hasForeign = document.getElementById('cfgEnableForeignCurrency').checked;
+            const nextForeignCurr = hasForeign ? String(document.getElementById('cfgForeignCurrency').value || '').trim().toUpperCase() : '';
+            const nextBaseCurr = String(document.getElementById('cfgBaseCurrency').value || '').trim().toUpperCase() || BASE_CURR;
+            // 若即將更換外幣代碼或關閉雙幣別，先把目前輸入框匯率凍結寫入尚未記錄歷史匯率的舊外幣帳單
+            if (HAS_FOREIGN_CURR && FOREIGN_CURR && (!hasForeign || nextForeignCurr !== FOREIGN_CURR || nextBaseCurr !== BASE_CURR)) {
+                const activeRateBeforeSwitch = parseFloat(document.getElementById('rateForeign100')?.value) || DEFAULT_RATE;
+                if (activeRateBeforeSwitch > 0) {
+                    const curRecords = getExpenses();
+                    let stamped = false;
+                    const updatedRecords = curRecords.map(it => {
+                        const c = String(it.currency || '').trim().toUpperCase();
+                        if (c === FOREIGN_CURR && !(Number(it.rate100ToBase) > 0)) {
+                            stamped = true;
+                            return { ...it, rate100ToBase: Number(activeRateBeforeSwitch.toFixed(4)) };
+                        }
+                        return it;
+                    });
+                    if (stamped) {
+                        localStorage.setItem(SK.expenses, JSON.stringify(updatedRecords));
+                    }
+                }
+            }
             const newCfg = saveTripToRegistry({
                 tripId: document.getElementById('cfgTripId').value,
                 tripTitle: document.getElementById('cfgTripTitle').value,
@@ -5102,6 +4836,15 @@
                     const el = e.target.closest('[data-exp-action]');
                     const id = el?.closest('.expense-item-card')?.dataset.itemId;
                     if (el && id && expClickHandlers[el.dataset.expAction]) expClickHandlers[el.dataset.expAction](id, el);
+                });
+                historyListEl.addEventListener('input', e => {
+                    const el = e.target.closest('[data-exp-change="field"]');
+                    const id = el?.closest('.expense-item-card')?.dataset.itemId;
+                    if (!el || !id) return;
+                    const field = el.dataset.field;
+                    if (field === 'name' || field === 'amount' || field === 'rate100ToBase') {
+                        updateItemField(id, field, el.value);
+                    }
                 });
                 historyListEl.addEventListener('change', e => {
                     const el = e.target.closest('[data-exp-change]');
