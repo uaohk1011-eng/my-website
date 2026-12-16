@@ -101,21 +101,14 @@
         .expense-iframe-overlay {
             position: fixed;
             inset: 0;
-            display: flex;
+            display: none;
             flex-direction: column;
             background-color: var(--surface-canvas, #F3F5F9);
-            visibility: hidden;
-            opacity: 0;
-            pointer-events: none;
-            z-index: -1;
-            transition: opacity 0.14s ease;
+            z-index: 2050;
         }
 
         .expense-iframe-overlay.active {
-            visibility: visible;
-            opacity: 1;
-            pointer-events: auto;
-            z-index: 2050;
+            display: flex;
         }
 
         
@@ -1215,7 +1208,7 @@
     <!-- 開支紀錄 iframe 覆蓋層 -->
     <div id="expenseIframeOverlay" class="expense-iframe-overlay" aria-hidden="true">
 
-        <iframe id="expenseIframe" class="expense-iframe-frame" title="開支紀錄"></iframe>
+        <iframe id="expenseIframe" class="expense-iframe-frame" title="開支紀錄" loading="lazy"></iframe>
     </div>
 
 <!-- Bootstrap 5 JS Bundle -->
@@ -2359,7 +2352,6 @@
         window.addEventListener('online', () => {
             checkIconFontFallback();
             fetchRealtimeWeather();
-            preloadExpenseIframeInBackground(500);
         });
 
         window.addEventListener('storage', (e) => {
