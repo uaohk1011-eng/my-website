@@ -1208,7 +1208,7 @@
     <!-- 開支紀錄 iframe 覆蓋層 -->
     <div id="expenseIframeOverlay" class="expense-iframe-overlay" aria-hidden="true">
 
-        <iframe id="expenseIframe" class="expense-iframe-frame" title="開支紀錄" loading="lazy"></iframe>
+        <iframe id="expenseIframe" class="expense-iframe-frame" title="開支紀錄"></iframe>
     </div>
 
 <!-- Bootstrap 5 JS Bundle -->
@@ -1456,6 +1456,15 @@
         function reloadExpenseIframe() {
             const frame = document.getElementById('expenseIframe');
             if (frame) loadExpenseIframeSrc(frame);
+        }
+
+        function preloadExpenseIframe() {
+            const frame = document.getElementById('expenseIframe');
+            if (!frame) return;
+            const currentLoadedTrip = frame.getAttribute('data-loaded-trip-id');
+            if (!expenseIframeInitialized || currentLoadedTrip !== TRIP_CONFIG.tripId) {
+                loadExpenseIframeSrc(frame);
+            }
         }
 
         /* =========================================================
@@ -2356,6 +2365,11 @@
             const savedTheme = localStorage.getItem(STORAGE_KEYS.themeMode);
             if (savedTheme === 'dark' || savedTheme === 'light') applyThemeMode(savedTheme);
             fetchRealtimeWeather();
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(() => preloadExpenseIframe(), { timeout: 1200 });
+            } else {
+                setTimeout(preloadExpenseIframe, 400);
+            }
         });
     </script>
 </body>
