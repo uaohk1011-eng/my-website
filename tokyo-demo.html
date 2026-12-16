@@ -1379,6 +1379,8 @@
             return parts.length ? parts[parts.length - 1] : 'tokyo-demo.html';
         }
 
+        let expenseIframePreloaded = false;
+
         function getExpenseFinalUrl() {
             const rateVal = localStorage.getItem(STORAGE_KEYS.rateJpy100) || String(TRIP_CONFIG.defaultRate100ToBase || 5.10);
             const activeTripId = TRIP_CONFIG.tripId;
@@ -1401,14 +1403,22 @@
                 theme: getCurrentThemeMode(),
                 ret: retFile,
                 returnUrl: retFile,
-                ...(parentOrigin ? { parentOrigin } : {}),
-                _t: String(Date.now())
+                ...(parentOrigin ? { parentOrigin } : {})
             });
             return `expense-final.html?${params.toString()}`;
         }
 
         function loadExpenseIframeSrc(frame) {
+            if (!frame) return;
             const targetUrl = getExpenseFinalUrl();
+            const prevLoadedUrl = frame.getAttribute('data-loaded-url') || '';
+            const prevLoadedTripId = frame.getAttribute('data-loaded-trip-id') || '';
+
+            if (expenseIframeInitialized && prevLoadedTripId === TRIP_CONFIG.tripId && prevLoadedUrl === targetUrl && frame.src) {
+                notifyExpenseIframeTripChange();
+                return;
+            }
+
             frame.onload = () => notifyExpenseIframeTripChange();
             frame.src = targetUrl;
             frame.setAttribute('data-loaded-url', targetUrl);
@@ -1421,20 +1431,31 @@
             const frame = document.getElementById('expenseIframe');
             if (!overlay || !frame) return;
 
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('expense-iframe-open');
+            document.querySelectorAll('.bottom-bar .bar-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('navBtn-accounting')?.classList.add('active');
+
             const currentLoadedTrip = frame.getAttribute('data-loaded-trip-id');
             if (!expenseIframeInitialized || currentLoadedTrip !== TRIP_CONFIG.tripId) {
                 loadExpenseIframeSrc(frame);
             } else {
                 notifyExpenseIframeTripChange();
             }
-
-            overlay.classList.add('active');
-            overlay.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('expense-iframe-open');
-            document.querySelectorAll('.bottom-bar .bar-item').forEach(el => el.classList.remove('active'));
-            document.getElementById('navBtn-accounting')?.classList.add('active');
         }
 
+        function preloadExpenseIframeInBackground(delayMs = 1000) {
+            if (expenseIframePreloaded) return;
+            expenseIframePreloaded = true;
+            setTimeout(() => {
+                const frame = document.getElementById('expenseIframe');
+                const overlay = document.getElementById('expenseIframeOverlay');
+                if (!frame || expenseIframeInitialized) return;
+                if (overlay && overlay.classList.contains('active')) return;
+                loadExpenseIframeSrc(frame);
+            }, delayMs);
+        }
         function closeExpenseIframe() {
             const overlay = document.getElementById('expenseIframeOverlay');
             if (!overlay) return;
