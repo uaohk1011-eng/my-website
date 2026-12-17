@@ -62,6 +62,13 @@
         .header-icon-btn:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
         .header-icon-btn:active { transform: scale(0.96); }
         .header-icon-btn.is-active { background: #FFF; color: #1E3A8A; border-color: #FFF; }
+        @keyframes spinOnce {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .header-icon-btn.is-spinning i {
+            animation: spinOnce 0.8s linear infinite;
+        }
 
         .accounting-zone { background: var(--bg-card); border-radius: var(--r-xl); padding: 18px 16px; box-shadow: var(--shadow-card); border: 1px solid var(--line); margin-bottom: 15px; }
         .accounting-title { font-size: 1.02rem; font-weight: 700; color: var(--ink-primary); margin-bottom: 13px; border-left: 4px solid var(--accent); padding-left: 10px; }
@@ -504,6 +511,9 @@
                 <p id="headerTripSubtitle" style="display:none;"></p>
             </div>
             <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" id="headerRefreshBtn" class="header-icon-btn" aria-label="重新整理雲端資料" title="重新整理雲端資料" onclick="onHeaderRefreshClick()">
+                    <i class="fas fa-sync-alt" id="headerRefreshIcon"></i>
+                </button>
                 <button type="button" id="themeToggleBtn" class="header-icon-btn" title="切換深色/淺色模式" onclick="toggleThemeMode()">
                     <i class="fas fa-moon" id="themeToggleIcon"></i>
                 </button>
@@ -2111,6 +2121,53 @@
             return detached;
         }
 
+        function promptMissingCloudRecordDecision(item) {
+            return new Promise(resolve => {
+                const existing = document.getElementById('missingCloudRecordModal');
+                if (existing) existing.remove();
+
+                const titleText = escapeHtmlAttr(item?.item || item?.title || '未命名開支');
+                const amountText = escapeHtmlAttr(
+                    item?.foreignAmount ? `${item.foreignAmount} ${FOREIGN_CURR || ''}` : `${BASE_SYM || ''}${item?.amount || 0}`
+                );
+                const lastEditor = escapeHtmlAttr(item?.updatedBy || item?.lastModifiedBy || '未知');
+
+                const overlay = document.createElement('div');
+                overlay.id = 'missingCloudRecordModal';
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:16px;';
+                overlay.innerHTML = `
+                    <div style="background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#1e293b);border-radius:14px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.28);">
+                        <h5 style="margin:0 0 10px;font-weight:700;font-size:1.05rem;">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>雲端已無此筆紀錄
+                        </h5>
+                        <p style="font-size:0.9rem;line-height:1.5;margin:0 0 10px;">
+                            準備同步「<strong>${titleText}</strong>」（${amountText}，最後修改：${lastEditor}）時，預讀發現雲端已不存在這筆紀錄。
+                        </p>
+                        <div style="font-size:0.84rem;line-height:1.55;background:rgba(148,163,184,.14);border-radius:10px;padding:10px 12px;margin-bottom:16px;">
+                            <div>• <strong>繼續寫回雲端</strong>：此紀錄先前已被其他使用者或裝置刪除，寫回後會<strong>重新出現在大家的帳本中</strong>。</div>
+                            <div class="mt-1">• <strong>改存為「僅本機」</strong>：保留本機修改與「誰最後修改」紀錄，之後<strong>不會再自動上載至雲端</strong>（僅在執行「整批覆蓋上傳」時才會重新上載）。</div>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnMissingKeepLocal">
+                                <i class="fas fa-laptop me-1"></i>改存為「僅本機」
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btnMissingPushCloud">
+                                <i class="fas fa-cloud-upload-alt me-1"></i>繼續寫回雲端
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+
+                const cleanup = choice => {
+                    overlay.remove();
+                    resolve(choice);
+                };
+                overlay.querySelector('#btnMissingKeepLocal').addEventListener('click', () => cleanup('local'));
+                overlay.querySelector('#btnMissingPushCloud').addEventListener('click', () => cleanup('push'));
+            });
+        }
+
         function clearAllDetachedFromCloudFlags(list) {
             if (!Array.isArray(list)) return [];
             return list.map(item => {
@@ -2776,6 +2833,33 @@
                                         const id = String(x.id);
                                         return !pendingDelPre.has(id) && !pendingBufferPre.has(id) && !isItemDeletedByTombstone(x, tombMap);
                                     });
+                                    // 檢查本次使用者修改且準備增量同步的紀錄，是否已在雲端不存在
+                                    const cloudIdSet = new Set(normAllCloud.map(x => String(x.id)));
+                                    const missingEditedItems = latestLocal.filter(x => {
+                                        const id = String(x.id);
+                                        return activeEditedIds.has(id)
+                                            && !x.detachedFromCloud
+                                            && !isLocalOnlyPrivateExpense(x)
+                                            && x.cloudSynced === true
+                                            && !cloudIdSet.has(id)
+                                            && !pendingDelPre.has(id)
+                                            && !pendingBufferPre.has(id);
+                                    });
+
+                                    for (const missingItem of missingEditedItems) {
+                                        const choice = await promptMissingCloudRecordDecision(missingItem);
+                                        if (choice === 'local') {
+                                            const detached = detachItemToLocalOnly(missingItem);
+                                            const allLocalNow = getExpenses().map(x => String(x.id) === String(missingItem.id) ? detached : x);
+                                            localStorage.setItem(SK.expenses, JSON.stringify(allLocalNow));
+                                            clearPendingEditedIds([String(missingItem.id)]);
+                                            activeEditedIds.delete(String(missingItem.id));
+                                            const idx = latestLocal.findIndex(x => String(x.id) === String(missingItem.id));
+                                            if (idx >= 0) latestLocal[idx] = detached;
+                                            appendLocalOpLog('detach_local', detached, `雲端已不存在，使用者選擇改存僅本機 [${detached.id}]`);
+                                        }
+                                    }
+
                                     const mergedLocal = mergeExpensesLists(latestLocal, normCloud, tombMap);
                                     const beforeMergeMap = new Map(getExpenses().map(x => [String(x.id), JSON.stringify(x)]));
                                     const mergedChangedDays = mergedLocal
@@ -5064,6 +5148,72 @@
                 if (!isCloudAutoSyncEnabled()) return;
                 updateCloudSyncBadge(hasPendingLocalMutations() ? '離線待同步' : '離線中', 'secondary');
             });
+
+            let lastAutoSyncCheckTs = 0;
+            const VISIBILITY_SYNC_COOLDOWN_MS = 30 * 1000;
+            const BACKGROUND_POLL_INTERVAL_MS = 120 * 1000;
+
+            function canRunSilentBackgroundSync() {
+                if (document.visibilityState !== 'visible') return false;
+                if (!getGasSyncUrl() || !isCloudAutoSyncEnabled() || isBrowserOffline()) return false;
+                if (isProtectedHoldRequired() || isApplyingCloudData) return false;
+                // 正在編輯任何開支卡片時不執行
+                if (typeof editingExpenseIds !== 'undefined' && editingExpenseIds.size > 0) return false;
+                // 位於「行程設定」分頁時不執行
+                if (document.getElementById('tab-settings')?.classList.contains('active')) return false;
+                return true;
+            }
+
+            async function runSilentBackgroundSync(reason = 'background') {
+                if (!canRunSilentBackgroundSync()) return;
+                lastAutoSyncCheckTs = Date.now();
+                if (hasPendingLocalMutations()) {
+                    flushPendingMutationsToCloud(reason === 'visibility' ? '切回分頁自動補傳' : '背景自動補傳');
+                } else {
+                    await syncFromGoogleSheet(true);
+                }
+            }
+
+            window.onHeaderRefreshClick = async function onHeaderRefreshClick() {
+                const btn = document.getElementById('headerRefreshBtn');
+                if (btn?.classList.contains('is-spinning')) return;
+
+                if (!getGasSyncUrl()) {
+                    showCopyToast('<i class="fas fa-exclamation-triangle text-warning me-1"></i> 尚未設定 Google Sheet 同步網址');
+                    return;
+                }
+                if (isBrowserOffline()) {
+                    showCopyToast('<i class="fas fa-wifi text-warning me-1"></i> 目前處於離線狀態，無法連線雲端');
+                    return;
+                }
+
+                btn?.classList.add('is-spinning');
+                try {
+                    if (hasPendingLocalMutations()) {
+                        flushPendingMutationsToCloud('手動重新整理補傳');
+                        await cloudSyncQueue;
+                    } else {
+                        await syncFromGoogleSheet(false);
+                    }
+                    lastAutoSyncCheckTs = Date.now();
+                } finally {
+                    setTimeout(() => btn?.classList.remove('is-spinning'), 300);
+                }
+            };
+
+            // 切回分頁自動同步（30 秒冷卻）
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState !== 'visible') return;
+                const now = Date.now();
+                if (now - lastAutoSyncCheckTs < VISIBILITY_SYNC_COOLDOWN_MS) return;
+                runSilentBackgroundSync('visibility');
+            });
+
+            // 120 秒背景定時輪詢（含安全條件）
+            setInterval(() => {
+                if (!canRunSilentBackgroundSync()) return;
+                runSilentBackgroundSync('poll');
+            }, BACKGROUND_POLL_INTERVAL_MS);
 
             if (getGasSyncUrl() && isCloudAutoSyncEnabled()) {
                 if (isProtectedHoldRequired()) {
