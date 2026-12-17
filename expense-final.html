@@ -311,7 +311,7 @@
 
         #backToTopBtn { position: fixed; bottom: 22px; right: 18px; width: 44px; height: 44px; background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; border: none; border-radius: 50%; box-shadow: var(--shadow-float); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1050; opacity: 0; visibility: hidden; transition: opacity 0.25s ease; }
         #backToTopBtn.show { opacity: 1; visibility: visible; }
-        #copyToast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #FFF; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28); z-index: 2000; display: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; align-items: center; gap: 10px; }
+        #copyToast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #FFF; padding: 10px 16px; border-radius: 16px; font-size: 0.84rem; font-weight: 600; line-height: 1.4; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28); z-index: 2000; display: none; white-space: normal; word-break: break-word; overflow-wrap: anywhere; width: max-content; max-width: calc(100vw - 28px); align-items: center; justify-content: center; flex-wrap: wrap; text-align: center; gap: 8px; }
         .toast-undo-btn { border: 1px solid rgba(255,255,255,0.35); background: #2563EB; color: #FFF; border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
         .toast-undo-btn:hover { background: #1D4ED8; }
 
@@ -1549,7 +1549,7 @@
         let copyToastTimer = null;
         // 每筆待確認刪除項目各自持有 4 秒倒數計時器；堆疊尾端為最近被刪除的一筆
         const pendingDeleteBuffer = [];
-        const PENDING_DELETE_DELAY_MS = 4000;
+        const PENDING_DELETE_DELAY_MS = 2000;
 
         function showCopyToast(html, ms = 2200) {
             const toast = document.getElementById('copyToast');
@@ -1575,7 +1575,7 @@
             showCopyToast(
                 `<div class="d-flex flex-column text-start me-2" style="min-width: 0; max-width: 68vw;">
                     <span class="text-truncate"><i class="fas fa-hourglass-half text-warning me-1"></i>已移除「${escapeHtmlAttr(latest.item.name)}」</span>
-                    <small class="text-white-50" style="font-size: 0.72rem; line-height: 1.2;">4 秒後正式刪除${extraSuffix}</small>
+                    <small class="text-white-50" style="font-size: 0.72rem; line-height: 1.2;">2 秒後正式刪除${extraSuffix}</small>
                 </div>
                 <button type="button" class="toast-undo-btn flex-shrink-0" onclick="undoLastDeletedExpense()">復原</button>`,
                 PENDING_DELETE_DELAY_MS + 150
@@ -2123,48 +2123,53 @@
 
         function promptMissingCloudRecordDecision(item) {
             return new Promise(resolve => {
-                const existing = document.getElementById('missingCloudRecordModal');
-                if (existing) existing.remove();
-
-                const titleText = escapeHtmlAttr(item?.item || item?.title || '未命名開支');
+                const titleText = escapeHtmlAttr(item?.name || item?.item || item?.title || '未命名開支');
                 const amountText = escapeHtmlAttr(
                     item?.foreignAmount ? `${item.foreignAmount} ${FOREIGN_CURR || ''}` : `${BASE_SYM || ''}${item?.amount || 0}`
                 );
                 const lastEditor = escapeHtmlAttr(item?.updatedBy || item?.lastModifiedBy || '未知');
-
-                const overlay = document.createElement('div');
-                overlay.id = 'missingCloudRecordModal';
-                overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:16px;';
-                overlay.innerHTML = `
-                    <div style="background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#1e293b);border-radius:14px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.28);">
-                        <h5 style="margin:0 0 10px;font-weight:700;font-size:1.05rem;">
-                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>雲端已無此筆紀錄
-                        </h5>
-                        <p style="font-size:0.9rem;line-height:1.5;margin:0 0 10px;">
-                            準備同步「<strong>${titleText}</strong>」（${amountText}，最後修改：${lastEditor}）時，預讀發現雲端已不存在這筆紀錄。
-                        </p>
-                        <div style="font-size:0.84rem;line-height:1.55;background:rgba(148,163,184,.14);border-radius:10px;padding:10px 12px;margin-bottom:16px;">
-                            <div>• <strong>繼續寫回雲端</strong>：此紀錄先前已被其他使用者或裝置刪除，寫回後會<strong>重新出現在大家的帳本中</strong>。</div>
-                            <div class="mt-1">• <strong>改存為「僅本機」</strong>：保留本機修改與「誰最後修改」紀錄，之後<strong>不會再自動上載至雲端</strong>（僅在執行「整批覆蓋上傳」時才會重新上載）。</div>
-                        </div>
-                        <div class="d-flex gap-2 justify-content-end">
-                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnMissingKeepLocal">
-                                <i class="fas fa-laptop me-1"></i>改存為「僅本機」
-                            </button>
-                            <button type="button" class="btn btn-primary btn-sm" id="btnMissingPushCloud">
-                                <i class="fas fa-cloud-upload-alt me-1"></i>繼續寫回雲端
-                            </button>
-                        </div>
-                    </div>
-                `;
-                document.body.appendChild(overlay);
-
-                const cleanup = choice => {
-                    overlay.remove();
+                let settled = false;
+                const finish = choice => {
+                    if (settled) return;
+                    settled = true;
                     resolve(choice);
                 };
-                overlay.querySelector('#btnMissingKeepLocal').addEventListener('click', () => cleanup('local'));
-                overlay.querySelector('#btnMissingPushCloud').addEventListener('click', () => cleanup('push'));
+
+               showActionConfirmModal({
+                    titleHtml: `<i class="fas fa-exclamation-triangle text-warning me-2"></i>雲端已無此筆紀錄`,
+                    descHtml: `同步「<b>${titleText}</b>」（${amountText} · 最後修改：${lastEditor}）時，發現雲端已不存在此紀錄。
+                        <div class="app-callout is-warning is-compact mt-2 mb-0">
+                            <span class="app-callout-icon"><i class="fas fa-info-circle"></i></span>
+                            <div class="app-callout-body">
+                                <div><b>繼續寫回雲端：</b>重新建立到雲端帳本，其他裝置會再次看到。</div>
+                                <div class="mt-1"><b>改存為僅本機：</b>只留在本機，之後不再自動同步（整批覆蓋上傳除外）。</div>
+                            </div>
+                        </div>`,
+                    buttons: [
+                        {
+                            variant: 'primary',
+                            label: '<i class="fas fa-cloud-upload-alt me-1"></i> 繼續寫回雲端',
+                            sublabel: '重新上載至雲端共用帳本',
+                            onClick: () => {
+                                closedByButton = true;
+                                finish('push');
+                            }
+                        },
+                        {
+                            variant: 'secondary',
+                            label: '<i class="fas fa-laptop me-1"></i> 改存為「僅本機」',
+                            sublabel: '保留於本機，停止自動上載此筆',
+                            onClick: () => {
+                                closedByButton = true;
+                                finish('local');
+                            }
+                        }
+                    ]
+                });
+
+                document.getElementById('actionConfirmModal')?.addEventListener('hidden.bs.modal', () => {
+                    finish('cancel');
+                }, { once: true });
             });
         }
 
@@ -2841,6 +2846,7 @@
                                             && !x.detachedFromCloud
                                             && !isLocalOnlyPrivateExpense(x)
                                             && x.cloudSynced === true
+                                            && Boolean(x.cloudId)
                                             && !cloudIdSet.has(id)
                                             && !pendingDelPre.has(id)
                                             && !pendingBufferPre.has(id);
@@ -2848,6 +2854,10 @@
 
                                     for (const missingItem of missingEditedItems) {
                                         const choice = await promptMissingCloudRecordDecision(missingItem);
+                                        if (choice === 'cancel') {
+                                            updateCloudSyncBadge('已取消同步', 'secondary');
+                                            return;
+                                        }
                                         if (choice === 'local') {
                                             const detached = detachItemToLocalOnly(missingItem);
                                             const allLocalNow = getExpenses().map(x => String(x.id) === String(missingItem.id) ? detached : x);
@@ -3020,9 +3030,10 @@
                                 const latestAfterPush = getExpenses();
                                 let anyFlagUpdated = false;
                                 const markedList = latestAfterPush.map(x => {
-                                    if (pushedIdSet.has(String(x.id)) && !x.cloudSynced) {
+                                    const sid = String(x.id);
+                                    if (pushedIdSet.has(sid) && (!x.cloudSynced || !x.cloudId)) {
                                         anyFlagUpdated = true;
-                                        return { ...x, cloudSynced: true };
+                                        return { ...x, cloudSynced: true, cloudId: x.cloudId || sid };
                                     }
                                     return x;
                                 });
@@ -3336,7 +3347,7 @@
             });
         }
 
-        function clearAllLocalVaultItems() {
+   function clearAllLocalVaultItems() {
             showActionConfirmModal({
                 titleHtml: `<i class="fas fa-trash-alt text-danger me-2"></i>確認清空本機保險箱`,
                 descHtml: `確定要<b>永久清空</b>所有本機保險箱留底項目與操作日誌嗎？<br><span class="text-muted">（此操作不會刪除目前的主帳本開支紀錄，但清空後將無法透過保險箱單筆還原。）</span>`,
@@ -3474,6 +3485,13 @@
         }
 
         function toggleFormSplitMember(m) {
+            const domSelected = Array.from(document.querySelectorAll('#expSplitToggle .split-member-btn.active'))
+                .map(b => String(b.dataset.member || '').trim())
+                .filter(Boolean);
+            if (domSelected.length > 0 && Array.isArray(ALL_MEMBERS)) {
+                formSplitMembers = ALL_MEMBERS.filter(x => domSelected.includes(x));
+            }
+
             if (formSplitMembers.includes(m)) {
                 if (formSplitMembers.length <= 1) return showCopyToast(`<i class="fas fa-info-circle text-warning me-1"></i> 至少需保留 1 位分攤成員`, 1500);
                 formSplitMembers = formSplitMembers.filter(x => x !== m);
@@ -3515,6 +3533,7 @@
                 currency: chosenCurr,
                 amount,
                 ...(chosenCurr !== BASE_CURR && currentRate100 > 0 ? { rate100ToBase: Number(currentRate100.toFixed(4)) } : {}),
+                cloudSynced: false,
                 createdBy: operator,
                 createdAt: nowIso,
                 updatedBy: operator,
@@ -3611,22 +3630,22 @@
             }
             const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(prevItem);
             const isNowPrivate = isPurePrivateExpense(updatedItem);
+            const alreadySyncedToCloud = Boolean(prevItem?.cloudSynced && prevItem?.cloudId);
 
-            // 情況 1：原本已是雲端／公帳記錄 -> 永遠維持可同步身分，不降級為僅本機私帳
-            if (!wasLocalOnlyPrivate) {
+            // 情況 1：原本已經真正上過雲端的紀錄 -> 維持已上雲身分，走正常增量同步
+            if (!wasLocalOnlyPrivate && alreadySyncedToCloud) {
                 updatedItem.cloudSynced = true;
-                if (!updatedItem.cloudId) updatedItem.cloudId = itemId;
+                updatedItem.cloudId = String(prevItem.cloudId);
                 unmarkExpensesDeleted([itemId]);
                 clearPendingCloudDeleteIds([itemId]);
                 saveExpenses(records, { touchedIds: new Set([itemId]) });
                 return;
             }
 
-            // 情況 2：原本是本機私帳，且修改後不再符合「付款人 === 唯一分擔人」 -> 按儲存時轉為公帳並排入同步
+            // 情況 2：原本是僅本機私帳，且修改後不再符合「付款人 === 唯一分擔人」 -> 排入上傳，但先不假裝已上雲（等真正寫入成功再標記）
             if (wasLocalOnlyPrivate && !isNowPrivate) {
                 const nowIso = updatedItem.updatedAt || new Date().toISOString();
-                updatedItem.cloudSynced = true;
-                if (!updatedItem.cloudId) updatedItem.cloudId = itemId;
+                updatedItem.cloudSynced = Boolean(prevItem?.cloudSynced && prevItem?.cloudId);
                 updatedItem.updatedAt = nowIso;
                 records[idx] = updatedItem;
                 unmarkExpensesDeleted([itemId]);
@@ -3636,15 +3655,23 @@
                 return;
             }
 
-            // 情況 3：原本是本機私帳，修改後仍符合「付款人 === 唯一分擔人」 -> 留在原本機私帳（除非已開啟私帳同步）
+            // 情況 3：尚未上過雲端的公帳（例如離線建檔再離線修改） -> 排入上傳，維持 cloudSynced: false 等真正上雲成功
+            if (!isNowPrivate) {
+                updatedItem.cloudSynced = false;
+                records[idx] = updatedItem;
+                unmarkExpensesDeleted([itemId]);
+                clearPendingCloudDeleteIds([itemId]);
+                saveExpenses(records, { touchedIds: new Set([itemId]) });
+                return;
+            }
+
+            // 情況 4：單人分攤情況：若已開啟私帳同步則排入上傳；否則留在本機
             if (shouldUploadPrivateExpenses()) {
-                updatedItem.cloudSynced = true;
-                if (!updatedItem.cloudId) updatedItem.cloudId = itemId;
                 unmarkExpensesDeleted([itemId]);
                 clearPendingCloudDeleteIds([itemId]);
                 saveExpenses(records, { touchedIds: new Set([itemId]) });
             } else {
-                updatedItem.cloudSynced = false;
+                updatedItem.cloudSynced = Boolean(prevItem?.cloudSynced && prevItem?.cloudId);
                 records[idx] = updatedItem;
                 localStorage.setItem(SK.expenses, JSON.stringify(records));
             }
@@ -3970,7 +3997,21 @@
                     </div>`
                     : '';
                 const hasCloudIdentity = Boolean(item && (item.cloudSynced === true || item.cloudId));
-                const cloudSoloNoticeHtml = (hasCloudIdentity && isPurePrivateExpense(item))
+                const isDetachedLocal = Boolean(rawItem?.detachedFromCloud === true || item?.detachedFromCloud === true);
+                const hasCloudId = Boolean(rawItem?.cloudId || item?.cloudId);
+                const detachedNoticeHtml = isDetachedLocal
+                    ? `<div class="app-callout is-warning is-compact mb-2">
+                        <span class="app-callout-icon"><i class="fas fa-lock"></i></span>
+                        <div class="app-callout-body">此帳目已被鎖定為「僅本機」紀錄。如要同步至雲端請重新記帳。</div>
+                       </div>`
+                    : '';
+                const noCloudIdNoticeHtml = (!isDetachedLocal && !hasCloudId && isPurePrivateExpense(item))
+                ? `<div class="app-callout is-compact mb-2">
+                <span class="app-callout-icon"><i class="fas fa-laptop"></i></span>
+                <div class="app-callout-body">此帳目現時僅儲存於本機。如需上載至雲端，請開啟「私帳同步」。</div>
+                </div>`
+                : '';
+                const cloudSoloNoticeHtml = (!isDetachedLocal && hasCloudIdentity && isPurePrivateExpense(item))
                     ? `<div class="app-callout is-compact mb-2">
                         <span class="app-callout-icon"><i class="fas fa-cloud"></i></span>
                         <div class="app-callout-body">此帳目已標記為雲端／同步紀錄，更改為單人分攤也不會變成「僅本機」紀錄。</div>
@@ -3979,12 +4020,14 @@
                 const privateToPublicNoticeHtml = (isLocalOnlyPrivateExpense(rawItem) && rawItem.detachedFromCloud !== true && !isPurePrivateExpense(item))
                     ? `<div class="app-callout is-warning is-compact mb-2">
                         <span class="app-callout-icon"><i class="fas fa-exclamation-triangle"></i></span>
-                        <div class="app-callout-body">儲存後將從「僅本機私帳」轉為公帳／代墊並上載至雲端；之後就算改回單人分攤，也不會變回「僅本機」。</div>
+                        <div class="app-callout-body">變更為公帳／代墊後，將上載至雲端；之後就算改回私人帳目，也<span style="color: #dc2626; text-decoration: underline double; font-weight: 600;">不會</span>變回「僅本機」。</div>
                        </div>`
                     : '';
 
                 editPanelHtml = `
                     <div class="expense-edit-panel">
+                        ${detachedNoticeHtml}
+                        ${noCloudIdNoticeHtml}
                         ${cloudSoloNoticeHtml}
                         ${privateToPublicNoticeHtml}
                         <div class="row g-2 mb-2">
@@ -4003,7 +4046,7 @@
                         ${frozenRateRowHtml}
                         <div class="mt-2">
                             <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
-                                <label class="form-label small text-muted mb-0">分攤成員（${escapeHtmlAttr(splitText)}）</label>
+                              <label class="form-label small text-muted mb-0">分攤成員</label>
                                 <button type="button" class="weight-toggle-link" data-exp-action="toggle-share"><i class="fas fa-sliders-h"></i><span>${isShareOpen ? '收合權重' : '自訂權重'}</span></button>
                             </div>
                             <div class="split-members-group">${splitBtns}</div>
@@ -4039,7 +4082,7 @@
                         </div>
                         <div class="edit-footer-actions">
                             <button type="button" class="btn-save-wide" data-exp-action="finish-edit"><i class="fas fa-check"></i>儲存修改</button>
-                            <button type="button" class="btn-del-compact" data-exp-action="remove" title="4 秒後正式刪除（含雲端）"><i class="fas fa-trash-alt"></i>刪除</button>
+                            <button type="button" class="btn-del-compact" data-exp-action="remove" title="2 秒後正式刪除（含雲端）"><i class="fas fa-trash-alt"></i>刪除</button>
                         </div>
                     </div>`;
             }
@@ -4965,7 +5008,7 @@
             switchMainTab('accounting');
         }
 
-        function initDynamicConfigUI(options = {}) {
+       function initDynamicConfigUI(options = {}) {
             const deferHeavyWork = Boolean(options.deferHeavyWork);
 
             document.title = TRIP_CONFIG.tripTitle;
