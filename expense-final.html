@@ -168,6 +168,7 @@
         .soft-meta-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--bg-tint); color: var(--accent-deep); line-height: 1.3; }
         .soft-meta-tag.is-private { background: rgba(100, 116, 139, 0.14); color: var(--ink-secondary); }
         .soft-meta-tag.is-edited { background: rgba(217, 119, 6, 0.12); color: var(--amber); }
+        .soft-meta-tag.is-advance { background: rgba(13, 148, 136, 0.14); color: var(--teal); }
         .expense-card-edit-btn { flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: var(--ink-muted); border-radius: 8px; padding: 3px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s ease, color 0.15s ease; }
         .expense-card-edit-btn:hover, .expense-card-edit-btn.is-active { background: var(--bg-tint); color: var(--accent-deep); border-color: rgba(37, 99, 235, 0.22); }
         .expense-edit-panel { margin-top: 10px; border-top: 1px solid var(--border-input); background: var(--bg-elevated); border-radius: var(--r-md); padding: 12px; }
@@ -325,6 +326,109 @@
 
         @media (max-width: 480px) { .expense-action-grid { grid-template-columns: 1fr; } .expense-grid-btn { font-size: 0.8rem; padding: 8px 10px; } }
         @media (max-width: 430px) { .settings-split-mode-grid { grid-template-columns: 1fr; } .settings-day-row { grid-template-columns: 62px 56px minmax(0, 1fr) 32px; gap: 4px; } }
+    
+        /* ===== 單筆編輯面板優化（精簡格局 + 低調方框版更多欄位） ===== */
+        .expense-edit-panel .weight-toggle-link {
+            border: none;
+            background: transparent;
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .expense-edit-panel .weight-toggle-link:hover { opacity: 0.85; }
+        .expense-edit-panel .share-adjust-panel {
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+        }
+        .expense-edit-panel .more-fields-btn {
+            width: 100%;
+            min-height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--line-soft);
+            background: transparent;
+            color: var(--ink-muted);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+            touch-action: manipulation;
+        }
+        .expense-edit-panel .more-fields-btn:hover,
+        .expense-edit-panel .more-fields-btn:active {
+            background: rgba(148, 163, 184, 0.08);
+            border-color: var(--border-input);
+            color: var(--ink-secondary);
+        }
+        .expense-edit-panel .more-fields-body {
+            margin-top: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+        }
+        .expense-edit-panel .edit-footer-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--line-soft);
+        }
+        .expense-edit-panel .btn-save-wide {
+            flex: 1 1 auto;
+            min-height: 30px;
+            padding: 4px 12px;
+            line-height: 1.1;
+            border-radius: 9px;
+            border: none;
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: #FFF;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 5px 14px -4px rgba(37, 99, 235, 0.45);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .expense-edit-panel .btn-save-wide:active { transform: scale(0.98); }
+        .expense-edit-panel .btn-del-compact {
+            flex: 0 0 auto;
+            min-height: 30px;
+            padding: 4px 12px;
+            line-height: 1.1;
+            border-radius: 9px;
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            background: transparent;
+            color: var(--rose);
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .expense-edit-panel .btn-del-compact:active { transform: scale(0.96); }
+
     </style>
 </head>
 <body>
@@ -515,7 +619,7 @@
                             <span><i class="fas fa-user text-primary me-1"></i>私人消費: <b class="text-primary" id="ovPersonalOnlyAmt">$0.00</b> <span class="text-muted" id="ovPersonalOnlyPct">(0%)</span></span>
                             <span><i class="fas fa-users text-teal me-1" style="color:var(--teal);"></i>團體分攤: <b class="text-dark" id="ovPersonalGroupAmt">$0.00</b> <span class="text-muted" id="ovPersonalGroupPct">(0%)</span></span>
                         </div>
-                        <div id="ovPersonalNote" class="text-muted mt-1" style="font-size:0.72rem;">※ 依分攤份數計算（含自付與團體分攤，不含幫他人代墊）</div>
+                        <div id="ovPersonalNote" class="text-muted mt-1" style="font-size:0.72rem;">※ 依分攤份數計算（含自付與他人代墊給您的項目，不含您幫他人代墊的項目）</div>
                     </div>
                     <div id="groupAvgSplitBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
                         <div class="d-flex justify-content-center text-secondary">
@@ -1267,6 +1371,11 @@
         const getMemberAvatarClass = name => `avatar-palette-${Math.max(0, ALL_MEMBERS.indexOf(name)) % 8}`;
         const formatBaseAmount = (val, dec = 2) => `${BASE_CURR} ${BASE_SYM}${Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
         const formatBaseShort = val => `${BASE_SYM}${Math.round(Number(val || 0)).toLocaleString('en-US')}`;
+        const formatBaseDayTotal = val => {
+            const num = Math.round(Number(val || 0)).toLocaleString('en-US');
+            const prefix = BASE_CURR === 'HKD' ? 'HK$' : (BASE_CURR === 'USD' ? 'US$' : (BASE_CURR === 'TWD' ? 'NT$' : `${BASE_CURR}${BASE_SYM}`));
+            return `${prefix}${num}`;
+        };
         const formatForeignAmount = val => {
             const num = Number(val || 0), dec = Math.abs(num % 1) > 0.001 ? 2 : 0;
             return `${FOREIGN_SYM || FOREIGN_CURR + ' '}${num.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
@@ -1413,6 +1522,15 @@
             const splitList = normalizeSplitWith(item);
             const payer = String(item.payer || '').trim();
             return splitList.length === 1 && payer !== '' && String(splitList[0] || '').trim() === payer;
+        }
+
+        function isSoloPersonalExpense(item) {
+            if (!item || typeof item !== 'object') return false;
+            return normalizeSplitWith(item).length === 1;
+        }
+
+        function resolveExpenseType(item) {
+            return isSoloPersonalExpense(item) ? 'personal' : 'group';
         }
 
         /* =====================================================================
@@ -2186,13 +2304,14 @@
                     date: String(row.date || meta.date).trim(),
                     dayLabel, payer,
                     category: String(row.category || DEFAULT_CATEGORIES[0]).trim(),
-                    expType: splitWith.length === 1 ? 'personal' : 'group',
+                    expType: resolveExpenseType({ payer, splitWith }),
                     splitWith, splitShares: parsedSplitShares,
                     name: String(row.name || row.category || '消費').trim(),
                     currency, amount: amt,
                     ...(Number.isFinite(parsedItemRate) && parsedItemRate > 0 ? { rate100ToBase: Number(parsedItemRate.toFixed(4)) } : {}),
-                    ...(row.cloudId ? { cloudId: String(row.cloudId).trim() } : {}),
-                    ...(fromCloud || row.cloudSynced === true || Boolean(row.cloudId) ? { cloudSynced: true } : {}),
+                    ...(!(!fromCloud && row.detachedFromCloud === true) && row.cloudId ? { cloudId: String(row.cloudId).trim() } : {}),
+                    ...(fromCloud || (row.detachedFromCloud !== true && (row.cloudSynced === true || Boolean(row.cloudId))) ? { cloudSynced: true } : {}),
+                    ...(!fromCloud && row.detachedFromCloud === true ? { detachedFromCloud: true } : {}),
                     ...(row.createdBy ? { createdBy: String(row.createdBy).trim() } : {}),
                     ...(row.createdAt ? { createdAt: String(row.createdAt).trim() } : {}),
                     ...(row.updatedBy ? { updatedBy: String(row.updatedBy).trim() } : {}),
@@ -2316,22 +2435,47 @@
                 if (privIds.length > 0) {
                     const nowIso = new Date().toISOString();
                     const privSet = new Set(privIds);
-                    const unlockedRecords = records.map(x => privSet.has(String(x.id)) ? { ...x, cloudSynced: true, updatedAt: x.updatedAt || nowIso } : x);
+                    const unlockedRecords = records.map(x =>
+                        privSet.has(String(x.id)) ? { ...x, updatedAt: nowIso } : x
+                    );
                     localStorage.setItem(SK.expenses, JSON.stringify(unlockedRecords));
                     unmarkExpensesDeleted(privIds);
                     clearPendingCloudDeleteIds(privIds);
                     markExpensesEdited(privIds);
                 }
-                if (isCloudAutoSyncEnabled() && getGasSyncUrl() && !isBrowserOffline() && !isLocalClearedState()) {
+                const canSyncNow = isCloudAutoSyncEnabled()
+                    && Boolean(getGasSyncUrl())
+                    && !isBrowserOffline()
+                    && !isLocalClearedState()
+                    && !isSyncHeldUntilAction()
+                    && !isProtectedHoldRequired();
+
+                if (canSyncNow) {
                     enqueueCloudSync({ silent: false, mergeBeforePush: true, forceOverwrite: false, touchedIds: new Set(privIds) });
-                } else if (privIds.length > 0) {
-                    markOfflinePendingMutation({ touchedIds: privIds });
+                    showCopyToast(`<i class="fas fa-user-check text-primary me-1"></i> 已開啟私帳同步（已排入上傳佇列）`, 2600);
+                } else {
+                    if (privIds.length > 0) markOfflinePendingMutation({ touchedIds: privIds });
+                    showCopyToast(`<i class="fas fa-user-check text-warning me-1"></i> 已開啟私帳同步（待連線或恢復自動同步後上傳）`, 3000);
                 }
                 updateCalculations(false);
-                showCopyToast(`<i class="fas fa-user-check text-primary me-1"></i> 已開啟私帳同步（現有私帳已上傳至雲端）`, 2600);
             } else {
                 if (privIds.length > 0) {
                     clearPendingEditedIds(privIds);
+                    const privSet = new Set(privIds);
+                    privSet.forEach(id => pendingSyncBatch.touchedIds.delete(id));
+                    const st = getOfflinePendingState();
+                    if (st && Array.isArray(st.touchedIds)) {
+                        const nextTouched = st.touchedIds.filter(id => !privSet.has(String(id)));
+                        if (nextTouched.length === 0 && !st.hasDelete) {
+                            clearOfflinePendingState();
+                        } else {
+                            localStorage.setItem(SK.offlinePending, JSON.stringify({
+                                ...st,
+                                hasChanges: nextTouched.length > 0 || Boolean(st.hasDelete),
+                                touchedIds: nextTouched
+                            }));
+                        }
+                    }
                 }
                 updateCalculations(false);
                 showCopyToast(`<i class="fas fa-user-lock text-secondary me-1"></i> 已關閉私帳同步（新私帳僅留本機）`, 2600);
@@ -2340,7 +2484,7 @@
 
         function onToggleUploadPrivatePref() {
             const next = !shouldUploadPrivateExpenses();
-            const privateCount = getExpenses().filter(x => isLocalOnlyPrivateExpense(x)).length;
+            const privateCount = getExpenses().filter(x => isLocalOnlyPrivateExpense(x) && x.detachedFromCloud !== true).length;
             showActionConfirmModal({
                 titleHtml: next
                     ? `<i class="fas fa-user-check text-primary me-2"></i>確認開啟私帳同步`
@@ -2989,18 +3133,26 @@
                         label: '<i class="fas fa-check me-1"></i> 確定還原此筆紀錄',
                         onClick: () => {
                             const op = getCurrentOperatorName(entry.item?.payer);
+                            const records = getExpenses();
+                            const idx = records.findIndex(x => String(x.id) === sid);
+                            const curItem = idx >= 0 ? records[idx] : null;
                             const restored = { ...entry.item, id: sid, createdBy: entry.item?.createdBy || entry.item?.payer || op, updatedBy: op, updatedAt: new Date().toISOString() };
-                            if (restored.detachedFromCloud === true) {
+                            if (restored.detachedFromCloud === true || curItem?.detachedFromCloud === true) {
+                                restored.detachedFromCloud = true;
                                 restored.cloudSynced = false;
                                 delete restored.cloudId;
                             }
-                            const records = getExpenses();
-                            const idx = records.findIndex(x => String(x.id) === sid);
                             idx >= 0 ? (records[idx] = restored) : records.unshift(restored);
                             entry.deletedInLocal = false; map.set(sid, entry);
                             localStorage.setItem(SK.vaultItems, JSON.stringify(Array.from(map.values())));
-                            unmarkExpensesDeleted([sid]); markExpensesEdited([sid]); setLocalClearedState(false); setRestoredGuardState(true);
-                            saveExpenses(records, { touchedIds: new Set([sid]) });
+                            unmarkExpensesDeleted([sid]); setLocalClearedState(false); setRestoredGuardState(true);
+                            if (restored.detachedFromCloud === true) {
+                                clearPendingEditedIds([sid]);
+                                localStorage.setItem(SK.expenses, JSON.stringify(records));
+                            } else {
+                                markExpensesEdited([sid]);
+                                saveExpenses(records, { touchedIds: new Set([sid]) });
+                            }
                             updateCalculations(false); renderLocalVaultUI();
                             showCopyToast(`<i class="fas fa-undo text-success me-1"></i> 已還原「${restored.name}」`);
                         }
@@ -3033,6 +3185,7 @@
 
             const executeVaultRestore = (mode) => {
                 const nowIso = new Date().toISOString();
+                const curById = new Map(curRecords.map(i => [String(i.id), i]));
                 let next = [];
                 if (mode === 'overwrite') {
                     if (curRecords.length > 0) {
@@ -3043,15 +3196,27 @@
                     const removedIds = oldIds.filter(id => !vaultIds.has(id));
                     if (removedIds.length) markExpensesDeleted(removedIds, nowIso);
                     next = entries.map(e => {
-                        const it = { ...e.item, id: String(e.item.id), updatedAt: nowIso };
-                        if (it.detachedFromCloud === true) { it.cloudSynced = false; delete it.cloudId; }
+                        const eid = String(e.item.id);
+                        const prevCur = curById.get(eid) || curById.get(String(e.id));
+                        const it = { ...e.item, id: eid, updatedAt: nowIso };
+                        if (it.detachedFromCloud === true || prevCur?.detachedFromCloud === true) {
+                            it.detachedFromCloud = true;
+                            it.cloudSynced = false;
+                            delete it.cloudId;
+                        }
                         return it;
                     });
                 } else {
                     const byId = new Map(curRecords.map(i => [String(i.id), i]));
                     entries.forEach(e => {
-                        const it = { ...e.item, id: String(e.item.id), updatedAt: nowIso };
-                        if (it.detachedFromCloud === true) { it.cloudSynced = false; delete it.cloudId; }
+                        const eid = String(e.item.id);
+                        const prevCur = curById.get(eid) || curById.get(String(e.id));
+                        const it = { ...e.item, id: eid, updatedAt: nowIso };
+                        if (it.detachedFromCloud === true || prevCur?.detachedFromCloud === true) {
+                            it.detachedFromCloud = true;
+                            it.cloudSynced = false;
+                            delete it.cloudId;
+                        }
                         byId.set(String(e.id), it);
                     });
                     next = Array.from(byId.values());
@@ -3256,7 +3421,7 @@
             const newItem = {
                 id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 date: meta.date, dayLabel, payer, category,
-                expType: (splitWith.length === 1 && String(splitWith[0]).trim() === String(payer).trim()) ? 'personal' : 'group',
+                expType: resolveExpenseType({ payer, splitWith }),
                 splitWith, splitShares,
                 name: document.getElementById('expName').value.trim() || category,
                 currency: chosenCurr,
@@ -3287,7 +3452,6 @@
         }
 
         const dirtyEditingExpenseIds = new Set();
-        const sessionLocalPrivateIds = new Set();
         const editingDraftSnapshots = new Map();
 
         function cloneExpenseSnapshot(item) {
@@ -3318,7 +3482,6 @@
             editingDraftSnapshots.delete(sid);
             editingExpenseIds.delete(sid);
             dirtyEditingExpenseIds.delete(sid);
-            sessionLocalPrivateIds.delete(sid);
             expandedEditMoreFieldsIds.delete(sid);
             expandedEditShareIds.delete(sid);
         }
@@ -3340,13 +3503,6 @@
                 const curItem = getExpenses().find(x => String(x.id) === sid);
                 if (curItem) {
                     editingDraftSnapshots.set(sid, cloneExpenseSnapshot(curItem));
-                    if (isLocalOnlyPrivateExpense(curItem)) {
-                        sessionLocalPrivateIds.add(sid);
-                    } else {
-                        sessionLocalPrivateIds.delete(sid);
-                    }
-                } else {
-                    sessionLocalPrivateIds.delete(sid);
                 }
                 editingExpenseIds.add(sid);
                 updateCalculations(false);
@@ -3365,7 +3521,7 @@
                 localStorage.setItem(SK.expenses, JSON.stringify(records));
                 return;
             }
-            const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(prevItem) || sessionLocalPrivateIds.has(itemId);
+            const wasLocalOnlyPrivate = isLocalOnlyPrivateExpense(prevItem);
             const isNowPrivate = isPurePrivateExpense(updatedItem);
 
             // 情況 1：原本已是雲端／公帳記錄 -> 永遠維持可同步身分，不降級為僅本機私帳
@@ -3418,8 +3574,8 @@
             item.updatedAt = new Date().toISOString();
             item.lastDiffSummary = diff;
             records[idx] = item;
-            recordLocalVaultMutation('update', item, logDetail, prev, operator);
             handleItemMutationSync(records, idx, prev, item);
+            recordLocalVaultMutation('update', item, logDetail, prev, operator);
             updateCalculations(skipListRerender);
             return true;
         }
@@ -3473,7 +3629,7 @@
                 shares[member] = nextVal;
                 item.splitWith = splitWith;
                 item.splitShares = shares;
-                item.expType = (splitWith.length === 1 && getTotalSharesForList(splitWith, shares) === 1) ? 'personal' : 'group';
+                item.expType = resolveExpenseType(item);
             }, (_, item) => `份數：${formatSplitSummary(item.splitWith, item.splitShares)}`);
         }
 
@@ -3483,7 +3639,7 @@
                 splitWith.forEach(m => { shares[m] = getMemberDefaultShare(m); });
                 item.splitWith = splitWith;
                 item.splitShares = shares;
-                item.expType = (splitWith.length === 1 && getTotalSharesForList(splitWith, shares) === 1) ? 'personal' : 'group';
+                item.expType = resolveExpenseType(item);
             }, (_, item) => `重設預設份數：${formatSplitSummary(item.splitWith, item.splitShares)}`);
             if (changed) showCopyToast(`<i class="fas fa-undo text-primary me-1"></i> 已重設為預設份數`, 1600);
         }
@@ -3504,7 +3660,7 @@
                 cur.forEach(x => { shares[x] = getMemberDefaultShare(x); });
                 item.splitWith = cur;
                 item.splitShares = shares;
-                item.expType = (cur.length === 1 && getTotalSharesForList(cur, shares) === 1) ? 'personal' : 'group';
+                item.expType = resolveExpenseType(item);
             }, (_, item) => `分攤：${formatSplitSummary(item.splitWith, item.splitShares)}`);
         }
 
@@ -3549,6 +3705,9 @@
                 } else {
                     if (String(item[field] || '') === String(val || '')) return false;
                     item[field] = val;
+                    if (field === 'payer') {
+                        item.expType = resolveExpenseType(item);
+                    }
                 }
             }, `修改 ${field}`, skipRerender);
         }
@@ -3729,28 +3888,21 @@
                         <div class="app-callout-body">此帳目已標記為雲端／同步紀錄，更改為單人分攤也不會變成「僅本機」紀錄。</div>
                        </div>`
                     : '';
+                const privateToPublicNoticeHtml = (isLocalOnlyPrivateExpense(rawItem) && rawItem.detachedFromCloud !== true && !isPurePrivateExpense(item))
+                    ? `<div class="app-callout is-warning is-compact mb-2">
+                        <span class="app-callout-icon"><i class="fas fa-exclamation-triangle"></i></span>
+                        <div class="app-callout-body">儲存後將從「僅本機私帳」轉為公帳／代墊並上載至雲端；之後就算改回單人分攤，也不會變回「僅本機」。</div>
+                       </div>`
+                    : '';
 
                 editPanelHtml = `
                     <div class="expense-edit-panel">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-primary"><i class="fas fa-pen me-1"></i>編輯中（按「儲存」才寫入本機與雲端）</span>
-                            <button type="button" class="btn btn-primary btn-sm py-0.5 px-2.5 fw-bold" style="font-size:0.76rem;border-radius:999px;" data-exp-action="finish-edit"><i class="fas fa-save me-1"></i>儲存</button>
-                        </div>
                         ${cloudSoloNoticeHtml}
+                        ${privateToPublicNoticeHtml}
                         <div class="row g-2 mb-2">
                             <div class="col-5" style="min-width:0;">
-                                <label class="form-label small text-muted mb-1">日期天數</label>
-                                <select class="inline-select w-100" data-exp-change="field" data-field="dayLabel">${dayOpts}</select>
-                            </div>
-                            <div class="col-7" style="min-width:0;">
-                                <label class="form-label small text-muted mb-1">項目名稱</label>
+                                <label class="form-label small text-muted mb-1">消費項目</label>
                                 <input type="text" class="inline-input fw-bold" value="${escapeHtmlAttr(item.name)}" data-exp-change="field" data-field="name">
-                            </div>
-                        </div>
-                                               <div class="row g-2 mb-2">
-                            <div class="col-5" style="min-width:0;">
-                                <label class="form-label small text-muted mb-1">付款人</label>
-                                <select class="inline-select w-100 fw-bold text-primary" data-exp-change="field" data-field="payer">${payerOpts}</select>
                             </div>
                             <div class="col-7" style="min-width:0;">
                                 <label class="form-label small text-muted mb-1">幣別與金額</label>
@@ -3761,27 +3913,45 @@
                             </div>
                         </div>
                         ${frozenRateRowHtml}
-                        <div class="mb-2">
+                        <div class="mt-2">
                             <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
                                 <label class="form-label small text-muted mb-0">分攤成員（${escapeHtmlAttr(splitText)}）</label>
-                                <div class="d-flex align-items-center gap-1">
-                                    <button type="button" class="split-quick-pill" data-exp-action="toggle-share"><i class="fas fa-sliders-h me-1"></i>${isShareOpen ? '收合份數' : '調份數'}</button>
-                                    <button type="button" class="split-quick-pill" data-exp-action="reset-share"><i class="fas fa-undo me-1"></i>重設</button>
-                                </div>
+                                <button type="button" class="weight-toggle-link" data-exp-action="toggle-share"><i class="fas fa-sliders-h"></i><span>${isShareOpen ? '收合權重' : '自訂權重'}</span></button>
                             </div>
-                            <div class="split-members-group ${isShareOpen ? 'mb-2' : ''}">${splitBtns}</div>
-                            ${isShareOpen ? `<div class="d-grid gap-1" style="grid-template-columns: repeat(2, minmax(0, 1fr));">${shareInputs}</div>` : ''}
+                            <div class="split-members-group">${splitBtns}</div>
+                            ${isShareOpen ? `<div class="share-adjust-panel">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small text-muted fw-semibold" style="font-size:0.74rem;">調整每人分攤份數</span>
+                                    <button type="button" class="split-quick-pill" data-exp-action="reset-share"><i class="fas fa-undo me-1"></i>重設為預設</button>
+                                </div>
+                                <div class="d-grid gap-1" style="grid-template-columns: repeat(2, minmax(0, 1fr));">${shareInputs}</div>
+                            </div>` : ''}
                         </div>
-                        <div class="mb-2">
-                            <button type="button" class="btn btn-outline-secondary btn-sm w-100 d-flex justify-content-between align-items-center py-1 px-2.5" style="font-size:0.78rem;border-radius:10px;" data-exp-action="toggle-more">
-                                <span><i class="fas fa-tags me-1"></i>更多欄位（消費類別）</span>
+                        <div>
+                            <button type="button" class="more-fields-btn" data-exp-action="toggle-more">
                                 <i class="fas ${isMoreOpen ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                                <span>更多欄位（日期／付款人／類別）</span>
                             </button>
-                            ${isMoreOpen ? `<div class="mt-2"><div class="category-toggle-group">${catBtns}</div></div>` : ''}
+                            ${isMoreOpen ? `<div class="more-fields-body">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6" style="min-width:0;">
+                                        <label class="form-label small text-muted mb-1">日期天數</label>
+                                        <select class="inline-select w-100" data-exp-change="field" data-field="dayLabel">${dayOpts}</select>
+                                    </div>
+                                    <div class="col-6" style="min-width:0;">
+                                        <label class="form-label small text-muted mb-1">付款人</label>
+                                        <select class="inline-select w-100 fw-bold text-primary" data-exp-change="field" data-field="payer">${payerOpts}</select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label small text-muted mb-1">消費類別</label>
+                                    <div class="category-toggle-group">${catBtns}</div>
+                                </div>
+                            </div>` : ''}
                         </div>
-                        <div class="pt-2 border-top d-flex justify-content-between align-items-center">
-                            <span class="text-muted" style="font-size:0.74rem;">4 秒後正式刪除（含雲端）</span>
-                            <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2.5" style="font-size:0.78rem;" data-exp-action="remove"><i class="fas fa-trash-alt me-1"></i>刪除此筆開支</button>
+                        <div class="edit-footer-actions">
+                            <button type="button" class="btn-save-wide" data-exp-action="finish-edit"><i class="fas fa-check"></i>儲存修改</button>
+                            <button type="button" class="btn-del-compact" data-exp-action="remove" title="4 秒後正式刪除（含雲端）"><i class="fas fa-trash-alt"></i>刪除</button>
                         </div>
                     </div>`;
             }
@@ -3792,6 +3962,12 @@
             const wasEdited = Boolean(diffText);
             const privateTagHtml = isLocalOnlyPrivateExpense(item)
                 ? `<span class="soft-meta-tag is-private" title="私帳僅留在本機，不上傳雲端"><i class="fas fa-lock"></i>僅本機</span>`
+                : '';
+            const payerName = String(item.payer || '').trim();
+            const isAdvancePayment = splitWith.length > 0 && !splitWith.includes(payerName);
+            const advanceTargetsText = splitWith.join('、');
+            const advanceBadgeHtml = isAdvancePayment
+                ? `<span class="soft-meta-tag is-advance" title="${escapeHtmlAttr(payerName)} 代 ${escapeHtmlAttr(advanceTargetsText)} 付款，並計入最終分帳"><i class="fas fa-hand-holding-dollar"></i>代墊</span>`
                 : '';
             const createdBadgeHtml = creatorName
                 ? `<span class="soft-meta-tag" title="由 ${escapeHtmlAttr(creatorName)} 成立">${escapeHtmlAttr(creatorName)} 成立</span>`
@@ -3822,7 +3998,7 @@
                         </div>
                     </div>
                     <div class="expense-card-footer">
-                        <div class="expense-footer-tags">${frozenCurrBadgeHtml}${privateTagHtml}${createdBadgeHtml}${updatedBadgeHtml}</div>
+                        <div class="expense-footer-tags">${frozenCurrBadgeHtml}${advanceBadgeHtml}${privateTagHtml}${createdBadgeHtml}${updatedBadgeHtml}</div>
                         <button type="button" class="expense-card-edit-btn ${isEditing ? 'is-active' : ''}" data-exp-action="toggle-edit" title="${isEditing ? '收合編輯' : '編輯開支'}"><i class="fas ${isEditing ? 'fa-chevron-up' : 'fa-pen-to-square'}"></i>${isEditing ? '收合' : '編輯'}</button>
                     </div>
                     ${editPanelHtml}
@@ -3889,7 +4065,7 @@
                 const itemCurr = String(item.currency || BASE_CURR).trim().toUpperCase();
                 const baseAmt = convertItemToBase(item, rate100);
                 const splitWith = normalizeSplitWith(item), shareMap = getItemMemberShares(item), totalShares = getTotalSharesForList(splitWith, shareMap);
-                const isPers = splitWith.length === 1 && totalShares === 1;
+                const isPers = resolveExpenseType(item) === 'personal';
                 if (paidMap[item.payer] !== undefined) paidMap[item.payer] += baseAmt;
 
                 if (overviewMode === 'all') {
@@ -4004,7 +4180,7 @@
                         return `<div class="day-group-wrapper">
                             <button type="button" id="dayGroupHeader-${safe}" class="day-group-header ${open ? 'is-expanded' : ''}" onclick="toggleDayGroup('${escapeHtmlAttr(meta.dayLabel)}')">
                                 <span>${escapeHtmlAttr(meta.dayLabel)} (${escapeHtmlAttr(meta.date)})</span>
-                                <span class="day-group-meta"><span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">${grp.length}筆</span><span class="text-primary fw-bold">${formatBaseShort(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
+                                <span class="day-group-meta"><span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">${grp.length}筆</span><span class="text-primary fw-bold">${formatBaseDayTotal(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
                             </button>
                             <div id="dayGroupBody-${safe}" class="day-group-body ${open ? 'open' : ''}">${grp.map(i => renderExpenseCardHtml(i, rate100, false)).join('')}</div>
                         </div>`;
@@ -4017,7 +4193,7 @@
                         html += `<div class="day-group-wrapper">
                             <button type="button" id="dayGroupHeader-__OTHER_DAYS__" class="day-group-header ${open ? 'is-expanded' : ''}" onclick="toggleDayGroup('__OTHER_DAYS__')">
                                 <span>其他日期</span>
-                                <span class="day-group-meta"><span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">${orphans.length}筆</span><span class="text-primary fw-bold">${formatBaseShort(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
+                                <span class="day-group-meta"><span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">${orphans.length}筆</span><span class="text-primary fw-bold">${formatBaseDayTotal(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
                             </button>
                             <div id="dayGroupBody-__OTHER_DAYS__" class="day-group-body ${open ? 'open' : ''}">${orphans.map(i => renderExpenseCardHtml(i, rate100, true)).join('')}</div>
                         </div>`;
@@ -4691,6 +4867,9 @@
             });
 
             refreshDerivedConfigGlobals(newCfg);
+            if (newCfg.foreignCurrency && newCfg.defaultRate100ToBase > 0) {
+                localStorage.setItem(SK.rate, Number(newCfg.defaultRate100ToBase).toFixed(2));
+            }
             TripSettingsCloudSync.markLocalSettingsSaved(newCfg);
             initDynamicConfigUI();
             if (isCloudAutoSyncEnabled() && getGasSyncUrl()) TripSettingsCloudSync.pushSettingsToCloud().catch(() => {});
