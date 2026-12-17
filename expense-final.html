@@ -169,8 +169,8 @@
         .soft-meta-tag.is-private { background: rgba(100, 116, 139, 0.14); color: var(--ink-secondary); }
         .soft-meta-tag.is-edited { background: rgba(217, 119, 6, 0.12); color: var(--amber); }
         .soft-meta-tag.is-advance { background: rgba(13, 148, 136, 0.14); color: var(--teal); }
-        .expense-card-edit-btn { flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: var(--ink-muted); border-radius: 8px; padding: 3px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s ease, color 0.15s ease; }
-        .expense-card-edit-btn:hover, .expense-card-edit-btn.is-active { background: var(--bg-tint); color: var(--accent-deep); border-color: rgba(37, 99, 235, 0.22); }
+        .expense-card-edit-btn { flex: 0 0 auto; border: 1px solid rgba(37, 99, 235, 0.28); background: var(--bg-tint); color: var(--accent-deep); border-radius: 8px; padding: 3px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+        .expense-card-edit-btn:hover, .expense-card-edit-btn.is-active { background: rgba(37, 99, 235, 0.18); color: var(--accent-deep); border-color: rgba(37, 99, 235, 0.55); }
         .expense-edit-panel { margin-top: 10px; border-top: 1px solid var(--border-input); background: var(--bg-elevated); border-radius: var(--r-md); padding: 12px; }
         .expense-edit-panel .form-label { white-space: nowrap; }
         .expense-edit-panel .inline-input, .expense-edit-panel .inline-select { height: 34px; padding: 4px 9px; font-size: 0.86rem; }
@@ -782,8 +782,8 @@
                         </div>
                         <div class="small text-secondary mb-2" id="localVaultLastUpdatedText">尚無本機操作留底</div>
                         <div class="expense-action-grid">
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="confirmManualVaultSnapshot()"><i class="fas fa-camera me-1 text-warning"></i>手動快照留底</button>
-                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="toggleLocalVaultDrawer()" id="toggleVaultDrawerBtn"><i class="fas fa-history me-1 text-primary"></i>操作日誌／單筆還原</button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="confirmManualVaultSnapshot()"><i class="fas fa-camera me-1 text-warning"></i>手動留底備份</button>
+                            <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="toggleLocalVaultDrawer()" id="toggleVaultDrawerBtn"><i class="fas fa-history me-1 text-primary"></i>還原及操作日誌</button>
                             <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="restoreFromLocalVault()"><i class="fas fa-life-ring me-1 text-success"></i>整批救回帳本</button>
                             <button type="button" class="btn-subtle-sync expense-grid-btn" onclick="exportLocalVaultJson()"><i class="fas fa-file-export me-1"></i>匯出保險箱 JSON</button>
                         </div>
@@ -3085,19 +3085,19 @@
             const records = getExpenses();
             if (!records.length) return alert('目前沒有開支紀錄可備份。');
             showActionConfirmModal({
-                titleHtml: `<i class="fas fa-camera text-warning me-2"></i>確認手動快照留底`,
-                descHtml: `確定要將目前帳本的 <b>${records.length}</b> 筆開支紀錄快照備份至本機保險箱嗎？<br><span class="text-muted small">同 ID 的既有留底項目將會更新為最新快照版本，並記錄操作日誌。</span>`,
+                titleHtml: `<i class="fas fa-camera text-warning me-2"></i>確認手動留底備份`,
+                descHtml: `確定要將目前帳本的 <b>${records.length}</b> 筆開支紀錄手動備份至本機保險箱嗎？<br><span class="text-muted small">同 ID 的既有留底項目將會更新為最新快照版本，並記錄操作日誌。</span>`,
                 buttons: [
                     {
                         variant: 'success',
-                        label: `<i class="fas fa-shield-alt me-1"></i> 確定快照備份（${records.length} 筆）`,
+                        label: `<i class="fas fa-shield-alt me-1"></i> 確定手動備份（${records.length} 筆）`,
                         sublabel: '立即將目前帳本完整留底至本機保險箱。',
                         onClick: () => captureFullLedgerToLocalVault()
                     },
                     {
                         variant: 'secondary',
                         label: '取消',
-                        sublabel: '暫不建立手動快照。'
+                        sublabel: '暫不建立手動備份。'
                     }
                 ]
             });
