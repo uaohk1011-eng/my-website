@@ -1939,9 +1939,9 @@
         const setRestoredGuardState = flag => setBoolFlag(SK.restoredGuard, flag);
         const setImportedHoldState = flag => setBoolFlag(SK.importedGuard, flag);
         function getArmedHoldBadgeText() {
-            if (isImportedHoldState()) return '待觸發（已匯入還原，有異動才同步）';
-            if (isRestoredGuardState()) return '待觸發（已回復備份，有異動才同步）';
-            if (isLocalClearedState()) return '待觸發（已清空，有異動才同步）';
+            if (isImportedHoldState()) return '待觸發（已匯入還原）';
+            if (isRestoredGuardState()) return '待觸發（已回復備份）';
+            if (isLocalClearedState()) return '待觸發（已清空）';
             return '待觸發（有異動才同步）';
         }
         const isProtectedHoldRequired = () => isLocalClearedState() || isRestoredGuardState() || isImportedHoldState();
