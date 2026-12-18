@@ -1567,7 +1567,7 @@
          * 模組 4：Toast 提示、彈窗、深色模式與摺疊控制
          * ===================================================================== */
         let copyToastTimer = null;
-        // 每筆待確認刪除項目各自持有 4 秒倒數計時器；堆疊尾端為最近被刪除的一筆
+        // 每筆待確認刪除項目各自持有 2 秒倒數計時器；堆疊尾端為最近被刪除的一筆
         const pendingDeleteBuffer = [];
         const PENDING_DELETE_DELAY_MS = 2000;
 
@@ -1772,7 +1772,7 @@
                 if (document.getElementById('tab-settings')?.classList.contains('active')) {
                     populateSettingsFormFromConfig();
                 }
-                if (isDifferentTrip && getGasSyncUrl() && isCloudAutoSyncEnabled() && !isBrowserOffline() && !isProtectedHoldRequired()) {
+                if (isDifferentTrip && getGasSyncUrl() && isCloudAutoSyncEnabled() && !isBrowserOffline() && !isProtectedHoldRequired() && !isSyncHeldUntilAction()) {
                     syncFromGoogleSheet(true);
                 }
             }
@@ -1806,17 +1806,38 @@
             }
         });
 
-        function showActionConfirmModal({ titleHtml, descHtml, buttons = [] }) {
+        let activeActionConfirmHiddenHandler = null;
+        function showActionConfirmModal({ titleHtml, descHtml, buttons = [], onCancel = null }) {
             const modalEl = document.getElementById('actionConfirmModal');
             if (!modalEl || !window.bootstrap?.Modal) {
-                if (confirm((descHtml || '').replace(/<[^>]+>/g, ' ')) && buttons[0]?.onClick) buttons[0].onClick();
+                if (confirm((descHtml || '').replace(/<[^>]+>/g, ' '))) {
+                    if (buttons[0]?.onClick) buttons[0].onClick();
+                } else if (typeof onCancel === 'function') {
+                    onCancel();
+                }
                 return;
+            }
+            if (activeActionConfirmHiddenHandler) {
+                modalEl.removeEventListener('hidden.bs.modal', activeActionConfirmHiddenHandler);
+                activeActionConfirmHiddenHandler = null;
             }
             document.getElementById('actionConfirmModalTitle').innerHTML = titleHtml || '確認操作';
             document.getElementById('actionConfirmModalDesc').innerHTML = descHtml || '';
             const btnsEl = document.getElementById('actionConfirmModalButtons');
             btnsEl.innerHTML = '';
             const instance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+
+            let decidedByButton = false;
+            const hiddenHandler = () => {
+                if (activeActionConfirmHiddenHandler === hiddenHandler) {
+                    activeActionConfirmHiddenHandler = null;
+                }
+                if (!decidedByButton && typeof onCancel === 'function') {
+                    onCancel();
+                }
+            };
+            activeActionConfirmHiddenHandler = hiddenHandler;
+            modalEl.addEventListener('hidden.bs.modal', hiddenHandler, { once: true });
 
             const styles = {
                 primary: 'btn btn-primary text-start p-2.5',
@@ -1831,7 +1852,11 @@
                 btn.className = styles[b.variant] || styles.primary;
                 btn.style.borderRadius = '12px';
                 btn.innerHTML = `<div class="fw-bold small">${b.label}</div>${b.sublabel ? `<div style="font-size:0.74rem;opacity:0.9;">${b.sublabel}</div>` : ''}`;
-                btn.onclick = () => { instance.hide(); if (b.onClick) setTimeout(b.onClick, 120); };
+                btn.onclick = () => {
+                    decidedByButton = true;
+                    instance.hide();
+                    if (b.onClick) setTimeout(b.onClick, 120);
+                };
                 btnsEl.appendChild(btn);
             });
             instance.show();
@@ -2093,7 +2118,7 @@
                 activeCloudConflictPromptType = '';
                 setSyncHeldUntilAction(false);
                 localStorage.setItem(SK.gasAutoSync, 'false');
-                syncAutoSyncControlsUI();
+                renderSyncIndicators('自動同步已關閉', 'stopped');
                 showCopyToast(`<i class="fas fa-pause-circle text-warning me-1"></i> 已${isReset ? '暫停' : '停止自動'}同步並保留本機${isReset ? '紀錄' : '資料'}`);
             };
 
@@ -2172,7 +2197,6 @@
                             label: '<i class="fas fa-cloud-upload-alt me-1"></i> 繼續寫回雲端',
                             sublabel: '重新上載至雲端共用帳本',
                             onClick: () => {
-                                closedByButton = true;
                                 finish('push');
                             }
                         },
@@ -2181,16 +2205,12 @@
                             label: '<i class="fas fa-laptop me-1"></i> 改存為「僅本機」',
                             sublabel: '保留於本機，停止自動上載此筆',
                             onClick: () => {
-                                closedByButton = true;
                                 finish('local');
                             }
                         }
-                    ]
+                    ],
+                    onCancel: () => finish('cancel')
                 });
-
-                document.getElementById('actionConfirmModal')?.addEventListener('hidden.bs.modal', () => {
-                    finish('cancel');
-                }, { once: true });
             });
         }
 
@@ -2409,48 +2429,101 @@
             }, []);
         }
 
-        function updateCloudSyncBadge(text, type = 'secondary') {
+        let lastCloudSyncBadgeState = { text: '', type: 'secondary' };
+
+        function getUnifiedSyncState(overrideText = null, overrideType = null) {
+            const autoEnabled = isCloudAutoSyncEnabled();
+            const held = autoEnabled && (isSyncHeldUntilAction() || isProtectedHoldRequired());
+
+            if (!autoEnabled) {
+                return {
+                    key: 'stopped',
+                    badgeText: '自動同步已關閉',
+                    btnText: '開啟自動同步'
+                };
+            }
+
+            if (held) {
+                const heldText = (overrideType === 'held' && overrideText)
+                    ? overrideText
+                    : getArmedHoldBadgeText();
+                return {
+                    key: 'held',
+                    badgeText: heldText,
+                    btnText: '待機中'
+                };
+            }
+
+            const text = overrideText !== null ? overrideText : lastCloudSyncBadgeState.text;
+            const type = overrideType !== null ? overrideType : lastCloudSyncBadgeState.type;
+
+            return {
+                key: type || 'secondary',
+                badgeText: text,
+                btnText: '停止自動同步'
+            };
+        }
+
+        function renderSyncIndicators(overrideText = null, overrideType = null) {
+            if (overrideText !== null || overrideType !== null) {
+                lastCloudSyncBadgeState = {
+                    text: overrideText !== null ? overrideText : lastCloudSyncBadgeState.text,
+                    type: overrideType !== null ? overrideType : lastCloudSyncBadgeState.type
+                };
+            }
+
+            const state = getUnifiedSyncState(overrideText, overrideType);
+
+            // A. 右上角狀態徽章 (#cloudSyncStatusBadge) — 保留原色系
             const badge = document.getElementById('cloudSyncStatusBadge');
-            if (!badge) return;
-            if (!isCloudAutoSyncEnabled()) {
-                badge.className = 'badge border flex-shrink-0 is-auto-sync-stopped';
-                badge.innerHTML = `<i class="fas fa-pause-circle me-1"></i>自動同步已關閉`;
-                return;
+            if (badge) {
+                if (state.key === 'stopped') {
+                    badge.className = 'badge border flex-shrink-0 is-auto-sync-stopped';
+                    badge.innerHTML = `<i class="fas fa-pause-circle me-1"></i>${escapeHtmlAttr(state.badgeText)}`;
+                } else if (state.key === 'held') {
+                    badge.className = 'badge border flex-shrink-0 is-sync-held';
+                    badge.innerHTML = `<i class="fas fa-hourglass-half me-1"></i>${escapeHtmlAttr(state.badgeText)}`;
+                } else if (!state.badgeText) {
+                    badge.classList.add('d-none');
+                } else {
+                    const cls = {
+                        success: 'bg-success-subtle text-success-emphasis',
+                        syncing: 'bg-primary-subtle text-primary-emphasis',
+                        error: 'bg-danger-subtle text-danger-emphasis'
+                    }[state.key] || 'bg-secondary-subtle text-dark';
+                    badge.className = `badge border flex-shrink-0 ${cls}`;
+                    if (state.badgeText === '已同步' && state.key === 'success') {
+                        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+                        badge.textContent = `已同步 ${nowStr}`;
+                    } else {
+                        badge.textContent = state.badgeText;
+                    }
+                }
             }
-            if (!text) { badge.classList.add('d-none'); return; }
-            if (type === 'held') {
-                badge.className = 'badge border flex-shrink-0 is-sync-held';
-                badge.innerHTML = `<i class="fas fa-hourglass-half me-1"></i>${escapeHtmlAttr(text)}`;
-                return;
+
+            // B. 雲端設定欄旁快捷鈕 (#suiteHeaderQuickSyncBtn) — 保留原色系
+            const autoEnabled = state.key !== 'stopped';
+            const isArmed = state.key === 'held';
+            document.getElementById('autoSyncToggleBtn')?.classList.toggle('is-stopped', !autoEnabled);
+            const lbl = document.getElementById('autoSyncToggleLabel');
+            if (lbl) lbl.textContent = autoEnabled ? '停止 Google Sheet 自動同步' : '恢復自動同步';
+
+            const hBtn = document.getElementById('suiteHeaderQuickSyncBtn');
+            if (hBtn) {
+                hBtn.classList.toggle('is-stopped', !autoEnabled);
+                hBtn.classList.toggle('is-armed', isArmed);
             }
-            const cls = {
-                success: 'bg-success-subtle text-success-emphasis',
-                syncing: 'bg-primary-subtle text-primary-emphasis',
-                error: 'bg-danger-subtle text-danger-emphasis'
-            }[type] || 'bg-secondary-subtle text-dark';
-            badge.className = `badge border flex-shrink-0 ${cls}`;
-            if (text === '已同步' && type === 'success') {
-                const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
-                badge.textContent = `已同步 ${nowStr}`;
-            } else {
-                badge.textContent = text;
-            }
+            const hLbl = document.getElementById('suiteHeaderQuickSyncLabel');
+            if (hLbl) hLbl.textContent = state.btnText;
+            document.getElementById('autoSyncStoppedBanner')?.classList.toggle('is-visible', !autoEnabled);
+        }
+
+        function updateCloudSyncBadge(text, type = 'secondary') {
+            renderSyncIndicators(text, type);
         }
 
         function syncAutoSyncControlsUI() {
-            const enabled = isCloudAutoSyncEnabled(), armed = enabled && isSyncHeldUntilAction();
-            document.getElementById('autoSyncToggleBtn')?.classList.toggle('is-stopped', !enabled);
-            const lbl = document.getElementById('autoSyncToggleLabel');
-            if (lbl) lbl.textContent = enabled ? '停止 Google Sheet 自動同步' : '恢復自動同步';
-            const hBtn = document.getElementById('suiteHeaderQuickSyncBtn');
-            if (hBtn) {
-                hBtn.classList.toggle('is-stopped', !enabled);
-                hBtn.classList.toggle('is-armed', armed);
-            }
-            const hLbl = document.getElementById('suiteHeaderQuickSyncLabel');
-            if (hLbl) hLbl.textContent = !enabled ? '開啟自動同步' : (armed ? '待機中' : '停止自動同步');
-            document.getElementById('autoSyncStoppedBanner')?.classList.toggle('is-visible', !enabled);
-            if (!enabled) updateCloudSyncBadge('自動同步已關閉', 'stopped');
+            renderSyncIndicators();
         }
 
         function saveGasSyncUrl(val) {
@@ -2458,9 +2531,12 @@
             customGasUrlOverride = clean;
             const inp = document.getElementById('gasSyncUrlInput');
             if (inp) inp.value = clean || TRIP_CONFIG.defaultGasWebAppUrl;
-            if (clean && isCloudAutoSyncEnabled()) {
+            if (clean && isCloudAutoSyncEnabled() && !isProtectedHoldRequired() && !isSyncHeldUntilAction()) {
                 syncFromGoogleSheet(true);
                 showCopyToast('<i class="fas fa-check-circle text-success me-1"></i> 已套用自訂 GAS 網址並開始同步', 2200);
+            } else if (clean && isCloudAutoSyncEnabled()) {
+                renderSyncIndicators();
+                showCopyToast('<i class="fas fa-check-circle text-success me-1"></i> 已套用自訂 GAS 網址（目前為待機中）', 2200);
             } else if (!clean) {
                 showCopyToast('<i class="fas fa-undo text-primary me-1"></i> 已恢復使用預設 GAS 網址', 2200);
             } else {
@@ -2592,7 +2668,7 @@
                     ? `<i class="fas fa-user-check text-primary me-2"></i>確認開啟私帳同步`
                     : `<i class="fas fa-user-lock text-warning me-2"></i>確認關閉私帳同步`,
                 descHtml: next
-                    ? `開啟後，本機現有 <b>${privateCount}</b>筆與之後新增的私帳都會同步至雲端（已連線裝置可見）。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳的私帳不會隨開關自動移除，<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">需手動移除</strong>。</div></div>`
+                    ? `開啟後，本機現有 <b>${privateCount}</b> 筆與之後新增的私帳都會同步至雲端（已連線裝置可見）。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳的私帳不會隨開關自動移除，<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">需手動移除</strong>。</div></div>`
                     : `關閉後，之後新增的私帳不會再上傳至雲端。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">關閉不會清除雲端紀錄，已上傳的私帳<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">需手動移除</strong>。</div></div>`,
                 buttons: [
                     {
@@ -2698,7 +2774,7 @@
                     return Number.isFinite(amt) && amt >= 0;
                 };
 
-                // 排除正處於 4 秒延遲刪除緩衝區內的項目，避免拉取時瞬間復活
+                // 排除正處於 2 秒延遲刪除緩衝區內的項目，避免拉取時瞬間復活
                 const pendingBufferIds = new Set(pendingDeleteBuffer.map(e => String(e.item.id)));
                 const cleanCloud = normalizedCloud.filter(i => isValidExpenseItem(i) && !pendingBufferIds.has(String(i.id)));
                 const cloudList = mode === 'replace'
@@ -2782,6 +2858,14 @@
 
         function enqueueCloudSync(options = {}) {
             if (isApplyingCloudData || !getGasSyncUrl()) return cloudSyncQueue;
+            // 非強制整批覆蓋上傳時，尊重「停止自動同步」與「待機中」狀態
+            if (!options.forceOverwrite) {
+                const syncKey = getUnifiedSyncState().key;
+                if (syncKey === 'stopped' || syncKey === 'held') {
+                    renderSyncIndicators();
+                    return cloudSyncQueue;
+                }
+            }
             pendingSyncBatch.silent = pendingSyncBatch.silent && (options.silent !== false);
             if (options.forceOverwrite) { pendingSyncBatch.forceOverwrite = true; pendingSyncBatch.mergeBeforePush = false; }
             if (options.clearResetAt) { pendingSyncBatch.clearResetAt = true; }
@@ -2794,7 +2878,7 @@
 
             clearTimeout(pendingSyncDebounceTimer);
             return new Promise(resolve => {
-                pendingSyncDebounceTimer = setTimeout(() => {
+                const runBatch = () => {
                     const snap = { ...pendingSyncBatch, touchedIds: new Set(pendingSyncBatch.touchedIds) };
                     pendingSyncBatch = { silent: true, mergeBeforePush: true, forceOverwrite: false, clearResetAt: false, resetAt: '', restoredAt: '', touchedIds: new Set() };
                     cloudSyncQueue = cloudSyncQueue.then(async () => {
@@ -2821,6 +2905,10 @@
                                     const normAllCloud = normalizeImportedExpenseList(pull.expenses, { fromCloud: true });
                                     if (isCloudResetNewerThanSeen(pull.resetAt)) {
                                         if (getExpenses().length > 0) {
+                                            markOfflinePendingMutation({
+                                                touchedIds: Array.from(snap.touchedIds || []),
+                                                hasDelete: getPendingCloudDeleteIds().size > 0
+                                            });
                                             updateCloudSyncBadge('雲端已重置（待確認）', 'held');
                                             promptCloudResetDecision({
                                                 cloudResetAt: pull.resetAt,
@@ -2835,6 +2923,10 @@
                                     const pullRestoredAt = pull.restoredAt || pull.overwriteAt;
                                     if (isCloudRestoredNewerThanSeen(pullRestoredAt)) {
                                         if (getExpenses().length > 0) {
+                                            markOfflinePendingMutation({
+                                                touchedIds: Array.from(snap.touchedIds || []),
+                                                hasDelete: getPendingCloudDeleteIds().size > 0
+                                            });
                                             updateCloudSyncBadge('雲端已覆蓋（待確認）', 'held');
                                             promptCloudOverwriteDecision({
                                                 cloudRestoredAt: pullRestoredAt,
@@ -3107,7 +3199,12 @@
                             if (!snap.silent) alert(`同步失敗：${e.message}`);
                         }
                     }).then(resolve, resolve);
-                }, 300);
+                };
+                if (options.immediate) {
+                    runBatch();
+                } else {
+                    pendingSyncDebounceTimer = setTimeout(runBatch, 300);
+                }
             });
         }
 
@@ -3874,7 +3971,7 @@
 
             discardExpenseEditDraft(targetId);
 
-            // 先從帳本畫面暫時移除，但墓碑、保險箱刪除與雲端同步皆延後至 4 秒後正式執行
+            // 先從帳本畫面暫時移除，但墓碑、保險箱刪除與雲端同步皆延後至 2 秒後正式執行
             localStorage.setItem(SK.expenses, JSON.stringify(records.filter(x => String(x.id) !== targetId)));
             updateCalculations();
 
@@ -3923,7 +4020,7 @@
             const draft = editingDraftSnapshots.get(sid);
 
             // 先讀取目前正在編輯的卡片輸入框最新值（防止使用者輸入後直接按儲存而尚未觸發 change 事件）
-            const cardEl = document.querySelector(`.expense-item-card[data-item-id="${CSS.escape ? CSS.escape(sid) : sid}"]`);
+            const cardEl = Array.from(document.querySelectorAll('.expense-item-card')).find(el => el.dataset.itemId === sid) || null;
             if (draft && cardEl) {
                 const nameInp = cardEl.querySelector('[data-exp-change="field"][data-field="name"]');
                 if (nameInp) {
@@ -5279,15 +5376,23 @@
                 if (btn?.classList.contains('is-spinning')) return;
 
                 if (!getGasSyncUrl()) {
+                    renderSyncIndicators();
                     showCopyToast('<i class="fas fa-exclamation-triangle text-warning me-1"></i> 尚未設定 Google Sheet 同步網址');
                     return;
                 }
                 if (isBrowserOffline()) {
+                    renderSyncIndicators(hasPendingLocalMutations() ? '離線待同步' : '離線中', 'secondary');
                     showCopyToast('<i class="fas fa-wifi text-warning me-1"></i> 目前處於離線狀態，無法連線雲端');
                     return;
                 }
 
+                // 主動按下右上角重新整理時，解除待機保護
+                if (isCloudAutoSyncEnabled() && (isSyncHeldUntilAction() || isProtectedHoldRequired())) {
+                    clearAllGuardFlags();
+                }
+
                 btn?.classList.add('is-spinning');
+                renderSyncIndicators('雲端讀取中...', 'syncing');
                 try {
                     if (hasPendingLocalMutations()) {
                         flushPendingMutationsToCloud('手動重新整理補傳');
@@ -5297,6 +5402,7 @@
                     }
                     lastAutoSyncCheckTs = Date.now();
                 } finally {
+                    renderSyncIndicators();
                     setTimeout(() => btn?.classList.remove('is-spinning'), 300);
                 }
             };
