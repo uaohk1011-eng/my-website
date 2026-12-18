@@ -116,7 +116,7 @@
         .split-quick-pill:hover { border-color: var(--accent); color: var(--accent-deep); background: var(--bg-tint); }
         .share-adjust-chip { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 0.78rem; color: var(--ink-primary); }
 
-        .form-submit-tactile { min-height: 44px; border-radius: 12px; font-size: 0.94rem; letter-spacing: 0.02em; box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35); transition: transform 0.14s ease, box-shadow 0.14s ease; touch-action: manipulation; }
+        .form-submit-tactile { min-height: 36px; padding: 6px 14px; border-radius: 10px; font-size: 0.88rem; letter-spacing: 0.02em; box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.35); transition: transform 0.14s ease, box-shadow 0.14s ease; touch-action: manipulation; }
         .form-submit-tactile:active { transform: scale(0.985); }
 
         /* 總覽切換列 */
@@ -129,6 +129,11 @@
         .overview-member-select { border: 1px solid #93C5FD; background: var(--bg-input); color: var(--accent-deep); font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; cursor: pointer; outline: none; }
         .category-breakdown-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-soft); text-align: left; }
         .category-breakdown-title { font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .category-breakdown-toggle { width: 100%; background: transparent; border: none; padding: 2px 0; font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; touch-action: manipulation; }
+        .category-breakdown-toggle:hover { color: var(--ink-primary); }
+        .category-breakdown-status { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--ink-muted); flex-shrink: 0; }
+        .category-breakdown-body { display: none; margin-top: 8px; }
+        .category-breakdown-body.open { display: block; animation: cardReveal 0.18s ease; }
         .category-stacked-bar { height: 8px; border-radius: 999px; overflow: hidden; display: flex; background: rgba(148, 163, 184, 0.2); margin-bottom: 9px; gap: 1px; }
         .category-breakdown-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
         .category-stat-pill { background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.76rem; }
@@ -183,12 +188,24 @@
         .expense-edit-panel .inline-input, .expense-edit-panel .inline-select { height: 34px; padding: 4px 9px; font-size: 0.86rem; }
         .expense-edit-panel .curr-amount-group { display: flex; gap: 6px; }
 
-        .operator-identity-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; margin-bottom: 10px; font-size: 0.78rem; }
+        .operator-inline-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: var(--bg-tint); border: 1px solid rgba(37, 99, 235, 0.28);
+            border-radius: 999px; padding: 2px 6px 2px 9px;
+            font-size: 0.74rem; color: var(--accent-deep);
+            max-width: 100%; flex-shrink: 0;
+        }
+        .operator-inline-label { font-weight: 700; white-space: nowrap; }
         .operator-identity-select {
             appearance: none; -webkit-appearance: none; border: 1px solid #93C5FD; background: var(--bg-input); color: var(--accent-deep);
-            font-size: 0.78rem; font-weight: 700; padding: 2px 26px 2px 10px; border-radius: 999px; cursor: pointer; outline: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232563EB' d='M2.5 4.5L6 8l3.5-3.5z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat; background-position: right 9px center;
+            font-size: 0.74rem; font-weight: 700; padding: 2px 22px 2px 8px; border-radius: 999px; cursor: pointer; outline: none;
+            max-width: 120px; text-overflow: ellipsis;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%232563EB' d='M2.5 4.5L6 8l3.5-3.5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 7px center;
+        }
+        @media (max-width: 400px) {
+            .operator-inline-label-text { display: none; }
+            .operator-inline-pill { padding: 2px 5px 2px 7px; gap: 4px; }
         }
         .vault-diff-box { margin-top: 4px; padding: 4px 7px; border-radius: 6px; background: var(--bg-elevated); border: 1px dashed var(--line-soft); font-size: 0.7rem; color: var(--ink-secondary); line-height: 1.4; }
 
@@ -527,15 +544,54 @@
     <!-- ================= 記帳主畫面 ================= -->
     <div id="tab-accounting" class="main-tab-content active">
         <div class="container-custom">
-            <!-- 1. 新增消費表單 -->
+            <!-- 1. 開支總覽 -->
             <div class="accounting-zone">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <div class="accounting-title mb-0"><i class="fas fa-plus-circle me-2"></i>新增消費紀錄</div>
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <div class="accounting-title mb-0"><i class="fas fa-calculator me-2"></i>開支總覽</div>
                     <span class="badge bg-secondary-subtle text-dark border flex-shrink-0 d-none" id="cloudSyncStatusBadge" style="font-size: 0.74rem;"></span>
                 </div>
-                <div class="operator-identity-bar">
-                    <span class="text-secondary fw-semibold"><i class="fas fa-user-edit text-primary me-1"></i>目前操作者（我是誰）</span>
-                    <select id="currentOperatorSelect" class="operator-identity-select" aria-label="選擇目前操作者" onchange="setCurrentOperatorName(this.value)"></select>
+                <div class="p-3 bg-light rounded-3 border text-center">
+                    <div class="overview-mode-bar">
+                        <div class="overview-segmented" id="overviewModeToggle">
+                            <button type="button" class="overview-seg-btn active" data-mode="all" onclick="setOverviewMode('all')">總開支</button>
+                            <button type="button" class="overview-seg-btn" data-mode="group" onclick="setOverviewMode('group')">團體</button>
+                            <button type="button" class="overview-seg-btn" data-mode="personal" onclick="setOverviewMode('personal')">個人</button>
+                        </div>
+                        <div id="overviewMemberWrap" class="overview-member-pill" style="display: none;">
+                            <span class="overview-member-tag"><i class="fas fa-user me-1"></i>檢視成員</span>
+                            <select id="overviewMemberSelect" class="overview-member-select" aria-label="選擇個人檢視成員" onchange="setOverviewMember(this.value)"></select>
+                        </div>
+                    </div>
+                    <div class="text-secondary mb-1" id="overviewTotalLabel" style="font-size: 0.9rem;">總開支折合 (HKD)</div>
+                    <div class="h3 fw-bold text-danger mb-0 num-tabular" id="grandTotalBase">HKD $0.00</div>
+                    <div class="text-secondary mt-2 d-flex flex-wrap justify-content-around gap-2 num-tabular" style="font-size: 0.9rem;">
+                        <span><span id="baseCurrencyLabel1">HKD</span> 支出: <b id="subTotalBase">$0.00</b></span>
+                        <span id="foreignSubtotalWrap"><span id="foreignCurrencyLabel1">JPY</span> 支出: <b id="subTotalForeign">¥0</b></span>
+                    </div>
+     <div id="personalSplitRatioBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
+                        <div class="d-flex flex-wrap justify-content-around gap-2 text-secondary">
+                            <span><i class="fas fa-user text-primary me-1"></i>私人消費: <b class="text-primary" id="ovPersonalOnlyAmt">$0.00</b> <span class="text-muted" id="ovPersonalOnlyPct">(0%)</span></span>
+                            <span><i class="fas fa-users text-teal me-1" style="color:var(--teal);"></i>團體分攤: <b class="text-dark" id="ovPersonalGroupAmt">$0.00</b> <span class="text-muted" id="ovPersonalGroupPct">(0%)</span></span>
+                        </div>
+                        <div id="ovPersonalNote" class="text-muted mt-1" style="font-size:0.72rem;">※ 依分攤份數計算（含自付與他人代墊給您的項目，不含您幫他人代墊的項目）</div>
+                    </div>
+                    <div id="groupAvgSplitBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
+                        <div class="d-flex justify-content-center text-secondary">
+                            <span><i class="fas fa-user-friends text-primary me-1"></i>各人平均總開支: <b class="text-primary" id="ovGroupAvgPerPersonAmt">$0.00</b></span>
+                        </div>
+                    </div>
+                    <div class="category-breakdown-box" id="categoryBreakdownBox"></div>
+                </div>
+            </div>
+
+            <!-- 2. 新增消費表單 -->
+            <div class="accounting-zone">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-nowrap">
+                    <div class="accounting-title mb-0 flex-shrink-0"><i class="fas fa-plus-circle me-2"></i>新增消費紀錄</div>
+                    <div class="operator-inline-pill" title="選擇目前操作者（我是誰）">
+                        <span class="operator-inline-label"><i class="fas fa-user-edit me-1"></i><span class="operator-inline-label-text">操作者</span></span>
+                        <select id="currentOperatorSelect" class="operator-identity-select" aria-label="選擇目前操作者" onchange="setCurrentOperatorName(this.value)"></select>
+                    </div>
                 </div>
                 <form id="expenseForm" onsubmit="addExpense(event)">
                     <div class="row g-2">
@@ -601,43 +657,6 @@
                         </div>
                     </div>
                 </form>
-            </div>
-
-            <!-- 2. 開支總覽 -->
-            <div class="accounting-zone">
-                <div class="accounting-title mb-3"><i class="fas fa-calculator me-2"></i>開支總覽</div>
-                <div class="p-3 bg-light rounded-3 border text-center">
-                    <div class="overview-mode-bar">
-                        <div class="overview-segmented" id="overviewModeToggle">
-                            <button type="button" class="overview-seg-btn active" data-mode="all" onclick="setOverviewMode('all')">總開支</button>
-                            <button type="button" class="overview-seg-btn" data-mode="group" onclick="setOverviewMode('group')">團體</button>
-                            <button type="button" class="overview-seg-btn" data-mode="personal" onclick="setOverviewMode('personal')">個人</button>
-                        </div>
-                        <div id="overviewMemberWrap" class="overview-member-pill" style="display: none;">
-                            <span class="overview-member-tag"><i class="fas fa-user me-1"></i>檢視成員</span>
-                            <select id="overviewMemberSelect" class="overview-member-select" aria-label="選擇個人檢視成員" onchange="setOverviewMember(this.value)"></select>
-                        </div>
-                    </div>
-                    <div class="text-secondary mb-1" id="overviewTotalLabel" style="font-size: 0.9rem;">總開支折合 (HKD)</div>
-                    <div class="h3 fw-bold text-danger mb-0 num-tabular" id="grandTotalBase">HKD $0.00</div>
-                    <div class="text-secondary mt-2 d-flex flex-wrap justify-content-around gap-2 num-tabular" style="font-size: 0.9rem;">
-                        <span><span id="baseCurrencyLabel1">HKD</span> 支出: <b id="subTotalBase">$0.00</b></span>
-                        <span id="foreignSubtotalWrap"><span id="foreignCurrencyLabel1">JPY</span> 支出: <b id="subTotalForeign">¥0</b></span>
-                    </div>
-     <div id="personalSplitRatioBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
-                        <div class="d-flex flex-wrap justify-content-around gap-2 text-secondary">
-                            <span><i class="fas fa-user text-primary me-1"></i>私人消費: <b class="text-primary" id="ovPersonalOnlyAmt">$0.00</b> <span class="text-muted" id="ovPersonalOnlyPct">(0%)</span></span>
-                            <span><i class="fas fa-users text-teal me-1" style="color:var(--teal);"></i>團體分攤: <b class="text-dark" id="ovPersonalGroupAmt">$0.00</b> <span class="text-muted" id="ovPersonalGroupPct">(0%)</span></span>
-                        </div>
-                        <div id="ovPersonalNote" class="text-muted mt-1" style="font-size:0.72rem;">※ 依分攤份數計算（含自付與他人代墊給您的項目，不含您幫他人代墊的項目）</div>
-                    </div>
-                    <div id="groupAvgSplitBox" class="mt-2 pt-2 border-top num-tabular" style="display: none; font-size: 0.84rem;">
-                        <div class="d-flex justify-content-center text-secondary">
-                            <span><i class="fas fa-user-friends text-primary me-1"></i>各人平均總開支: <b class="text-primary" id="ovGroupAvgPerPersonAmt">$0.00</b></span>
-                        </div>
-                    </div>
-                    <div class="category-breakdown-box" id="categoryBreakdownBox"></div>
-                </div>
             </div>
 
             <!-- 3. 歷史消費流水帳 -->
@@ -2410,7 +2429,12 @@
                 error: 'bg-danger-subtle text-danger-emphasis'
             }[type] || 'bg-secondary-subtle text-dark';
             badge.className = `badge border flex-shrink-0 ${cls}`;
-            badge.textContent = text;
+            if (text === '已同步' && type === 'success') {
+                const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+                badge.textContent = `已同步 ${nowStr}`;
+            } else {
+                badge.textContent = text;
+            }
         }
 
         function syncAutoSyncControlsUI() {
@@ -4186,6 +4210,18 @@
             document.getElementById('overviewMemberWrap').style.display = mode === 'personal' ? 'inline-flex' : 'none';
             updateCalculations(true);
         }
+        let categoryBreakdownExpanded = false;
+        function toggleCategoryBreakdown() {
+            categoryBreakdownExpanded = !categoryBreakdownExpanded;
+            const body = document.getElementById('categoryBreakdownBody');
+            const btn = document.getElementById('categoryBreakdownToggleBtn');
+            const hint = document.getElementById('categoryBreakdownHint');
+            const chev = document.getElementById('categoryBreakdownChevron');
+            if (body) body.classList.toggle('open', categoryBreakdownExpanded);
+            if (btn) btn.setAttribute('aria-expanded', String(categoryBreakdownExpanded));
+            if (hint) hint.textContent = categoryBreakdownExpanded ? '收合' : '展開';
+            if (chev) chev.style.transform = categoryBreakdownExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
         function setOverviewMember(m) { overviewMember = m; updateCalculations(true); }
 
         function updateCalculations(skipListRerender = false) {
@@ -4297,10 +4333,20 @@
                             <span class="category-stat-right"><span class="category-stat-amt">${formatBaseShort(v)}</span><span class="category-stat-pct">${pct}%</span></span>
                         </div>`;
                     }).join('');
+                    const isOpen = categoryBreakdownExpanded;
                     catBox.innerHTML = `
-                        <div class="category-breakdown-title"><span><i class="fas fa-chart-pie me-1 text-primary"></i>類別佔比分布</span><span>${BASE_CURR}</span></div>
-                        <div class="category-stacked-bar">${barHtml}</div>
-                        <div class="category-breakdown-grid">${pillsHtml}</div>`;
+                        <button type="button" class="category-breakdown-toggle" id="categoryBreakdownToggleBtn" aria-expanded="${isOpen}" onclick="toggleCategoryBreakdown()">
+                            <span><i class="fas fa-chart-pie me-1 text-primary"></i>類別佔比分布</span>
+                            <span class="category-breakdown-status">
+                                <span>${BASE_CURR}</span>
+                                <span id="categoryBreakdownHint">${isOpen ? '收合' : '展開'}</span>
+                                <i class="fas fa-chevron-down collapse-chevron" id="categoryBreakdownChevron" style="transform:${isOpen ? 'rotate(180deg)' : 'rotate(0deg)'};"></i>
+                            </span>
+                        </button>
+                        <div class="category-breakdown-body ${isOpen ? 'open' : ''}" id="categoryBreakdownBody">
+                            <div class="category-stacked-bar">${barHtml}</div>
+                            <div class="category-breakdown-grid">${pillsHtml}</div>
+                        </div>`;
                 }
             }
 
