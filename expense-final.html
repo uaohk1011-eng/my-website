@@ -718,8 +718,8 @@
                     <div class="app-callout is-warning auto-sync-stop-banner" id="autoSyncStoppedBanner" role="alert">
                         <span class="app-callout-icon"><i class="fas fa-pause"></i></span>
                         <div class="app-callout-body">
-                            <div class="app-callout-title">目前自動同步已暫停</div>
-                            <div>後續的新增、修改與刪除不會自動寫入 Google Sheet。完成操作後請記得點選「恢復自動同步」。</div>
+                            <div class="app-callout-title">自動同步已暫停</div>
+                            <div>新增、修改或刪除將不會自動同步至 Google Sheet；如需寫入，請點選「恢復自動同步」。</div>
                         </div>
                     </div>
                 </div>
@@ -729,7 +729,8 @@
                         <div class="fw-bold small text-dark mb-2"><i class="fas fa-cloud text-primary me-1"></i>Google Sheet 同步與覆蓋</div>
                         <div class="input-group input-group-sm mb-2">
                             <span class="input-group-text">GAS 網址</span>
-                            <input type="url" id="gasSyncUrlInput" class="form-control" value="https://script.google.com/macros/s/AKfycbzv-cCIABLSgOWrv3q9LyPrcra63yzWKZH7D7M8F4JLrO8LfogeVPyqJlFNfCM-zHvp8g/exec" placeholder="貼上 Google Apps Script Web App 網址" onchange="saveGasSyncUrl(this.value)">
+                            <input type="url" id="gasSyncUrlInput" class="form-control" value="https://script.google.com/macros/s/AKfycbzv-cCIABLSgOWrv3q9LyPrcra63yzWKZH7D7M8F4JLrO8LfogeVPyqJlFNfCM-zHvp8g/exec" placeholder="貼上 Google Apps Script Web App 網址">
+                            <button type="button" class="btn btn-outline-primary fw-semibold" id="saveGasUrlBtn" onclick="saveGasSyncUrl(document.getElementById('gasSyncUrlInput')?.value)">儲存／變更</button>
                         </div>
                         <div class="mb-2 d-grid gap-2">
                             <button type="button" id="autoSyncToggleBtn" class="btn-auto-sync-toggle w-100" onclick="onAutoSyncToggleButtonClick()">
@@ -1918,7 +1919,8 @@
         const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
         const getExpenses = () => { try { const a = JSON.parse(localStorage.getItem(SK.expenses) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
-        const getGasSyncUrl = () => (document.getElementById('gasSyncUrlInput')?.value || TRIP_CONFIG.defaultGasWebAppUrl || '').trim();
+        let customGasUrlOverride = '';
+        const getGasSyncUrl = () => (customGasUrlOverride || TRIP_CONFIG.defaultGasWebAppUrl || '').trim();
         const getBoolFlag = (key, def = false) => { const v = localStorage.getItem(key); return v === null ? def : v === 'true'; };
         const setBoolFlag = (key, flag) => flag ? localStorage.setItem(key, 'true') : localStorage.removeItem(key);
         const isCloudAutoSyncEnabled = () => getBoolFlag(SK.gasAutoSync, true);
@@ -2393,7 +2395,7 @@
             if (!badge) return;
             if (!isCloudAutoSyncEnabled()) {
                 badge.className = 'badge border flex-shrink-0 is-auto-sync-stopped';
-                badge.innerHTML = `<i class="fas fa-pause-circle me-1"></i>已停止同步`;
+                badge.innerHTML = `<i class="fas fa-pause-circle me-1"></i>自動同步已關閉`;
                 return;
             }
             if (!text) { badge.classList.add('d-none'); return; }
@@ -2424,12 +2426,22 @@
             const hLbl = document.getElementById('suiteHeaderQuickSyncLabel');
             if (hLbl) hLbl.textContent = !enabled ? '開啟自動同步' : (armed ? '待機中' : '停止自動同步');
             document.getElementById('autoSyncStoppedBanner')?.classList.toggle('is-visible', !enabled);
-            if (!enabled) updateCloudSyncBadge('已停止同步', 'stopped');
+            if (!enabled) updateCloudSyncBadge('自動同步已關閉', 'stopped');
         }
 
         function saveGasSyncUrl(val) {
-            localStorage.setItem(SK.gasUrl, String(val || '').trim());
-            if (val && isCloudAutoSyncEnabled()) syncFromGoogleSheet(true);
+            const clean = String(val || '').trim();
+            customGasUrlOverride = clean;
+            const inp = document.getElementById('gasSyncUrlInput');
+            if (inp) inp.value = clean || TRIP_CONFIG.defaultGasWebAppUrl;
+            if (clean && isCloudAutoSyncEnabled()) {
+                syncFromGoogleSheet(true);
+                showCopyToast('<i class="fas fa-check-circle text-success me-1"></i> 已套用自訂 GAS 網址並開始同步', 2200);
+            } else if (!clean) {
+                showCopyToast('<i class="fas fa-undo text-primary me-1"></i> 已恢復使用預設 GAS 網址', 2200);
+            } else {
+                showCopyToast('<i class="fas fa-check-circle text-success me-1"></i> 已變更 GAS 網址（自動同步已暫停）', 2200);
+            }
         }
 
         function flushPendingMutationsToCloud(reasonLabel = '恢復自動同步') {
@@ -2556,8 +2568,8 @@
                     ? `<i class="fas fa-user-check text-primary me-2"></i>確認開啟私帳同步`
                     : `<i class="fas fa-user-lock text-warning me-2"></i>確認關閉私帳同步`,
                 descHtml: next
-                    ? `開啟後，本機現有 <b>${privateCount}</b> 筆私帳與之後新增的私帳將會同步至雲端，所有連結至雲端的裝置皆可讀取。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳的私帳不會隨開關自動移除，<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">僅能手動移除</strong>。</div></div>`
-                    : `關閉後，之後新增的私帳不會再上傳至雲端。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳到雲端的私帳不會隨開關自動從雲端移除，如需清除<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">請手動刪除</strong>。</div></div>`,
+                    ? `開啟後，本機現有 <b>${privateCount}</b>筆與之後新增的私帳都會同步至雲端（已連線裝置可見）。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">已上傳的私帳不會隨開關自動移除，<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">需手動移除</strong>。</div></div>`
+                    : `關閉後，之後新增的私帳不會再上傳至雲端。<div class="app-callout is-warning is-compact mt-2"><span class="app-callout-icon"><i class="fas fa-info"></i></span><div class="app-callout-body">關閉不會清除雲端紀錄，已上傳的私帳<strong style="color: #b91c1c !important; font-weight: 700 !important; text-decoration: underline;">需手動移除</strong>。</div></div>`,
                 buttons: [
                     {
                         variant: 'primary',
@@ -3097,7 +3109,7 @@
                         hasDelete: Boolean(options.hasDelete)
                     });
                     if (!autoEnabled) {
-                        updateCloudSyncBadge('已停止同步', 'stopped');
+                        updateCloudSyncBadge('自動同步已關閉', 'stopped');
                     } else if (isBrowserOffline()) {
                         updateCloudSyncBadge('離線待同步', 'secondary');
                     }
@@ -4014,13 +4026,13 @@
                 const cloudSoloNoticeHtml = (!isDetachedLocal && hasCloudIdentity && isPurePrivateExpense(item))
                     ? `<div class="app-callout is-compact mb-2">
                         <span class="app-callout-icon"><i class="fas fa-cloud"></i></span>
-                        <div class="app-callout-body">此帳目已標記為雲端／同步紀錄，更改為單人分攤也不會變成「僅本機」紀錄。</div>
+                        <div class="app-callout-body">此帳單為雲端紀錄。如需變更為「僅本機」，請重新記帳。</div>
                        </div>`
                     : '';
                 const privateToPublicNoticeHtml = (isLocalOnlyPrivateExpense(rawItem) && rawItem.detachedFromCloud !== true && !isPurePrivateExpense(item))
                     ? `<div class="app-callout is-warning is-compact mb-2">
                         <span class="app-callout-icon"><i class="fas fa-exclamation-triangle"></i></span>
-                        <div class="app-callout-body">變更為公帳／代墊後，將上載至雲端；之後就算改回私人帳目，也<span style="color: #dc2626; text-decoration: underline double; font-weight: 600;">不會</span>變回「僅本機」。</div>
+                        <div class="app-callout-body">此變更將同步至雲端，之後<span style="color: #dc2626; text-decoration: underline double; font-weight: 600;">無法</span>恢復為「僅本機」。</div>
                        </div>`
                     : '';
 
@@ -5070,8 +5082,7 @@
             }
             ovSel.value = overviewMember;
 
-            const savedUrl = localStorage.getItem(SK.gasUrl);
-            document.getElementById('gasSyncUrlInput').value = savedUrl !== null ? savedUrl : TRIP_CONFIG.defaultGasWebAppUrl;
+            document.getElementById('gasSyncUrlInput').value = customGasUrlOverride || TRIP_CONFIG.defaultGasWebAppUrl;
 
             const ledgerExpanded = isZoneExpanded('ledger');
             ['ledger', 'settlement', 'dataSuite'].forEach(z => applyZoneAccordionState(z, isZoneExpanded(z)));
