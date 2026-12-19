@@ -164,6 +164,122 @@
         .collapse-chevron { transition: transform 0.2s ease; color: var(--ink-muted); }
         .is-expanded .collapse-chevron { transform: rotate(180deg); }
 
+        /* === 1. 類別摘要唯讀 Badge 列 === */
+        .day-cat-summary-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 0 13px 10px;
+            background: var(--bg-elevated);
+        }
+        .day-cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--ink-secondary, #475569);
+            background: var(--bg-card);
+            border: 1px solid var(--line-soft, #e2e8f0);
+            font-variant-numeric: tabular-nums;
+            pointer-events: none;
+        }
+
+        /* === 2. 每日內「動態類別」收合群組 === */
+        .cat-group-wrapper {
+            border: 1px solid var(--line-soft, #e2e8f0);
+            border-radius: var(--r-md, 10px);
+            background: var(--bg-card);
+            overflow: hidden;
+        }
+        .cat-group-header {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 8px 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            touch-action: manipulation;
+        }
+        .cat-group-header:hover { background: var(--bg-tint, rgba(37, 99, 235, 0.04)); }
+        .cat-group-body {
+            display: none;
+            padding: 8px;
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--line-soft, #e2e8f0);
+        }
+        .cat-group-body.open {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* === 3. 手機左滑彈出刪除軌道 === */
+        .swipe-card-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--r-md, 10px);
+        }
+        .swipe-delete-action {
+            position: absolute;
+            top: 0; right: 0; bottom: 0;
+            width: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            gap: 4px;
+            cursor: pointer;
+            z-index: 1;
+        }
+        .swipe-card-track {
+            position: relative;
+            z-index: 2;
+            transition: transform 0.22s ease;
+            background: var(--bg-card);
+        }
+        .swipe-card-container.is-swiped .swipe-card-track {
+            transform: translateX(-78px);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .swipe-delete-action { display: none; }
+            .swipe-card-container.is-swiped .swipe-card-track { transform: none; }
+        }
+
+        /* === 4. 計算機 Modal 按鍵 === */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .calc-btn {
+            border: 1px solid var(--line, #cbd5e1);
+            background: var(--bg-card);
+            color: var(--ink-primary);
+            border-radius: 10px;
+            padding: 12px 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .calc-btn.op { background: var(--bg-elevated); color: #2563eb; }
+        .calc-btn.eq { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .calc-btn.clr { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+
         .expense-item-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 11px 12px 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; }
         .expense-row-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; }
         .expense-left-col { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -648,7 +764,10 @@
                                     <div class="type-toggle-group" id="expCurrencyToggle"></div>
                                 </div>
                                 <div class="col-7">
-                                    <input type="number" id="expAmount" inputmode="decimal" class="form-control form-control-sm fw-bold" placeholder="0" step="0.01" required>
+                                    <div class="input-group input-group-sm flex-nowrap">
+                                        <input type="number" id="expAmount" inputmode="decimal" class="form-control form-control-sm fw-bold" placeholder="0" step="0.01" style="min-width: 0;" required>
+                                        <button type="button" class="btn btn-outline-secondary" id="btnOpenCalc" title="開啟計算機" aria-label="開啟計算機"><i class="fas fa-calculator"></i></button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -4468,7 +4587,8 @@
                                 <span>${escapeHtmlAttr(meta.dayLabel)} (${escapeHtmlAttr(meta.date)})</span>
                                 <span class="day-group-meta"><span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">${grp.length}筆</span><span class="text-primary fw-bold">${formatBaseDayTotal(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
                             </button>
-                            <div id="dayGroupBody-${safe}" class="day-group-body ${open ? 'open' : ''}">${grp.map(i => renderExpenseCardHtml(i, rate100, false)).join('')}</div>
+                            ${renderDayCategorySummaryStrip(grp, rate100)}
+                            <div id="dayGroupBody-${safe}" class="day-group-body ${open ? 'open' : ''}">${renderDayCategoryGroupsHtml(meta.dayLabel, grp, rate100, false)}</div>
                         </div>`;
                     }).join('');
 
@@ -4481,7 +4601,8 @@
                                 <span>其他日期</span>
                                 <span class="day-group-meta"><span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">${orphans.length}筆</span><span class="text-primary fw-bold">${formatBaseDayTotal(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
                             </button>
-                            <div id="dayGroupBody-__OTHER_DAYS__" class="day-group-body ${open ? 'open' : ''}">${orphans.map(i => renderExpenseCardHtml(i, rate100, true)).join('')}</div>
+                            ${renderDayCategorySummaryStrip(orphans, rate100)}
+                            <div id="dayGroupBody-__OTHER_DAYS__" class="day-group-body ${open ? 'open' : ''}">${renderDayCategoryGroupsHtml('__OTHER_DAYS__', orphans, rate100, true)}</div>
                         </div>`;
                     }
                     listEl.innerHTML = html;
@@ -5444,5 +5565,305 @@
             }
         });
     </script>
+
+    <!-- 內建安全算式計算機 Modal -->
+    <div class="modal fade" id="amountCalcModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+          <div class="modal-header py-2 px-3">
+            <h6 class="modal-title fw-bold mb-0"><i class="fas fa-calculator me-1 text-primary"></i>金額計算機</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body p-3">
+            <div class="p-2 mb-2 rounded border bg-light text-end" style="min-height: 62px;">
+              <div id="calcExprDisplay" class="small text-muted text-break" style="min-height: 18px;">0</div>
+              <div id="calcResultPreview" class="fs-5 fw-bold text-primary">0</div>
+            </div>
+            <div id="calcErrorMsg" class="small text-danger mb-2" style="min-height: 18px;"></div>
+            <div class="calc-grid">
+              <button type="button" class="calc-btn clr" data-calc="C">C</button>
+              <button type="button" class="calc-btn op" data-calc="(">(</button>
+              <button type="button" class="calc-btn op" data-calc=")">)</button>
+              <button type="button" class="calc-btn op" data-calc="/">÷</button>
+              <button type="button" class="calc-btn" data-calc="7">7</button>
+              <button type="button" class="calc-btn" data-calc="8">8</button>
+              <button type="button" class="calc-btn" data-calc="9">9</button>
+              <button type="button" class="calc-btn op" data-calc="*">×</button>
+              <button type="button" class="calc-btn" data-calc="4">4</button>
+              <button type="button" class="calc-btn" data-calc="5">5</button>
+              <button type="button" class="calc-btn" data-calc="6">6</button>
+              <button type="button" class="calc-btn op" data-calc="-">−</button>
+              <button type="button" class="calc-btn" data-calc="1">1</button>
+              <button type="button" class="calc-btn" data-calc="2">2</button>
+              <button type="button" class="calc-btn" data-calc="3">3</button>
+              <button type="button" class="calc-btn op" data-calc="+">+</button>
+              <button type="button" class="calc-btn" data-calc="0">0</button>
+              <button type="button" class="calc-btn" data-calc=".">.</button>
+              <button type="button" class="calc-btn op" data-calc="BACK" aria-label="退格">⌫</button>
+              <button type="button" class="calc-btn eq" data-calc="=">=</button>
+            </div>
+            <button type="button" class="btn btn-primary w-100 fw-bold mt-3" id="btnApplyCalcAmount">套用金額到欄位</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    // === 動態類別設定 + 每日內類別收合（預設收合）+ 唯讀 Badge ===
+    const expandedDayCategoryGroups = new Set();
+
+    function getDynamicCategoryOrder(items) {
+        const configured = Array.isArray(typeof TRIP_CONFIG !== 'undefined' && TRIP_CONFIG?.categories)
+            ? TRIP_CONFIG.categories.map(c => (typeof c === 'string' ? c : c.name)).filter(Boolean)
+            : [];
+        const seen = new Set(configured);
+        const extra = [];
+        items.forEach(i => {
+            const cat = i.category || '其他';
+            if (!seen.has(cat)) {
+                seen.add(cat);
+                extra.push(cat);
+            }
+        });
+        return [...configured, ...extra];
+    }
+
+    function toggleDayCategoryGroup(dayKey, catName) {
+        const key = `${dayKey}__${catName}`;
+        if (expandedDayCategoryGroups.has(key)) expandedDayCategoryGroups.delete(key);
+        else expandedDayCategoryGroups.add(key);
+        if (typeof updateCalculations === 'function') updateCalculations();
+    }
+
+    function renderDayCategorySummaryStrip(grp, rate100) {
+        const order = getDynamicCategoryOrder(grp);
+        const badges = [];
+        order.forEach(cat => {
+            const catItems = grp.filter(i => (i.category || '其他') === cat);
+            if (!catItems.length) return;
+            const catSum = catItems.reduce((s, i) => s + (convertItemToBase(i, rate100) || 0), 0);
+            if (catSum <= 0) return;
+            badges.push(`<span class="day-cat-badge">${escapeHtmlAttr(cat)} <strong>${formatBaseDayTotal(catSum)}</strong></span>`);
+        });
+        return badges.length ? `<div class="day-cat-summary-strip">${badges.join('')}</div>` : '';
+    }
+
+    function renderDayCategoryGroupsHtml(dayKey, grp, rate100, isOrphan) {
+        const order = getDynamicCategoryOrder(grp);
+        return order.map(cat => {
+            const catItems = grp.filter(i => (i.category || '其他') === cat);
+            if (!catItems.length) return '';
+            const catSum = catItems.reduce((s, i) => s + (convertItemToBase(i, rate100) || 0), 0);
+            const key = `${dayKey}__${cat}`;
+            const open = expandedDayCategoryGroups.has(key);
+            return `<div class="cat-group-wrapper">
+                <button type="button" class="cat-group-header ${open ? 'is-expanded' : ''}" onclick="toggleDayCategoryGroup('${escapeHtmlAttr(dayKey)}', '${escapeHtmlAttr(cat)}')">
+                    <span>${escapeHtmlAttr(cat)}</span>
+                    <span class="day-group-meta">
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">${catItems.length}筆</span>
+                        <span class="text-primary fw-bold">${formatBaseDayTotal(catSum)}</span>
+                        <i class="fas fa-chevron-down collapse-chevron"></i>
+                    </span>
+                </button>
+                <div class="cat-group-body ${open ? 'open' : ''}">
+                    ${catItems.map(i => renderSwipableExpenseCard(i, rate100, isOrphan)).join('')}
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // === 手機左滑刪除（串接既有 removeExpense 2 秒復原與編輯鎖定） ===
+    let activeSwipedCardId = null;
+    let suppressClickUntil = 0;
+
+    function renderSwipableExpenseCard(item, rate100, isOrphan) {
+        const cardHtml = renderExpenseCardHtml(item, rate100, isOrphan);
+        const id = escapeHtmlAttr(item.id);
+        return `<div class="swipe-card-container ${activeSwipedCardId === item.id ? 'is-swiped' : ''}" data-swipe-id="${id}">
+            <button type="button" class="swipe-delete-action" aria-label="刪除此筆紀錄" onclick="handleSwipeDelete('${id}')">
+                <i class="fas fa-trash-alt"></i>刪除
+            </button>
+            <div class="swipe-card-track">${cardHtml}</div>
+        </div>`;
+    }
+
+    function handleSwipeDelete(id) {
+        activeSwipedCardId = null;
+        if (typeof removeExpense === 'function') removeExpense(id);
+    }
+
+    (function bindSwipeDeleteGestures() {
+        let startX = 0, startY = 0, activeEl = null, isHorizontal = false;
+
+        document.addEventListener('touchstart', (e) => {
+            const container = e.target.closest('.swipe-card-container');
+            if (!container) return;
+            const id = container.dataset.swipeId;
+            if ((typeof editingExpenseIds !== 'undefined' && editingExpenseIds.has(id)) || container.querySelector('.expense-edit-panel')) {
+                activeEl = null;
+                return;
+            }
+            if (activeSwipedCardId && activeSwipedCardId !== id) {
+                document.querySelectorAll('.swipe-card-container.is-swiped').forEach(el => el.classList.remove('is-swiped'));
+                activeSwipedCardId = null;
+            }
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            activeEl = container;
+            isHorizontal = false;
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!activeEl) return;
+            const dx = e.touches[0].clientX - startX;
+            const dy = e.touches[0].clientY - startY;
+            if (!isHorizontal && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+                isHorizontal = true;
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!activeEl) return;
+            const dx = e.changedTouches[0].clientX - startX;
+            if (isHorizontal) {
+                suppressClickUntil = Date.now() + 280;
+                if (dx < -48) {
+                    activeEl.classList.add('is-swiped');
+                    activeSwipedCardId = activeEl.dataset.swipeId;
+                } else if (dx > 24) {
+                    activeEl.classList.remove('is-swiped');
+                    if (activeSwipedCardId === activeEl.dataset.swipeId) activeSwipedCardId = null;
+                }
+            }
+            activeEl = null;
+        }, { passive: true });
+
+        document.addEventListener('click', (e) => {
+            if (Date.now() < suppressClickUntil) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+    })();
+
+    // === 安全算式計算機（遞迴下降解析器，零 eval） ===
+    (function initAmountCalculator() {
+        let calcExpr = '';
+        const openBtn = document.getElementById('btnOpenCalc');
+        const modalEl = document.getElementById('amountCalcModal');
+        const exprEl = document.getElementById('calcExprDisplay');
+        const previewEl = document.getElementById('calcResultPreview');
+        const errEl = document.getElementById('calcErrorMsg');
+        const applyBtn = document.getElementById('btnApplyCalcAmount');
+        if (!openBtn || !modalEl) return;
+
+        function safeEvalExpression(input) {
+            const cleaned = input.replace(/\s+/g, '');
+            const tokens = cleaned.match(/(\d+(\.\d+)?|\.\d+|[()+\-*/])/g);
+            if (!tokens || tokens.join('') !== cleaned) {
+                throw new Error('算式格式錯誤');
+            }
+            let pos = 0;
+            const peek = () => tokens[pos];
+            const consume = () => tokens[pos++];
+
+            function parseExpr() {
+                let val = parseTerm();
+                while (peek() === '+' || peek() === '-') {
+                    const op = consume();
+                    const rhs = parseTerm();
+                    val = op === '+' ? val + rhs : val - rhs;
+                }
+                return val;
+            }
+            function parseTerm() {
+                let val = parseFactor();
+                while (peek() === '*' || peek() === '/') {
+                    const op = consume();
+                    const rhs = parseFactor();
+                    if (op === '/') {
+                        if (Math.abs(rhs) < 1e-12) throw new Error('不可除以零');
+                        val /= rhs;
+                    } else {
+                        val *= rhs;
+                    }
+                }
+                return val;
+            }
+            function parseFactor() {
+                const t = peek();
+                if (t === '(') {
+                    consume();
+                    const val = parseExpr();
+                    if (consume() !== ')') throw new Error('括號未閉合');
+                    return val;
+                }
+                if (t === '+') { consume(); return parseFactor(); }
+                if (t === '-') { consume(); return -parseFactor(); }
+                if (t !== undefined && !isNaN(Number(t))) {
+                    consume();
+                    return Number(t);
+                }
+                throw new Error('算式不完整');
+            }
+
+            const result = parseExpr();
+            if (pos !== tokens.length) throw new Error('算式格式錯誤');
+            if (!Number.isFinite(result)) throw new Error('數值異常');
+            if (result < 0) throw new Error('金額不可為負數');
+            return result;
+        }
+
+        function refreshCalcUI() {
+            exprEl.textContent = calcExpr || '0';
+            errEl.textContent = '';
+            if (!calcExpr) { previewEl.textContent = '0'; return null; }
+            try {
+                const val = safeEvalExpression(calcExpr);
+                const rounded = Math.round(val * 100) / 100;
+                previewEl.textContent = String(rounded);
+                return rounded;
+            } catch (err) {
+                previewEl.textContent = '—';
+                errEl.textContent = err.message;
+                return null;
+            }
+        }
+
+        openBtn.addEventListener('click', () => {
+            const curVal = parseFloat(document.getElementById('expAmount')?.value);
+            if (Number.isFinite(curVal) && curVal > 0) calcExpr = String(curVal);
+            else if (!calcExpr) calcExpr = '';
+            refreshCalcUI();
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        });
+
+        modalEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-calc]');
+            if (!btn) return;
+            const key = btn.dataset.calc;
+            if (key === 'C') calcExpr = '';
+            else if (key === 'BACK') calcExpr = calcExpr.slice(0, -1);
+            else if (key === '=') {
+                const val = refreshCalcUI();
+                if (val !== null) calcExpr = String(val);
+            } else {
+                calcExpr += key;
+            }
+            refreshCalcUI();
+        });
+
+        applyBtn.addEventListener('click', () => {
+            const val = refreshCalcUI();
+            if (val === null || val < 0) return;
+            const amountInput = document.getElementById('expAmount');
+            amountInput.value = String(val);
+            amountInput.dispatchEvent(new Event('input', { bubbles: true }));
+            amountInput.dispatchEvent(new Event('change', { bubbles: true }));
+            bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        });
+    })();
+    </script>
+
 </body>
 </html>
