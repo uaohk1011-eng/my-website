@@ -3195,12 +3195,15 @@
                                 ? currentLocalList
                                 : currentLocalList.filter(x => !isLocalOnlyPrivateExpense(x))
                             ).filter(x => x?.detachedFromCloud !== true);
+                            const skippedLocalOnlyCount = Math.max(0, currentLocalList.length - syncableLocalList.length);
                             const rate100 = parseFloat(document.getElementById('rateForeign100')?.value) || DEFAULT_RATE;
                             const meta = TripSettingsCloudSync.readLocalSettingsMeta();
                             const nowIso = new Date().toISOString();
 
                             let requestPayload;
                             let syncedSummaryCount = 0;
+                            let uploadedCount = 0;
+                            let deletedCount = 0;
                             let acknowledgedDeletedIds = [];
 
                             if (snap.forceOverwrite) {
@@ -3225,7 +3228,9 @@
                                     ...(effectiveRestoredAt ? { restoredAt: effectiveRestoredAt } : {}),
                                     updatedAt: nowIso
                                 };
-                                syncedSummaryCount = syncableLocalList.length;
+                                uploadedCount = syncableLocalList.length;
+                                deletedCount = pendingCloudDel.size;
+                                syncedSummaryCount = uploadedCount;
                                 acknowledgedDeletedIds = Array.from(pendingCloudDel);
                             } else {
                                 const localById = new Map(syncableLocalList.map(it => [String(it.id), it]));
@@ -3261,7 +3266,9 @@
                                 acknowledgedDeletedIds = deletedIds;
 
                                 const upserts = Array.from(upsertsMap.values());
-                                syncedSummaryCount = upserts.length + deletedIds.length;
+                                uploadedCount = upserts.length;
+                                deletedCount = deletedIds.length;
+                                syncedSummaryCount = uploadedCount + deletedCount;
                                 requestPayload = {
                                     action: 'syncDelta',
                                     tripId: TRIP_CONFIG.tripId,
@@ -3346,9 +3353,12 @@
 
                             updateCloudSyncBadge('已同步', 'success');
                             if (!snap.silent) {
+                                const skippedNote = skippedLocalOnlyCount > 0 ? `（略過 ${skippedLocalOnlyCount} 筆僅本機帳）` : '';
                                 const msg = snap.forceOverwrite
-                                    ? `已整批覆蓋同步 ${syncedSummaryCount} 筆至雲端！`
-                                    : `已增量同步 ${syncedSummaryCount} 筆異動至雲端！`;
+                                    ? `已整批覆蓋上傳 ${uploadedCount} 筆至雲端${skippedNote}！`
+                                    : (deletedCount > 0
+                                        ? `已增量上傳 ${uploadedCount} 筆、同步刪除 ${deletedCount} 筆${skippedNote}！`
+                                        : `已增量上傳 ${uploadedCount} 筆至雲端${skippedNote}！`);
                                 showCopyToast(`<i class="fas fa-cloud-upload-alt text-success me-1"></i> ${msg}`);
                             }
                         } catch (e) {
