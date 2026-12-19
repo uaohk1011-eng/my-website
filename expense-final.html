@@ -164,63 +164,86 @@
         .collapse-chevron { transition: transform 0.2s ease; color: var(--ink-muted); }
         .is-expanded .collapse-chevron { transform: rotate(180deg); }
 
-        /* === 1. 類別摘要唯讀 Badge 列 === */
-        .day-cat-summary-strip {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            padding: 0 13px 10px;
-            background: var(--bg-elevated);
-        }
-        .day-cat-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--ink-secondary, #475569);
-            background: var(--bg-card);
-            border: 1px solid var(--line-soft, #e2e8f0);
-            font-variant-numeric: tabular-nums;
-            pointer-events: none;
-        }
 
-        /* === 2. 每日內「動態類別」收合群組 === */
-        .cat-group-wrapper {
-            border: 1px solid var(--line-soft, #e2e8f0);
-            border-radius: var(--r-md, 10px);
-            background: var(--bg-card);
-            overflow: hidden;
+        /* === 2. 每日內「類別多選膠囊 + 分類總額/原生細項」 === */
+        .day-cat-filter-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 8px 10px 4px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
-        .cat-group-header {
-            width: 100%;
-            background: transparent;
-            border: none;
-            padding: 8px 11px;
+        .day-cat-filter-strip::-webkit-scrollbar { display: none; }
+        .day-cat-chip {
+            flex: 0 0 auto;
+            border: 1px solid var(--line-soft, #e2e8f0);
+            background: var(--bg-card);
+            color: var(--ink-secondary, #475569);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.15s ease;
+        }
+        .day-cat-chip.active {
+            background: var(--bg-tint, #eff6ff);
+            border-color: var(--accent, #2563eb);
+            color: var(--accent-deep, #1e40af);
+        }
+        .day-cat-summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .day-cat-summary-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            padding: 10px 12px;
+            border-radius: var(--r-md, 10px);
+            background: var(--bg-elevated, #f8fafc);
+            border: 1px solid var(--line-soft, #e2e8f0);
             cursor: pointer;
-            text-align: left;
-            font-size: 0.84rem;
+            font-size: 0.88rem;
             font-weight: 700;
-            color: var(--ink-primary);
-            touch-action: manipulation;
+            color: var(--ink-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
         }
-        .cat-group-header:hover { background: var(--bg-tint, rgba(37, 99, 235, 0.04)); }
-        .cat-group-body {
-            display: none;
-            padding: 8px;
-            background: var(--bg-elevated);
-            border-top: 1px solid var(--line-soft, #e2e8f0);
+        .day-cat-summary-row:hover {
+            border-color: var(--accent, #2563eb);
         }
-        .cat-group-body.open {
+        .day-cat-summary-meta {
             display: flex;
-            flex-direction: column;
-            gap: 8px;
+            align-items: center;
+            gap: 6px;
+        }
+        .day-cat-summary-count {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--ink-muted, #64748b);
+        }
+        .day-cat-summary-total {
+            color: var(--accent-deep, #1e40af);
+            font-weight: 800;
+        }
+        .day-selected-cat-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 2px 0;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--accent-deep, #1e40af);
+            font-variant-numeric: tabular-nums;
+        }
+        .day-group-body.open {
+            padding: 10px 9px;
+            background: var(--bg-elevated);
         }
 
         /* === 3. 手機左滑彈出刪除軌道 === */
@@ -302,7 +325,22 @@
         .expense-edit-panel { margin-top: 10px; border-top: 1px solid var(--border-input); background: var(--bg-elevated); border-radius: var(--r-md); padding: 12px; }
         .expense-edit-panel .form-label { white-space: nowrap; }
         .expense-edit-panel .inline-input, .expense-edit-panel .inline-select { height: 34px; padding: 4px 9px; font-size: 0.86rem; }
-        .expense-edit-panel .curr-amount-group { display: flex; gap: 6px; }
+        .expense-edit-panel .curr-amount-group { display: flex; gap: 6px; align-items: center; }
+        .curr-readonly-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-soft);
+            background: var(--bg-card);
+            color: var(--ink-secondary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1;
+            flex-shrink: 0;
+        }
 
         .operator-inline-pill {
             display: inline-flex; align-items: center; gap: 5px;
@@ -4237,7 +4275,7 @@
                 if (!currOptsList.includes(BASE_CURR)) currOptsList.push(BASE_CURR);
                 const currSel = currOptsList.length > 1
                     ? `<select class="inline-select fw-bold flex-shrink-0" style="width:auto;" data-exp-change="field" data-field="currency">${currOptsList.map(c => `<option value="${escapeHtmlAttr(c)}" ${itemCurr === c ? 'selected' : ''}>${escapeHtmlAttr(c)}</option>`).join('')}</select>`
-                    : `<span class="inline-select fw-bold flex-shrink-0" style="width:auto;">${escapeHtmlAttr(currOptsList[0])}</span>`;
+                    : `<span class="curr-readonly-badge">${escapeHtmlAttr(currOptsList[0])}</span>`;
                 const frozenRateRowHtml = isFrozenForeignItem
                     ? `<div class="mb-2">
                         <label class="form-label small text-muted mb-1">歷史凍結匯率（100 ${escapeHtmlAttr(itemCurr)} = 多少 ${escapeHtmlAttr(BASE_CURR)}）</label>
@@ -4390,10 +4428,7 @@
 
         function toggleDayGroup(dayLabel) {
             expandedDayGroups.has(dayLabel) ? expandedDayGroups.delete(dayLabel) : expandedDayGroups.add(dayLabel);
-            const safe = dayLabel.replace(/\s+/g, '');
-            const isOpen = expandedDayGroups.has(dayLabel);
-            document.getElementById(`dayGroupBody-${safe}`)?.classList.toggle('open', isOpen);
-            document.getElementById(`dayGroupHeader-${safe}`)?.classList.toggle('is-expanded', isOpen);
+            updateCalculations(false);
         }
 
         function setAllDayGroupsExpanded(expand) {
@@ -4411,12 +4446,23 @@
             onFilterChange();
         }
 
+        let expandedGroupsBeforeSingleDay = null;
         function onFilterChange() {
             const d = document.getElementById('filterDaySelect')?.value || 'ALL';
             document.querySelectorAll('#ledgerDayChipStrip .ledger-day-chip').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.day === d);
             });
-            if (d && d !== 'ALL') { expandedDayGroups.clear(); expandedDayGroups.add(d); }
+            if (d && d !== 'ALL') {
+                if (expandedGroupsBeforeSingleDay === null) {
+                    expandedGroupsBeforeSingleDay = new Set(expandedDayGroups);
+                }
+                expandedDayGroups.clear();
+                expandedDayGroups.add(d);
+            } else if (expandedGroupsBeforeSingleDay !== null) {
+                expandedDayGroups.clear();
+                expandedGroupsBeforeSingleDay.forEach(g => expandedDayGroups.add(g));
+                expandedGroupsBeforeSingleDay = null;
+            }
             updateCalculations();
         }
 
@@ -4587,7 +4633,7 @@
                                 <span>${escapeHtmlAttr(meta.dayLabel)} (${escapeHtmlAttr(meta.date)})</span>
                                 <span class="day-group-meta"><span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">${grp.length}筆</span><span class="text-primary fw-bold">${formatBaseDayTotal(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
                             </button>
-                            ${renderDayCategorySummaryStrip(grp, rate100)}
+                            ${open ? renderDayCategorySummaryStrip(meta.dayLabel, grp, rate100) : ''}
                             <div id="dayGroupBody-${safe}" class="day-group-body ${open ? 'open' : ''}">${renderDayCategoryGroupsHtml(meta.dayLabel, grp, rate100, false)}</div>
                         </div>`;
                     }).join('');
@@ -4601,11 +4647,14 @@
                                 <span>其他日期</span>
                                 <span class="day-group-meta"><span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">${orphans.length}筆</span><span class="text-primary fw-bold">${formatBaseDayTotal(sub)}</span><i class="fas fa-chevron-down collapse-chevron"></i></span>
                             </button>
-                            ${renderDayCategorySummaryStrip(orphans, rate100)}
+                            ${open ? renderDayCategorySummaryStrip('__OTHER_DAYS__', orphans, rate100) : ''}
                             <div id="dayGroupBody-__OTHER_DAYS__" class="day-group-body ${open ? 'open' : ''}">${renderDayCategoryGroupsHtml('__OTHER_DAYS__', orphans, rate100, true)}</div>
                         </div>`;
                     }
                     listEl.innerHTML = html;
+                    if (activeSwipedCardId && !listEl.querySelector(`.swipe-card-container[data-swipe-id="${CSS.escape(String(activeSwipedCardId))}"]`)) {
+                        activeSwipedCardId = null;
+                    }
                 }
             }
 
@@ -5628,48 +5677,84 @@
         return [...configured, ...extra];
     }
 
-    function toggleDayCategoryGroup(dayKey, catName) {
-        const key = `${dayKey}__${catName}`;
-        if (expandedDayCategoryGroups.has(key)) expandedDayCategoryGroups.delete(key);
-        else expandedDayCategoryGroups.add(key);
+    const activeDayCategoryFilters = new Map();
+
+    function getActiveDayCategorySet(dayKey) {
+        if (!activeDayCategoryFilters.has(dayKey)) {
+            activeDayCategoryFilters.set(dayKey, new Set());
+        }
+        return activeDayCategoryFilters.get(dayKey);
+    }
+
+    function selectAllDayCategories(dayKey) {
+        getActiveDayCategorySet(dayKey).clear();
         if (typeof updateCalculations === 'function') updateCalculations();
     }
 
-    function renderDayCategorySummaryStrip(grp, rate100) {
+    function toggleDayCategoryGroup(dayKey, catName) {
+        const set = getActiveDayCategorySet(dayKey);
+        if (set.has(catName)) set.delete(catName);
+        else set.add(catName);
+        if (typeof updateCalculations === 'function') updateCalculations();
+    }
+
+    function expandDayCategoryFromOverview(dayKey, catName) {
+        const set = getActiveDayCategorySet(dayKey);
+        set.clear();
+        set.add(catName);
+        if (typeof updateCalculations === 'function') updateCalculations();
+    }
+
+    function renderDayCategorySummaryStrip(dayKey, grp, rate100) {
         const order = getDynamicCategoryOrder(grp);
-        const badges = [];
+        const activeSet = getActiveDayCategorySet(dayKey);
+        const isAllMode = activeSet.size === 0;
+        const chips = [
+            `<button type="button" class="day-cat-chip ${isAllMode ? 'active' : ''}" onclick="event.stopPropagation(); selectAllDayCategories('${escapeHtmlAttr(dayKey)}')">全部</button>`
+        ];
         order.forEach(cat => {
             const catItems = grp.filter(i => (i.category || '其他') === cat);
             if (!catItems.length) return;
-            const catSum = catItems.reduce((s, i) => s + (convertItemToBase(i, rate100) || 0), 0);
-            if (catSum <= 0) return;
-            badges.push(`<span class="day-cat-badge">${escapeHtmlAttr(cat)} <strong>${formatBaseDayTotal(catSum)}</strong></span>`);
+            const active = activeSet.has(cat);
+            chips.push(`<button type="button" class="day-cat-chip ${active ? 'active' : ''}" onclick="event.stopPropagation(); toggleDayCategoryGroup('${escapeHtmlAttr(dayKey)}', '${escapeHtmlAttr(cat)}')">${escapeHtmlAttr(cat)}</button>`);
         });
-        return badges.length ? `<div class="day-cat-summary-strip">${badges.join('')}</div>` : '';
+        return `<div class="day-cat-filter-strip" onclick="event.stopPropagation();">${chips.join('')}</div>`;
     }
 
     function renderDayCategoryGroupsHtml(dayKey, grp, rate100, isOrphan) {
         const order = getDynamicCategoryOrder(grp);
-        return order.map(cat => {
+        const activeSet = getActiveDayCategorySet(dayKey);
+
+        if (activeSet.size === 0) {
+            const rows = order.map(cat => {
+                const catItems = grp.filter(i => (i.category || '其他') === cat);
+                if (!catItems.length) return '';
+                const catSum = catItems.reduce((s, i) => s + (convertItemToBase(i, rate100) || 0), 0);
+                return `<div class="day-cat-summary-row" onclick="expandDayCategoryFromOverview('${escapeHtmlAttr(dayKey)}', '${escapeHtmlAttr(cat)}')">
+                    <span class="day-cat-summary-meta">
+                        <span>${escapeHtmlAttr(cat)}</span>
+                        <span class="day-cat-summary-count">${catItems.length} 筆</span>
+                    </span>
+                    <span class="day-cat-summary-total">${formatBaseDayTotal(catSum)} <i class="fas fa-chevron-right ms-1" style="font-size:0.72rem;opacity:0.65;"></i></span>
+                </div>`;
+            }).filter(Boolean).join('');
+            return `<div class="day-cat-summary-list">${rows}</div>`;
+        }
+
+        const orderedSelected = order.filter(cat => activeSet.has(cat));
+        return orderedSelected.map(cat => {
             const catItems = grp.filter(i => (i.category || '其他') === cat);
             if (!catItems.length) return '';
             const catSum = catItems.reduce((s, i) => s + (convertItemToBase(i, rate100) || 0), 0);
-            const key = `${dayKey}__${cat}`;
-            const open = expandedDayCategoryGroups.has(key);
-            return `<div class="cat-group-wrapper">
-                <button type="button" class="cat-group-header ${open ? 'is-expanded' : ''}" onclick="toggleDayCategoryGroup('${escapeHtmlAttr(dayKey)}', '${escapeHtmlAttr(cat)}')">
-                    <span>${escapeHtmlAttr(cat)}</span>
-                    <span class="day-group-meta">
-                        <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">${catItems.length}筆</span>
-                        <span class="text-primary fw-bold">${formatBaseDayTotal(catSum)}</span>
-                        <i class="fas fa-chevron-down collapse-chevron"></i>
-                    </span>
-                </button>
-                <div class="cat-group-body ${open ? 'open' : ''}">
-                    ${catItems.map(i => renderSwipableExpenseCard(i, rate100, isOrphan)).join('')}
-                </div>
-            </div>`;
-        }).join('');
+            const cardsHtml = catItems.map(i => renderSwipableExpenseCard(i, rate100, isOrphan)).join('');
+            return `<div class="day-selected-cat-heading">
+                <span>${escapeHtmlAttr(cat)} (${catItems.length} 筆)</span>
+                <span>
+                    ${formatBaseDayTotal(catSum)}
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none" style="font-size:0.74rem;font-weight:700;" onclick="event.stopPropagation(); selectAllDayCategories('${escapeHtmlAttr(dayKey)}')">返回總覽</button>
+                </span>
+            </div>${cardsHtml}`;
+        }).filter(Boolean).join('');
     }
 
     // === 手機左滑刪除（串接既有 removeExpense 2 秒復原與編輯鎖定） ===
@@ -5738,12 +5823,26 @@
             activeEl = null;
         }, { passive: true });
 
+        function collapseSwipedCard() {
+            if (!activeSwipedCardId) return;
+            document.querySelectorAll('.swipe-card-container.is-swiped').forEach(el => el.classList.remove('is-swiped'));
+            activeSwipedCardId = null;
+        }
+
         document.addEventListener('click', (e) => {
             if (Date.now() < suppressClickUntil) {
                 e.preventDefault();
                 e.stopPropagation();
+                return;
+            }
+            if (activeSwipedCardId && !e.target.closest('.swipe-card-container')) {
+                collapseSwipedCard();
             }
         }, true);
+
+        window.addEventListener('scroll', () => {
+            if (activeSwipedCardId) collapseSwipedCard();
+        }, { passive: true });
     })();
 
     // === 安全算式計算機（遞迴下降解析器，零 eval） ===
