@@ -5677,60 +5677,112 @@
         return [...configured, ...extra];
     }
 
+    // 方案 B：mode = 'summary'（預設總覽） | 'expand_all'（展開全部細項） | 'custom'（依勾選類別展開）
     const activeDayCategoryFilters = new Map();
 
-    function getActiveDayCategorySet(dayKey) {
+    function getDayCategoryFilterState(dayKey) {
         if (!activeDayCategoryFilters.has(dayKey)) {
-            activeDayCategoryFilters.set(dayKey, new Set());
+            activeDayCategoryFilters.set(dayKey, { mode: 'summary', cats: new Set() });
         }
         return activeDayCategoryFilters.get(dayKey);
     }
 
-    function selectAllDayCategories(dayKey) {
-        getActiveDayCategorySet(dayKey).clear();
+    function selectDaySummaryMode(dayKey) {
+        const st = getDayCategoryFilterState(dayKey);
+        st.mode = 'summary';
+        st.cats.clear();
         if (typeof updateCalculations === 'function') updateCalculations();
     }
 
-    function toggleDayCategoryGroup(dayKey, catName) {
-        const set = getActiveDayCategorySet(dayKey);
-        if (set.has(catName)) set.delete(catName);
-        else set.add(catName);
+    function selectExpandAllDayCategories(dayKey, grp) {
+        const st = getDayCategoryFilterState(dayKey);
+        const order = getDynamicCategoryOrder(grp || []);
+        const presentCats = order.filter(cat => (grp || []).some(i => (i.category || '其他') === cat));
+        st.mode = 'expand_all';
+        st.cats = new Set(presentCats);
+        if (typeof updateCalculations === 'function') updateCalculations();
+    }
+
+    function toggleDayCategoryGroup(dayKey, catName, grp) {
+        const st = getDayCategoryFilterState(dayKey);
+        const order = getDynamicCategoryOrder(grp || []);
+        const presentCats = order.filter(cat => (grp || []).some(i => (i.category || '其他') === cat));
+
+        if (st.mode === 'summary') {
+            st.cats.clear();
+            st.cats.add(catName);
+            st.mode = 'custom';
+        } else if (st.mode === 'expand_all') {
+            st.cats = new Set(presentCats);
+            st.cats.delete(catName);
+            if (st.cats.size === 0) {
+                st.mode = 'summary';
+            } else {
+                st.mode = 'custom';
+            }
+        } else {
+            if (st.cats.has(catName)) st.cats.delete(catName);
+            else st.cats.add(catName);
+            if (st.cats.size === 0) {
+                st.mode = 'summary';
+            } else if (presentCats.length > 0 && presentCats.every(c => st.cats.has(c))) {
+                st.mode = 'expand_all';
+            } else {
+                st.mode = 'custom';
+            }
+        }
         if (typeof updateCalculations === 'function') updateCalculations();
     }
 
     function expandDayCategoryFromOverview(dayKey, catName) {
-        const set = getActiveDayCategorySet(dayKey);
-        set.clear();
-        set.add(catName);
+        const st = getDayCategoryFilterState(dayKey);
+        st.mode = 'custom';
+        st.cats.clear();
+        st.cats.add(catName);
         if (typeof updateCalculations === 'function') updateCalculations();
     }
 
     function renderDayCategorySummaryStrip(dayKey, grp, rate100) {
         const order = getDynamicCategoryOrder(grp);
-        const activeSet = getActiveDayCategorySet(dayKey);
-        const isAllMode = activeSet.size === 0;
+        const st = getDayCategoryFilterState(dayKey);
+        const presentCats = order.filter(cat => grp.some(i => (i.category || '其他') === cat));
+        const isSummaryActive = st.mode === 'summary';
+        const isExpandAllActive = st.mode === 'expand_all' || (st.mode === 'custom' && presentCats.length > 0 && presentCats.every(c => st.cats.has(c)));
+        const escKey = escapeHtmlAttr(dayKey);
+
         const chips = [
-            `<button type="button" class="day-cat-chip ${isAllMode ? 'active' : ''}" onclick="event.stopPropagation(); selectAllDayCategories('${escapeHtmlAttr(dayKey)}')">全部</button>`
+            `<button type="button" class="day-cat-chip ${isSummaryActive ? 'active' : ''}" onclick="event.stopPropagation(); selectDaySummaryMode('${escKey}')">總覽</button>`,
+            `<button type="button" class="day-cat-chip ${isExpandAllActive ? 'active' : ''}" onclick="event.stopPropagation(); selectExpandAllDayCategoriesByKey('${escKey}')">展開全部</button>`
         ];
-        order.forEach(cat => {
-            const catItems = grp.filter(i => (i.category || '其他') === cat);
-            if (!catItems.length) return;
-            const active = activeSet.has(cat);
-            chips.push(`<button type="button" class="day-cat-chip ${active ? 'active' : ''}" onclick="event.stopPropagation(); toggleDayCategoryGroup('${escapeHtmlAttr(dayKey)}', '${escapeHtmlAttr(cat)}')">${escapeHtmlAttr(cat)}</button>`);
+        presentCats.forEach(cat => {
+            const active = !isSummaryActive && st.cats.has(cat);
+            chips.push(`<button type="button" class="day-cat-chip ${active ? 'active' : ''}" onclick="event.stopPropagation(); toggleDayCategoryGroupByKey('${escKey}', '${escapeHtmlAttr(cat)}')">${escapeHtmlAttr(cat)}</button>`);
         });
         return `<div class="day-cat-filter-strip" onclick="event.stopPropagation();">${chips.join('')}</div>`;
     }
 
-    function renderDayCategoryGroupsHtml(dayKey, grp, rate100, isOrphan) {
-        const order = getDynamicCategoryOrder(grp);
-        const activeSet = getActiveDayCategorySet(dayKey);
+    const latestDayGroupItemsCache = new Map();
 
-        if (activeSet.size === 0) {
+    function selectExpandAllDayCategoriesByKey(dayKey) {
+        selectExpandAllDayCategories(dayKey, latestDayGroupItemsCache.get(dayKey) || []);
+    }
+
+    function toggleDayCategoryGroupByKey(dayKey, catName) {
+        toggleDayCategoryGroup(dayKey, catName, latestDayGroupItemsCache.get(dayKey) || []);
+    }
+
+    function renderDayCategoryGroupsHtml(dayKey, grp, rate100, isOrphan) {
+        latestDayGroupItemsCache.set(dayKey, grp);
+        const order = getDynamicCategoryOrder(grp);
+        const st = getDayCategoryFilterState(dayKey);
+        const escKey = escapeHtmlAttr(dayKey);
+
+        if (st.mode === 'summary' || (st.mode === 'custom' && st.cats.size === 0)) {
             const rows = order.map(cat => {
                 const catItems = grp.filter(i => (i.category || '其他') === cat);
                 if (!catItems.length) return '';
                 const catSum = catItems.reduce((s, i) => s + (convertItemToBase(i, rate100) || 0), 0);
-                return `<div class="day-cat-summary-row" onclick="expandDayCategoryFromOverview('${escapeHtmlAttr(dayKey)}', '${escapeHtmlAttr(cat)}')">
+                return `<div class="day-cat-summary-row" onclick="expandDayCategoryFromOverview('${escKey}', '${escapeHtmlAttr(cat)}')">
                     <span class="day-cat-summary-meta">
                         <span>${escapeHtmlAttr(cat)}</span>
                         <span class="day-cat-summary-count">${catItems.length} 筆</span>
@@ -5741,7 +5793,10 @@
             return `<div class="day-cat-summary-list">${rows}</div>`;
         }
 
-        const orderedSelected = order.filter(cat => activeSet.has(cat));
+        const orderedSelected = st.mode === 'expand_all'
+            ? order.filter(cat => grp.some(i => (i.category || '其他') === cat))
+            : order.filter(cat => st.cats.has(cat));
+
         return orderedSelected.map(cat => {
             const catItems = grp.filter(i => (i.category || '其他') === cat);
             if (!catItems.length) return '';
@@ -5751,7 +5806,7 @@
                 <span>${escapeHtmlAttr(cat)} (${catItems.length} 筆)</span>
                 <span>
                     ${formatBaseDayTotal(catSum)}
-                    <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none" style="font-size:0.74rem;font-weight:700;" onclick="event.stopPropagation(); selectAllDayCategories('${escapeHtmlAttr(dayKey)}')">返回總覽</button>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none" style="font-size:0.74rem;font-weight:700;" onclick="event.stopPropagation(); selectDaySummaryMode('${escKey}')">返回總覽</button>
                 </span>
             </div>${cardsHtml}`;
         }).filter(Boolean).join('');
